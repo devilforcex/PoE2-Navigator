@@ -1,0 +1,10 @@
+Add-Type -AssemblyName System.Drawing
+$bmp = [Drawing.Bitmap]::new(900, 520)
+$g = [Drawing.Graphics]::FromImage($bmp)
+$g.Clear([Drawing.Color]::Black)
+$font = [Drawing.Font]::new('Segoe UI', 22)
+$g.DrawString('Ritual Altar', $font, [Drawing.Brushes]::White, 70, 55)
+$g.DrawString('Not the target', $font, [Drawing.Brushes]::White, 530, 380)
+$stream = [IO.MemoryStream]::new()
+$bmp.Save($stream, [Drawing.Imaging.ImageFormat]::Png)
+[Console]::Write([Convert]::ToBase64String($stream.ToArray()))

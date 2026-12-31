@@ -1,0 +1,32 @@
+name: Windows checks
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  navigator:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate on Windows using the existing Python 3.13 tool cache
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($PWD.Drive.Name -ne 'D') { throw 'D: workspace required' }
+          $py = Get-ChildItem "$env:RUNNER_TOOL_CACHE\Python\3.13.*\x64\python.exe" | Sort-Object FullName | Select-Object -Last 1
+          if (!$py) { throw 'No existing Python 3.13' }
+          $env:TEMP = (New-Item .runtime\tmp -ItemType Directory -Force).FullName
+          $env:TMP = $env:TEMP
+          $env:PYTHONDONTWRITEBYTECODE = '1'
+          $env:PYTHONUTF8 = '1'
+          & $py.FullName -I -B -m venv --copies .venv
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          .\.venv\Scripts\python.exe -I -B -m pip --no-cache-dir --disable-pip-version-check install --only-binary=:all: --require-hashes --no-compile -r requirements.txt
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          .\.venv\Scripts\python.exe -B -c "import PySide6.QtWidgets, numpy, cv2"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          .\.venv\Scripts\python.exe -B -m unittest discover -s tests -v

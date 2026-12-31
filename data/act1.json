@@ -1,0 +1,472 @@
+[
+  {
+    "id": "miller",
+    "act": 1,
+    "title": "Reaching Clearfell",
+    "area": "The Riverbank",
+    "targets": {
+      "*": [
+        "The Bloated Miller",
+        "Clearfell Encampment"
+      ]
+    },
+    "bg": "Следвай брега, победи Miller и влез в лагера. Говори с Renly и Una.",
+    "en": "Follow the bank, defeat Miller, enter camp and talk to Renly and Una.",
+    "boss": {
+      "name": "The Bloated Miller",
+      "bg": "Отстъпи встрани при засилването му.",
+      "en": "Sidestep his charge."
+    },
+    "kind": "quest"
+  },
+  {
+    "id": "beira",
+    "act": 1,
+    "title": "Beira of the Rotten Pack",
+    "area": "Clearfell",
+    "targets": {
+      "*": [
+        "Beira of the Rotten Pack",
+        "Beira"
+      ]
+    },
+    "bg": "Победи Beira и използвай главата за +10% Cold Resistance.",
+    "en": "Defeat Beira and use her head for +10% cold resistance.",
+    "boss": {
+      "name": "Beira",
+      "bg": "Излез от ледените полета.",
+      "en": "Move out of the ice patches."
+    },
+    "kind": "bonus"
+  },
+  {
+    "id": "mud",
+    "act": 1,
+    "title": "Treacherous Ground",
+    "area": "Mud Burrow",
+    "targets": {
+      "*": [
+        "Mud Burrow",
+        "The Devourer"
+      ],
+      "Clearfell Encampment": [
+        "Renly"
+      ]
+    },
+    "bg": "Влез от Clearfell, убий Devourer и се върни при Renly.",
+    "en": "Enter from Clearfell, kill the Devourer and return to Renly.",
+    "boss": {
+      "name": "The Devourer",
+      "bg": "Смени мястото си, когато се зарови.",
+      "en": "Reposition when it burrows."
+    },
+    "kind": "quest"
+  },
+  {
+    "id": "secrets",
+    "act": 1,
+    "title": "Secrets in the Dark",
+    "area": "The Grelwood / The Red Vale",
+    "targets": {
+      "*": [
+        "Tree of Souls",
+        "The Red Vale",
+        "Obelisk of Rust",
+        "The Rust King"
+      ]
+    },
+    "bg": "Намери дървото. Активирай 3 обелиска в Red Vale. След боса занеси частите на Renly и се върни при дървото.",
+    "en": "Find the tree. Activate 3 obelisks in Red Vale. After the boss, take the parts to Renly and return to the tree.",
+    "boss": {
+      "name": "The Rust King",
+      "bg": "Постави Lightning Rod при боса и се движи между залповете.",
+      "en": "Place rods by the boss and move between volleys."
+    },
+    "kind": "quest"
+  },
+  {
+    "id": "shade",
+    "act": 1,
+    "title": "The Mysterious Shade",
+    "area": "The Grim Tangle",
+    "targets": {
+      "*": [
+        "The Grim Tangle",
+        "Summon Una",
+        "Cemetery of the Eternals",
+        "Una"
+      ],
+      "Clearfell Encampment": [
+        "Una"
+      ]
+    },
+    "bg": "Повикай Una при корените. Мини през гробището и ѝ занеси пръстена на Lachlann.",
+    "en": "Summon Una at the roots. Cross the cemetery and bring Lachlann’s ring to her.",
+    "boss": null,
+    "kind": "quest"
+  },
+  {
+    "id": "stones",
+    "act": 1,
+    "title": "Sorrow Among Stones",
+    "area": "Cemetery of the Eternals",
+    "targets": {
+      "*": [
+        "Lachlann",
+        "Mausoleum of the Praetor",
+        "Tomb of the Consort",
+        "Memorial Gate"
+      ]
+    },
+    "bg": "Вземи частите от Draven и Asinia в двете гробници. Отвори портата и победи Lachlann.",
+    "en": "Collect both halves from Draven and Asinia in the tombs. Open the gate and defeat Lachlann.",
+    "boss": {
+      "name": "Lachlann",
+      "bg": "Пази дистанция и остави свободен път за отстъпление.",
+      "en": "Keep your distance and leave a path to retreat."
+    },
+    "kind": "quest"
+  },
+  {
+    "id": "hunt",
+    "act": 1,
+    "title": "The Hunt Begins",
+    "area": "Hunting Grounds",
+    "targets": {
+      "*": [
+        "Delwyn",
+        "Azmeri Spirit"
+      ]
+    },
+    "bg": "Говори с Delwyn. Следвай духа, победи обладаното чудовище и се върни при него.",
+    "en": "Talk to Delwyn. Follow the spirit, defeat its host and speak to him again.",
+    "boss": null,
+    "kind": "quest"
+  },
+  {
+    "id": "crow",
+    "act": 1,
+    "title": "The Crowbell",
+    "area": "Hunting Grounds",
+    "targets": {
+      "*": [
+        "The Crowbell",
+        "Crowbell"
+      ]
+    },
+    "bg": "Потърси страничната арена. След победата използвай книгата за 2 точки.",
+    "en": "Look for the side arena. Use the book after the fight for 2 points.",
+    "boss": {
+      "name": "The Crowbell",
+      "bg": "Следвай го между арените и избягвай удара с камбаната.",
+      "en": "Follow it between arenas and dodge the bell slam."
+    },
+    "kind": "bonus"
+  },
+  {
+    "id": "altars",
+    "act": 1,
+    "title": "Ominous Altars",
+    "area": "Hunting Grounds → Freythorn",
+    "targets": {
+      "*": [
+        "Freythorn",
+        "Ritual Altar",
+        "The Cultists' Conquest",
+        "Gembloom Skull",
+        "Finn"
+      ],
+      "Hunting Grounds": [
+        "Freythorn",
+        "Ritual Altar"
+      ],
+      "Freythorn": [
+        "Ritual Altar",
+        "The Cultists' Conquest",
+        "Gembloom Skull",
+        "The King in the Mists"
+      ],
+      "Clearfell Encampment": [
+        "Waypoint"
+      ]
+    },
+    "bg": "Влез във Freythorn от Hunting Grounds. Изчисти 3 олтара, после последния. Използвай Gembloom Skull за +30 Spirit и говори с Finn.",
+    "en": "Enter Freythorn from Hunting Grounds. Clear 3 altars, then the last one. Use the Gembloom Skull for +30 Spirit and speak to Finn.",
+    "boss": {
+      "name": "The King in the Mists",
+      "bg": "Излизай от червените локви. При възстановяване на живота му изчакай втората фаза. E → Q × 3 → Lightning Arrow.",
+      "en": "Avoid red pools. When he heals, prepare for phase two. E → Q × 3 → Lightning Arrow."
+    },
+    "kind": "quest"
+  },
+  {
+    "id": "lute",
+    "act": 1,
+    "title": "The Lost Lute",
+    "area": "Ogham Farmlands",
+    "targets": {
+      "*": [
+        "Ogham Farmlands",
+        "Una's Hut",
+        "Una's Lute",
+        "Lute Box"
+      ],
+      "Clearfell Encampment": [
+        "Una"
+      ]
+    },
+    "bg": "Намери къщата на Una, вземи лютнята и ѝ я върни за книгата с 2 точки.",
+    "en": "Find Una’s hut, collect the lute and return it to her for the two-point book.",
+    "boss": null,
+    "kind": "quest"
+  },
+  {
+    "id": "forge",
+    "act": 1,
+    "title": "Finding the Forge",
+    "area": "Ogham Village",
+    "targets": {
+      "*": [
+        "Ogham Village",
+        "Renly's Workshop",
+        "Smithing Tools",
+        "Renly's Smithing Tools"
+      ],
+      "Clearfell Encampment": [
+        "Renly"
+      ]
+    },
+    "bg": "Вземи инструментите от работилницата и ги занеси на Renly за Salvage Bench.",
+    "en": "Retrieve the tools from the workshop and return them to Renly for the Salvage Bench.",
+    "boss": null,
+    "kind": "quest"
+  },
+  {
+    "id": "trail",
+    "act": 1,
+    "title": "The Trail of Corruption",
+    "area": "Hunting Grounds → Ogham Village",
+    "targets": {
+      "*": [
+        "Ogham Farmlands",
+        "Ogham Village",
+        "The Executioner",
+        "Leitis"
+      ]
+    },
+    "bg": "Прекоси фермите, победи Executioner в селото, освободи Leitis и говори с нея.",
+    "en": "Cross the farms, defeat the Executioner in the village, free Leitis and speak to her.",
+    "boss": {
+      "name": "The Executioner",
+      "bg": "Излез от зоната на удара с брадвата.",
+      "en": "Move away from the axe slam."
+    },
+    "kind": "quest"
+  },
+  {
+    "id": "candle",
+    "act": 1,
+    "title": "Candlemass, the Living Rite",
+    "area": "Ogham Manor",
+    "targets": {
+      "*": [
+        "Candlemass",
+        "Candlemass the Living Rite"
+      ]
+    },
+    "bg": "Потърси страничната зала и използвай предмета от Candlemass за бонус към живота.",
+    "en": "Find the side chamber and use the drop from Candlemass for a life bonus.",
+    "boss": {
+      "name": "Candlemass",
+      "bg": "Пази дистанция от огъня.",
+      "en": "Keep away from fire."
+    },
+    "kind": "bonus"
+  },
+  {
+    "id": "wolf",
+    "act": 1,
+    "title": "The Mad Wolf of Ogham",
+    "area": "The Manor Ramparts → Ogham Manor",
+    "targets": {
+      "*": [
+        "The Manor Ramparts",
+        "Ogham Manor",
+        "Count Geonor",
+        "The Mad Wolf"
+      ],
+      "Clearfell Encampment": [
+        "The Hooded One"
+      ]
+    },
+    "bg": "Влез в имението, слез до Geonor и го победи. Говори с Hooded One в лагера.",
+    "en": "Enter the manor, descend to Geonor and defeat him. Speak to the Hooded One in camp.",
+    "boss": {
+      "name": "Count Geonor",
+      "bg": "При мъгла се движи и избягвай атаките от края на арената. Провери Cold Resistance.",
+      "en": "Keep moving in the mist and dodge attacks from the edge. Check cold resistance."
+    },
+    "kind": "quest"
+  },
+  {
+    "id": "arms",
+    "act": 1,
+    "title": "A Call to Arms",
+    "area": "Clearfell Encampment",
+    "targets": {
+      "*": [
+        "Varric",
+        "Threatened Village",
+        "Court Guards"
+      ]
+    },
+    "bg": "Ако е активно, събери припаси и говори с Varric за пътуване до Threatened Village.",
+    "en": "If active, collect supplies and talk to Varric to travel to the Threatened Village.",
+    "boss": null,
+    "kind": "event"
+  },
+  {
+    "id": "blood",
+    "act": 1,
+    "title": "Forged in Blood",
+    "area": "Mausoleum of the Praetor",
+    "targets": {
+      "*": [
+        "Summon Varric",
+        "Blood Basin",
+        "Reforging Hammer",
+        "Varric"
+      ]
+    },
+    "bg": "Повикай Varric, потърси механизма до запечатаната зала и върни Reforging Hammer.",
+    "en": "Summon Varric, look for the switch by the sealed room and bring back the Reforging Hammer.",
+    "boss": null,
+    "kind": "event"
+  },
+  {
+    "id": "dead",
+    "act": 1,
+    "title": "The Restless Dead",
+    "area": "Crimson Cemetery",
+    "targets": {
+      "*": [
+        "Varric",
+        "Crimson Cemetery"
+      ]
+    },
+    "bg": "Събери припаси. Пътувай с Varric до Crimson Cemetery и спечели битката.",
+    "en": "Gather supplies, travel with Varric to the Crimson Cemetery and win the battle.",
+    "boss": null,
+    "kind": "event"
+  },
+  {
+    "id": "runes",
+    "act": 1,
+    "title": "Blank Runes",
+    "area": "Clearfell Encampment",
+    "targets": {
+      "*": [
+        "Renly",
+        "Blank Rune"
+      ]
+    },
+    "bg": "Провери задачата за руни при Renly в лагера. Следвай активния вариант в дневника.",
+    "en": "Check Renly’s rune task in camp. Follow the active variant in your journal.",
+    "boss": null,
+    "kind": "event"
+  },
+  {
+    "id": "cracks",
+    "act": 1,
+    "title": "Cracks in the Earth",
+    "area": "Clearfell",
+    "targets": {
+      "*": [
+        "Mortimer",
+        "Abyssal Fissure",
+        "Abyss"
+      ]
+    },
+    "bg": "Ако се появи пукнатина, проследи я, затвори я и говори с Mortimer.",
+    "en": "If a fissure appears, follow it, close it and speak to Mortimer.",
+    "boss": null,
+    "kind": "event"
+  },
+  {
+    "id": "beacons",
+    "act": 1,
+    "title": "Ancient Beacons",
+    "area": "Act 1",
+    "targets": {
+      "*": [
+        "Ancient Beacon"
+      ]
+    },
+    "bg": "При среща с маяк победи чудовищата близо до него.",
+    "en": "If a beacon appears, defeat monsters near it.",
+    "boss": null,
+    "kind": "event"
+  },
+  {
+    "id": "seeker",
+    "act": 1,
+    "title": "The Runeseeker",
+    "area": "Act 1",
+    "targets": {
+      "*": [
+        "Farrow",
+        "Verisium Anvil",
+        "Runestones"
+      ]
+    },
+    "bg": "Ако задачата е активна, следвай указанията на Farrow за камъните и наковалнята.",
+    "en": "If active, follow Farrow’s instructions for the stones and anvil.",
+    "boss": null,
+    "kind": "event"
+  },
+  {
+    "id": "grim",
+    "act": 1,
+    "title": "Grim Portents",
+    "area": "Act 1",
+    "targets": {
+      "*": [
+        "Ritual Altar"
+      ]
+    },
+    "bg": "При активна задача изчисти ритуалите в ранните зони, посочени в дневника.",
+    "en": "If active, clear rituals in the early areas listed by your journal.",
+    "boss": null,
+    "kind": "event"
+  },
+  {
+    "id": "grave",
+    "act": 1,
+    "title": "Grave Tidings",
+    "area": "Act 1",
+    "targets": {
+      "*": [
+        "Ritual Altar"
+      ]
+    },
+    "bg": "При активна задача изпълни ритуалите в зоните от списъка в дневника.",
+    "en": "If active, complete rituals in the areas on your journal list.",
+    "boss": null,
+    "kind": "event"
+  },
+  {
+    "id": "prospero",
+    "act": 1,
+    "title": "Prospero's Offer",
+    "area": "Cemetery of the Eternals",
+    "targets": {
+      "*": [
+        "Prospero"
+      ]
+    },
+    "bg": "Само за Shadow. При достъп до гроба слез и говори с Prospero.",
+    "en": "Shadow only. Descend into the grave if available and talk to Prospero.",
+    "boss": null,
+    "kind": "shadow"
+  }
+]

@@ -1,0 +1,180 @@
+import base64
+import importlib.util
+import os
+from pathlib import Path
+import sqlite3
+import subprocess
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from navigator.core import Journal, ROOT, ZoneTail, zone_line
+from navigator.vision import locate, read_words
+from navigator import windows
+from install import validate
+
+os.environ["QT_QPA_PLATFORM"] = "offscreen"
+GUI = all(importlib.util.find_spec(m) for m in ["cv2", "numpy", "PySide6"])
+
+
+def fixture():
+    body = (ROOT / "tests/ocr_fixture.ps1").read_text(encoding="utf-8")
+    return base64.b64decode(subprocess.check_output(
+        ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", body]))
+
+
+class CoreTest(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory(dir=ROOT)
+        self.addCleanup(self.temp.cleanup)
+        self.path = Path(self.temp.name)
+
+    def test_log_codes(self):
+        self.assertEqual(zone_line('2026 [DEBUG Client 123] Generating level 11 area "G1_12" with seed 42'), "Freythorn")
+        self.assertEqual(zone_line('You have entered Hunting Grounds.'), "Hunting Grounds")
+        self.assertEqual(zone_line('Generating level 27 area "G2_2"'), "?")
+        self.assertIsNone(zone_line('[INFO Client 43] #User: You have entered Freythorn.'))
+
+    def test_tail_and_truncation(self):
+        f = self.path / "Client.txt"
+        tail = ZoneTail(f)
+        self.assertEqual(tail.poll(), "")
+        f.write_bytes(b'Generating level 15 area "G1_town"\nYou have ent')
+        self.assertEqual(tail.poll(), "Clearfell Encampment")
+        with f.open("ab") as stream:
+            stream.write(b"ered Freythorn.\n")
+        self.assertEqual(tail.poll(), "Freythorn")
+        self.assertEqual(tail.poll(), "Freythorn")
+        f.write_bytes(b"You have entered Clearfell.\n")
+        self.assertEqual(tail.poll(), "Clearfell")
+
+    def test_content(self):
+        j = Journal(":memory:")
+        self.addCleanup(j.close)
+        self.assertEqual(len(j.ids), 24)
+        self.assertEqual(j.quest["id"], "altars")
+        self.assertEqual(j.targets("Clearfell Encampment"), ["Waypoint"])
+        for q in j.items:
+            self.assertTrue(q["bg"] and q["en"] and q["targets"]["*"])
+            if q["boss"]:
+                self.assertTrue(q["boss"]["en"] and q["boss"]["bg"])
+        self.assertEqual(len({q["title"] for q in j.items}), 24)
+
+    def test_progress(self):
+        file = self.path / "test.sqlite"
+        j = Journal(file)
+        j.toggle()
+        j.select(j.index+1)
+        self.assertEqual(j.quest["id"], "lute")
+        j.put("lang", "en")
+        j.put("altars", 2)
+        j.close()
+        j = Journal(file)
+        self.addCleanup(j.close)
+        self.assertEqual((j.quest["id"], j.done, j.get("lang"), j.get("altars")), ("lute", {"altars"}, "en", "2"))
+        j.select(j.ids.index("altars"))
+        j.toggle()
+        self.assertFalse(j.done)
+        j.select(-1)
+        j.select(j.index+1)
+        self.assertEqual(j.index, 0)
+
+    def test_ocr(self):
+        words = read_words(fixture())
+        label, angle = locate(words, 900, 520, ["Ritual Altar"])
+        self.assertEqual(label, "Ritual Altar")
+        self.assertTrue(-180 < angle < -90)
+        self.assertIsNone(locate(words, 900, 520, ["The King in the Mists"]))
+
+    def test_nearest(self):
+        words = [dict(x=x,y=245,w=40,h=10,text="Finn") for x in (20, 630)]
+        self.assertEqual(locate(words, 900, 500, ["Finn"]), ("Finn", 0))
+        self.assertIsNone(locate(words, 900, 500, ["Fin"]))
+        self.assertIsNone(locate([dict(x=430,y=245,w=40,h=10,text="Finn")], 900, 500, ["Finn"]))
+
+    def test_crop_and_titles(self):
+        x, y, w, h = windows.crop_size(1920, 1080)
+        self.assertEqual((2*x+w, 2*y+h), (1920, 1080))
+        with patch.object(windows, "title", lambda hwnd, buf, size: setattr(buf, "value", "Other app")):
+            self.assertIsNone(windows.game_window())
+
+    def test_refuse_c(self):
+        with self.assertRaises(SystemExit):
+            validate(Path(r"C:\project"))
+
+    def test_no_game_input(self):
+        src = (ROOT / "navigator/windows.py").read_text(encoding="utf-8")
+        self.assertEqual(src.count("if not copy("), 1)
+        for token in ("SendInput", "WriteProcessMemory", "ReadProcessMemory", "OpenProcess", "keybd_event"):
+            self.assertNotIn(token, src)
+
+
+@unittest.skipUnless(GUI, "Needs project environment on D:")
+class GuiTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from PySide6.QtWidgets import QApplication
+        cls.app = QApplication.instance() or QApplication([])
+
+    def test_scan_pipeline(self):
+        import numpy as np
+        import cv2
+        from navigator.vision import analyse
+        frame = cv2.imdecode(np.frombuffer(fixture(), dtype=np.uint8), cv2.IMREAD_COLOR)
+        result = analyse(cv2.cvtColor(frame, cv2.COLOR_BGR2RGBA), ["Ritual Altar"])
+        self.assertIsNotNone(result)
+        self.assertEqual(result[0], "Ritual Altar")
+
+    def test_overlay(self):
+        from navigator.ui import Controller, Qt
+        c = Controller(":memory:")
+        self.addCleanup(c.close)
+        c.populate()
+        c.panel.show()
+        self.assertTrue(c.panel.windowFlags() & Qt.WindowType.WindowTransparentForInput)
+        for lang in ("bg", "en"):
+            c.lang = lang
+            for i in range(len(c.j.items)):
+                c.choose(i)
+                self.assertTrue(c.description())
+                self.assertFalse(c.panel.grab().isNull())
+        c.choose(c.j.ids.index("altars"))
+        c.zone = "Freythorn"
+        c.set_count(3)
+        self.assertIn("Cultists", c.description())
+        c.handle(8)
+        self.assertIn("King", c.description())
+        c.handle(7)
+        self.assertFalse(c.boss)
+        self.assertEqual(c.j.quest["id"], "lute")
+        self.assertFalse(c.j.done)
+        ticket = c.generation
+        c.handle(9)
+        c.finish(ticket, ("Finn", 160))
+        self.assertIsNone(c.angle)
+        self.assertFalse(c.panel.isVisible())
+        c.handle(9)
+        with patch.object(windows, "game_window", return_value=None), patch.object(windows, "snapshot") as grab:
+            c.handle(6)
+            grab.assert_not_called()
+            self.assertEqual(c.message, "focus")
+
+    def test_single_manual_capture(self):
+        from navigator.ui import Controller
+        from PySide6.QtTest import QTest
+        c = Controller(":memory:")
+        self.addCleanup(c.close)
+        c.panel.show()
+        with patch.object(windows, "game_window", return_value=42), patch.object(windows, "monitor_name", return_value=""), \
+             patch.object(windows, "snapshot", return_value=None) as grab, patch("navigator.ui.analyse", return_value=("Ritual Altar", 40)):
+            c.handle(6)
+            c.handle(6)
+            QTest.qWait(420)
+            grab.assert_called_once_with(42)
+            self.assertEqual(c.angle, 40)
+            c.handle(7)
+            self.assertIsNone(c.angle)
+
+
+if __name__ == "__main__":
+    unittest.main()
