@@ -61,13 +61,13 @@ def crop_size(width, height):
     return x, y, width-2*x, height-2*y
 
 
-def snapshot(hwnd):
-    """One desktop BitBlt, deliberately excluding the HUD margins."""
+def snapshot(hwnd, *, journal=False):
+    """One desktop BitBlt. Only explicit journal scans include client margins."""
     import numpy as np
     r, pt = w.RECT(), w.POINT()
     if not rect(hwnd, c.byref(r)) or not to_screen(hwnd, c.byref(pt)):
         raise OSError("Client area unavailable")
-    x, y, width, height = crop_size(r.right, r.bottom)
+    x, y, width, height = (0, 0, r.right, r.bottom) if journal else crop_size(r.right, r.bottom)
     if min(width, height) < 220:
         raise OSError("Window too small")
     dc = get_dc(None)

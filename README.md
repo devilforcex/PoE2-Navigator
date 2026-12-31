@@ -19,12 +19,20 @@ A small, click-through Act 1 journal for a centred Path of Exile 2 map. A single
 
 | Key | Effect |
 | --- | --- |
-| F6 | With the game focused and panel visible, analyse a single frame. |
-| F7 | Select the next journal entry without marking anything complete. |
+| F6 | With the game focused and panel visible, analyse a single frame. Map mode by default. |
+| F7 | Cycle through unfinished entries or the active-only selection. |
 | F8 | Toggle the current boss note. |
 | F9 | Hide or show the overlay. |
 
 These are global, non-repeating Windows hotkeys while the app runs. Conflicts are reported at startup. F7 and F8 show a hidden panel. F9 does not release the hotkeys. Use the notification area to quit.
+
+## Review quest progress
+
+Right-click the tray icon and open **Journal · edit progress**. Set each known state to Active or Done. Leave uncertain entries Unknown. Save to persist locally. Enable **active only** to limit Next and Previous to your active entries. Without that filter unknown entries are included. Direct quest selection still allows review. The journal currently shares one local profile.
+
+Optional title lookup — choose **Next F6 · journal (full window)**, focus the game with the English quest list visible and press F6 once. This explicitly includes the full visible client area, including chat and any overlapping windows. Hide private content first. The next scan returns to normal map mode. Cancel the armed mode from the same menu.
+
+Recognized Act 1 titles appear first with a star. Verify their status against the game before saving. A star does not mean active or complete. Missing entries retain their status. Cancel discards edits. No account sync, background scans or quest inference from travel.
 
 ## First run in Freythorn
 
@@ -38,7 +46,7 @@ The altar guide looks for Waypoint in town, Freythorn or Ritual Altar in Hunting
 
 ## Privacy and troubleshooting
 
-- Screen access occurs only after F6. One visible desktop crop is passed in memory through OpenCV and Windows OCR over a local pipe. No network OCR, files or clipboard. A foreground title check is a guard, not identity verification. Other windows covering the client can be captured.
+- Screen access occurs only after F6. One visible desktop crop (central map or explicitly selected full client for the journal) is passed in memory through OpenCV and Windows OCR over a local pipe. No network OCR, files or clipboard. A foreground title check is a guard, not identity verification. Other windows covering the client can be captured.
 - Optional read-only log polling every 2.5 seconds looks for named entries or generation codes. Only the latest known zone is shown. Unmapped Act 1 codes remain codes. Other acts can show '?'. The log may describe an earlier session. The monitor never triggers capture.
 - .runtime/journal.sqlite stores local selections, completion, altar count, settings, log path and a refreshed quest catalogue for one profile. No game files are edited. Back this up with the app closed. Removing the project removes all local app state.
 - If the OCR test fails, check whether English OCR is already present in Windows. The installer does not add language packs. On a black frame, try borderless mode on a single display. If a key is reserved by another app, exit the conflicting app and restart. For diagnostics, run .\.venv\Scripts\python.exe -B main.py from the project directory.

@@ -6,6 +6,8 @@ from PySide6.QtCore import (QAbstractNativeEventFilter, QObject, QPointF, QRunna
                             Qt, QThreadPool, QTimer, Signal)
 from PySide6.QtGui import QColor, QFont, QIcon, QPainter, QPen, QPixmap, QPolygonF
 from PySide6.QtWidgets import QApplication, QFileDialog, QMenu, QMessageBox, QSystemTrayIcon, QWidget
+from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox,
+                               QLabel, QTableWidget, QTableWidgetItem, QVBoxLayout)
 from . import windows as win
 from .core import DEFAULT_LOG, Journal, ROOT, ZoneTail
 from .vision import analyse
@@ -75,14 +77,15 @@ class Results(QObject):
 
 
 class Scan(QRunnable):
-    def __init__(self, frame, targets, generation, channel):
+    def __init__(self, frame, targets, generation, channel, journal=False):
         super().__init__()
+        self.journal = journal
         self.args = frame, targets
         self.generation, self.channel = generation, channel
 
     def run(self):
         try:
-            result = analyse(*self.args)
+            result = analyse(*self.args, journal=self.journal)
         except subprocess.TimeoutExpired:
             result = "timeout"
         except Exception:
@@ -134,6 +137,12 @@ class Panel(QWidget):
                 p.drawText(x, y, space, height, flags, value)
 
             label(19, 12, w-96, 20, t("АКТ", "ACT") + f" {q['act']}    /    {len(c.j.done)} · {len(c.j.items)}", 12, GOLD, True)
+            if not c.j.pending() and not c.preview:
+                label(19, 44, w-38, 40, t("Няма задачи за показване", "No matching quests"), 19, GOLD, True)
+                label(19, 98, w-38, 90, t("Отвори „Журнал“ от иконата до часовника, за да промениш статуса или филтъра.",
+                                          "Open Journal in the tray to change the filter or quest status."))
+                label(19, 225, w-38, 40, c.status(), 14, GOLD)
+                return
             label(19, 37, w-40, 30, ("✓ " if q["id"] in c.j.done else "") + q["title"], 21, WHITE, True)
             label(19, 69, w-38, 21, c.guide_area(), 14, GOLD)
             label(19, 96, w-38, 90, c.description(), 14)
@@ -164,6 +173,9 @@ class Controller(QObject):
         self.target = None
         self.scan_window = None
         self.closed = False
+        self.journal_scan = False
+        self.reviewing = False
+        self.preview = False
         self.restore_panel = False
         self.generation, self.angle, self.message = 0, None, ""
         self.panel = Panel(self)
@@ -193,10 +205,10 @@ class Controller(QObject):
         self.hotkeys.start()
         self.panel.show()
         if self.j.get("consent") != "yes":
-            msg = self.t("F6 чете един кадър от центъра на активния прозорец на PoE 2 за локално OCR. "
+            msg = self.t("F6 чете един кадър за локално OCR от центъра на PoE 2 или от целия прозорец при избран прочит на журнала. "
                          "По желание чете само събития за зона от Client.txt. Няма качване или запазване на кадри. "
                          "F6–F9 се резервират глобално до изход. Да включа ли четенето на лога?",
-                         "F6 reads one central crop of the active PoE 2 window for local OCR. "
+                         "F6 reads one central crop for local OCR, or the full game client for an explicit journal scan. "
                          "Optional Client.txt monitoring extracts area events. No frames saved or uploaded. "
                          "F6–F9 are reserved globally until exit. Enable log monitoring?")
             answer = QMessageBox.question(None, "PoE2 Navigator", msg + "\n\n" + NOTICE)
@@ -262,6 +274,10 @@ class Controller(QObject):
         self.clear()
 
     def status(self):
+        if self.journal_scan and not self.message:
+            return self.t("F6 · прочети целия прозорец", "F6 · scan full game window")
+        if not self.message and not self.j.pending() and not self.preview:
+            return self.t("Няма задачи · виж журнала", "No matches · check journal")
         if self.angle is not None:
             return self.message
         return {"busy": self.t("Разчитам надписите…", "Reading labels…"),
@@ -280,7 +296,8 @@ class Controller(QObject):
         self.angle, self.message = None, ""
         self.panel.update()
 
-    def choose(self, idx):
+    def choose(self, idx, *, preview=False):
+        self.preview = preview
         self.target = None
         self.j.select(idx)
         self.boss = False
@@ -292,18 +309,22 @@ class Controller(QObject):
             self.handle(9)
 
     def handle(self, n):
+        if self.reviewing or self.closed:
+            return
         if n == 9:
             visible = self.panel.isVisible() or self.restore_panel
             self.restore_panel = False
             self.clear()
             self.panel.setVisible(not visible)
         elif n == 7:
-            self.choose(self.j.index+1)
+            self.choose(self.j.next_index())
         elif n == 8:
             self.boss = not self.boss
             self.panel.show()
             self.panel.update()
         elif n == 6 and not self.busy and self.panel.isVisible():
+            if not self.journal_scan and not self.j.pending() and not self.preview:
+                return
             self.clear()
             hwnd = win.game_window()
             if not hwnd:
@@ -314,9 +335,10 @@ class Controller(QObject):
             self.restore_panel = True
             self.panel.hide()
             ticket = self.generation
-            QTimer.singleShot(90, lambda: self.capture(hwnd, ticket))
+            journal, self.journal_scan = self.journal_scan, False
+            QTimer.singleShot(90, lambda: self.capture(hwnd, ticket, journal))
 
-    def capture(self, hwnd, ticket):
+    def capture(self, hwnd, ticket, journal=False):
         restore, self.restore_panel = self.restore_panel, False
         if ticket != self.generation or self.closed:
             self.busy = False
@@ -328,12 +350,12 @@ class Controller(QObject):
                 self.message = "focus"
                 self.busy = False
                 return
-            frame = win.snapshot(hwnd)
+            frame = win.snapshot(hwnd, journal=True) if journal else win.snapshot(hwnd)
             self.screen = win.monitor_name(hwnd)
             self.panel.place()
             self.message = "busy"
-            targets = self.targets()
-            QThreadPool.globalInstance().start(Scan(frame, targets, ticket, self.channel))
+            targets = [q["title"] for q in self.j.items] if journal else self.targets()
+            QThreadPool.globalInstance().start(Scan(frame, targets, ticket, self.channel, journal))
         except Exception:
             self.message = "capture"
             self.busy = False
@@ -347,6 +369,9 @@ class Controller(QObject):
             return
         if self.scan_window and win.game_window() != self.scan_window:
             self.message = "focus"
+        elif isinstance(result, set):
+            self.review(result)
+            return
         elif isinstance(result, tuple):
             self.message, self.angle = result
         else:
@@ -399,6 +424,63 @@ class Controller(QObject):
         QMessageBox.information(None, "Navigator · F6", self.j.quest["title"] + "\n" +
                                 " / ".join(self.targets()) + "\n\n" + body)
 
+    def arm_journal(self):
+        self.clear()
+        self.journal_scan = not self.journal_scan
+        self.panel.show()
+
+    def review(self, found=None):
+        self.clear()
+        t, j = self.t, self.j
+        dialog = QDialog()
+        dialog.setWindowTitle(t("Журнал · Акт 1", "Journal · Act 1"))
+        dialog.resize(535, 570)
+        layout = QVBoxLayout(dialog)
+        if found is not None:
+            layout.addWidget(QLabel(t("Разпознати заглавия", "Recognized titles") + f" · {len(found)}"))
+        info = QLabel(t("Избери статуса на задачите. Звездата показва видим надпис. Само ти определяш кои задачи са завършени.",
+                        "Set quest status manually. A star means the title was visible. Only you decide which quests are complete."))
+        info.setWordWrap(True)
+        layout.addWidget(info)
+        rows = sorted(j.items, key=lambda q: q["title"] not in (found or set()))
+        table = QTableWidget(len(rows), 2)
+        table.setHorizontalHeaderLabels([t("Задача", "Quest"), t("Статус", "Status")])
+        table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
+        table.setColumnWidth(0, 300)
+        table.horizontalHeader().setStretchLastSection(True)
+        layout.addWidget(table)
+        controls = {}
+        for i, q in enumerate(rows):
+            key, title = q["id"], q["title"]
+            table.setItem(i, 0, QTableWidgetItem(("★ " if found and title in found else "") + title))
+            box = QComboBox()
+            box.addItems([t("Неуточнена", "Unknown"), t("Активна", "Active"), t("Завършена", "Done")])
+            box.setCurrentIndex(2 if key in j.done else int(key in j.active))
+            table.setCellWidget(i, 1, box)
+            controls[key] = box
+        only = QCheckBox(t("F7 и Предишен · само активните", "F7 and Previous · active only"))
+        only.setChecked(j.only_active)
+        layout.addWidget(only)
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Save | QDialogButtonBox.StandardButton.Cancel)
+        buttons.button(QDialogButtonBox.StandardButton.Save).setText(t("Запази", "Save"))
+        buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(t("Отказ", "Cancel"))
+        buttons.accepted.connect(dialog.accept)
+        buttons.rejected.connect(dialog.reject)
+        layout.addWidget(buttons)
+        self.reviewing = True
+        self.panel.hide()
+        try:
+            if dialog.exec() and not self.closed:
+                active = {k for k, box in controls.items() if box.currentIndex() == 1}
+                done = {k for k, box in controls.items() if box.currentIndex() == 2}
+                j.save_progress(done, active, only.isChecked())
+                if j.quest["id"] not in j.pending():
+                    self.choose(j.next_index())
+        finally:
+            self.reviewing = False
+            if not self.closed:
+                self.panel.show()
+
     def populate(self):
         t, menu = self.t, self.menu
         menu.clear()
@@ -406,6 +488,9 @@ class Controller(QObject):
             action = m.addAction(text)
             action.triggered.connect(lambda checked=False: callback())
         add(menu, t("Покажи / скрий", "Show / hide") + "    F9", lambda: self.handle(9))
+        add(menu, t("Журнал · редактирай прогреса", "Journal · edit progress"), self.review)
+        add(menu, t("Отмени прочита на журнала", "Cancel journal scan") if self.journal_scan else
+            t("Следващ F6 · журнал (цял прозорец)", "Next F6 · journal (full window)"), self.arm_journal)
         targets = menu.addMenu(t("Цел за F6", "F6 target"))
         for item in [None, *self.available_targets()]:
             title = item or t("Всички надписи", "All labels")
@@ -419,8 +504,8 @@ class Controller(QObject):
                         "event":t("Допълнителни", "Extras"), "shadow":"Shadow"}[key]
                 groups[key] = menu.addMenu(name)
             mark = "✓ " if q["id"] in self.j.done else ""
-            add(groups[key], ("› " if i == self.j.index else "") + mark + q["title"], lambda i=i: self.choose(i))
-        add(menu, t("Предишен", "Previous"), lambda: self.choose(self.j.index-1))
+            add(groups[key], ("› " if i == self.j.index else "") + mark + q["title"], lambda i=i: self.choose(i, preview=True))
+        add(menu, t("Предишен", "Previous"), lambda: self.choose(self.j.next_index(-1)))
         add(menu, t("Следващ", "Next") + "    F7", lambda: self.handle(7))
         done = self.j.quest["id"] in self.j.done
         add(menu, t("Отмени завършване", "Mark incomplete") if done else t("Отбележи като завършен", "Mark complete"),
@@ -439,7 +524,7 @@ class Controller(QObject):
 
     def toggle_complete(self):
         self.j.toggle()
-        self.clear()
+        self.choose(self.j.next_index() if self.j.quest["id"] in self.j.done else self.j.index)
 
     def close(self):
         self.closed = True

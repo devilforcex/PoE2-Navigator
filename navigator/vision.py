@@ -59,10 +59,26 @@ def locate(words, width, height, labels):
         return label, angle
 
 
-def analyse(frame, labels):
+def visible_titles(words, labels):
+    wanted = {clean(label): label for label in labels}
+    found = set()
+    for i, first in enumerate(words):
+        text = ""
+        right = first["x"]
+        for word in words[i:i+10]:
+            size = max(first["h"], word["h"])
+            if abs(word["y"] - first["y"]) > .6*size or not -.35*size <= word["x"]-right <= 2*size:
+                break
+            text += clean(word["text"])
+            right = word["x"] + word["w"]
+            if text in wanted:
+                found.add(wanted[text])
+    return found
+
+
+def analyse(frame, labels, *, journal=False):
     import cv2
     import numpy as np
-    # The input is only the central 72% x 80% of a centred map.
     gray = cv2.cvtColor(frame, cv2.COLOR_BGRA2GRAY)
     h, w = gray.shape
     scale = min(2., 2400 / max(w, h))
@@ -71,4 +87,7 @@ def analyse(frame, labels):
     ok, encoded = cv2.imencode(".png", image)
     if not ok:
         raise ValueError("PNG encoding failed")
-    return locate(read_words(encoded.tobytes()), image.shape[1], image.shape[0], labels)
+    words = read_words(encoded.tobytes())
+    if journal:
+        return visible_titles(words, labels)
+    return locate(words, image.shape[1], image.shape[0], labels)

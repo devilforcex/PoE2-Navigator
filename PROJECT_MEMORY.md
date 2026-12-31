@@ -1,5 +1,18 @@
 # Project memory
 
+### Quest review and filtering
+
+F7 and Previous skip completed entries. Optional active-only filtering and
+editable statuses share the existing local profile. The explicitly armed
+next F6 reads one full client image locally to suggest visible English titles
+for review. Default F6 retains the map crop. Neither OCR nor travel determines
+status. GGG developer guidelines, reference and Terms reviewed before changing
+capture scope. Character quest_stats describes passive rewards only.
+
+21 local tests passed including synthetic Windows OCR, simulated single-shot
+capture, BG/EN review, cancel/save, empty filter and database reopen.
+Real quest layout, OCR accuracy and in-game focus transitions remain unverified.
+
 ### Zone guidance for The Lost Lute
 
 The reported panel combined a quest destination with a town target. Optional

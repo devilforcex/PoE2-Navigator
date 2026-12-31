@@ -80,6 +80,34 @@ class CoreTest(unittest.TestCase):
         j.select(j.index+1)
         self.assertEqual(j.index, 0)
 
+    def test_pending_navigation(self):
+        path = self.path / "progress.sqlite"
+        j = Journal(path)
+        j.save_progress({"lute"}, {"forge", "altars"}, False)
+        self.assertEqual(j.ids[j.next_index()], "forge")
+        j.select(j.next_index())
+        self.assertEqual(j.ids[j.next_index(-1)], "altars")
+        j.save_progress({"lute"}, {"altars"}, True)
+        j.close()
+        j = Journal(path)
+        self.addCleanup(j.close)
+        self.assertEqual(j.quest["id"], "altars")
+        self.assertEqual(j.pending(), {"altars"})
+        self.assertEqual(j.done, {"lute"})
+        j.toggle()
+        self.assertFalse(j.pending())
+        self.assertEqual(j.next_index(), j.index)
+        j.toggle()
+        self.assertEqual(j.done, {"lute"})
+
+    def test_title_matching(self):
+        from navigator.vision import visible_titles
+        words = [dict(x=i*40,y=12,w=35,h=15,text=text) for i,text in enumerate(["THE","Lost","Lute"])]
+        titles = ["The Lost Lute", "The Hunt Begins"]
+        self.assertEqual(visible_titles(words*2, titles), {"The Lost Lute"})
+        words[-1]["y"] += 50
+        self.assertFalse(visible_titles(words, titles))
+
     def test_ocr(self):
         words = read_words(fixture())
         label, angle = locate(words, 900, 520, ["Ritual Altar"])
@@ -128,6 +156,8 @@ class GuiTest(unittest.TestCase):
         result = analyse(cv2.cvtColor(frame, cv2.COLOR_BGR2BGRA), ["Ritual Altar"])
         self.assertIsNotNone(result)
         self.assertEqual(result[0], "Ritual Altar")
+        self.assertEqual(analyse(cv2.cvtColor(frame, cv2.COLOR_BGR2BGRA),
+                                 ["Ritual Altar", "The Lost Lute"], journal=True), {"Ritual Altar"})
 
     def test_overlay(self):
         from navigator.ui import Controller, Qt
@@ -181,6 +211,50 @@ class GuiTest(unittest.TestCase):
                 owner.handle.assert_called_with(n)
             actions.close()
             self.assertEqual(release.call_count, 4)
+
+    def test_journal_scan(self):
+        from navigator.ui import Controller
+        from PySide6.QtTest import QTest
+        c = Controller(":memory:")
+        self.addCleanup(c.close)
+        c.arm_journal()
+        with patch.object(windows, "game_window", return_value=42), patch.object(windows, "monitor_name", return_value=""), \
+             patch.object(windows, "snapshot", return_value=None) as grab, patch("navigator.ui.analyse", return_value={"The Lost Lute"}) as scan, \
+             patch.object(c, "review") as review:
+            c.handle(6)
+            c.handle(6)
+            deadline = time.monotonic() + 3
+            while c.busy and time.monotonic() < deadline:
+                QTest.qWait(20)
+            grab.assert_called_once_with(42, journal=True)
+            self.assertTrue(scan.call_args.kwargs["journal"])
+            review.assert_called_once_with({"The Lost Lute"})
+            self.assertFalse(c.journal_scan)
+            self.assertFalse(c.j.done)
+
+    def test_review_progress(self):
+        from navigator.ui import Controller, QDialog, QTableWidget, QCheckBox
+        c = Controller(":memory:")
+        self.addCleanup(c.close)
+        def edit(dialog):
+            table = dialog.findChild(QTableWidget)
+            self.assertEqual(table.item(0, 0).text(), "★ The Lost Lute")
+            table.cellWidget(0, 1).setCurrentIndex(1)
+            dialog.findChild(QCheckBox).setChecked(True)
+            return save
+        for c.lang, save in (("bg", False), ("en", True)):
+            with patch.object(QDialog, "exec", edit):
+                c.review({"The Lost Lute"})
+            self.assertEqual(c.j.active, {"lute"} if save else set())
+            self.assertEqual(c.j.only_active, save)
+            self.assertFalse(c.j.done)
+        self.assertEqual(c.j.quest["id"], "lute")
+        c.toggle_complete()
+        self.assertFalse(c.j.pending())
+        self.assertFalse(c.panel.grab().isNull())
+        with patch.object(windows, "game_window") as focus:
+            c.handle(6)
+            focus.assert_not_called()
 
     def test_drawn_bearings(self):
         from navigator.ui import compass, QPainter, QPixmap, QColor, GOLD

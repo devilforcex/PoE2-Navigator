@@ -76,6 +76,31 @@ class Journal:
         self.ids = [q["id"] for q in self.items]
         self.index = self.ids.index(self.get("selected", "altars")) if self.get("selected", "altars") in self.ids else 0
         self.done = {row[0] for row in self.db.execute("SELECT id FROM done")} & set(self.ids)
+        self.active = set(json.loads(self.get("active", "[]"))) & set(self.ids) - self.done
+        self.only_active = self.get("only_active") == "1"
+        if self.quest["id"] not in self.pending():
+            self.select(self.next_index())
+
+    def pending(self):
+        return self.active if self.only_active else set(self.ids) - self.done
+
+    def next_index(self, step=1):
+        pending = self.pending()
+        for offset in range(1, len(self.ids)+1):
+            idx = (self.index + step*offset) % len(self.ids)
+            if self.ids[idx] in pending:
+                return idx
+        return self.index
+
+    def save_progress(self, done, active, only_active):
+        if done & active or not (done | active) <= set(self.ids):
+            raise ValueError("Invalid quest states")
+        with self.db:
+            self.db.executemany("DELETE FROM done WHERE id=?", [(key,) for key in self.done - done])
+            self.db.executemany("INSERT INTO done VALUES(?)", [(key,) for key in done - self.done])
+            self.db.executemany("INSERT OR REPLACE INTO prefs VALUES(?,?)", [
+                ("active", json.dumps(sorted(active))), ("only_active", str(int(only_active)))])
+        self.done, self.active, self.only_active = done, active, only_active
 
     @property
     def quest(self):
@@ -95,13 +120,7 @@ class Journal:
 
     def toggle(self):
         key = self.quest["id"]
-        with self.db:
-            if key in self.done:
-                self.db.execute("DELETE FROM done WHERE id=?", (key,))
-                self.done.remove(key)
-            else:
-                self.db.execute("INSERT INTO done VALUES(?)", (key,))
-                self.done.add(key)
+        self.save_progress(self.done ^ {key}, self.active - {key}, self.only_active)
 
     def targets(self, zone):
         table = self.quest["targets"]
