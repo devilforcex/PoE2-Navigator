@@ -152,28 +152,29 @@ class Panel(QWidget):
                 p.drawText(x, y, space, height, flags, value)
 
             if c.hud.compact:
-                label(19, 8, w-38, 29, q["title"], 19, WHITE, True)
+                label(19, 8, w-38, 29, c.display_title(), 19, WHITE, True)
                 compass(p, 36, 55, c.angle, radius=14)
-                label(58, 42, w-76, 25, c.j.profile_name + " · " + c.status(), 13, GOLD)
+                label(58, 42, w-76, 25, c.status() + " · " + c.j.profile_name, 13, GOLD)
                 return
             label(19, 9, 90, 22, t("АКТ", "ACT") + f" {q['act']:02}", 12, GOLD, True)
             label(111, 9, w-130, 22, c.j.profile_name + f" · {len(c.j.done)}/{len(c.j.items)}", 12, MUTED)
             p.fillRect(19, 34, w-38, 2, QColor("#343d3a"))
             p.fillRect(19, 34, round((w-38)*len(c.j.done)/max(1, len(c.j.items))), 2, QColor(GOLD))
             if not c.j.pending() and not c.preview:
-                label(19, 44, w-38, 40, t("Няма задачи за показване", "No matching quests"), 19, GOLD, True)
+                label(19, 44, w-38, 40, c.display_title(), 19, GOLD, True)
                 label(19, 98, w-38, 90, t("Отвори „Журнал“ от иконата до часовника, за да промениш статуса или филтъра.",
                                           "Open Journal in the tray to change the filter or quest status."))
                 label(19, 225, w-38, 40, c.status(), 14, GOLD)
                 return
-            label(19, 42, w-38, 29, ("✓ " if q["id"] in c.j.done else "") + q["title"], 21, WHITE, True)
-            label(19, 73, w-38, 21, c.guide_area(), 14, GOLD)
+            label(19, 42, w-38, 29, c.display_title(), 21, WHITE, True)
+            altars = q["id"] == "altars" and not c.boss
+            label(19, 73, w-38-(155 if altars else 0), 21, c.guide_area(), 14, GOLD)
             p.fillRect(19, 99, w-38, 1, QColor("#4b5047"))
             label(19, 105, w-38, 80, c.description(), 14)
-            if q["id"] == "altars" and not c.boss:
+            if altars:
                 for i in range(3):
-                    p.fillRect(20+i*32, 194, 27, 4, QColor(GOLD if i < c.count else "#574a37"))
-                label(124, 185, w-140, 21, t("Олтари", "Altars")+f"  {c.count}/3", 12, MUTED)
+                    p.fillRect(w-168+i*20, 82, 16, 4, QColor(GOLD if i < c.count else "#574a37"))
+                label(w-102, 73, 84, 21, t("Олтари", "Altars")+f"  {c.count}/3", 12, MUTED)
             p.setPen(QPen(QColor("#46534d"), 1))
             p.setBrush(QColor(20, 27, 26, 205))
             p.drawRoundedRect(17, 192, w-34, 75, 9, 9)
@@ -269,6 +270,12 @@ class Controller(QObject, ProfileActions):
                 self.target = None
                 self.zone = zone
                 self.clear()
+
+    def display_title(self):
+        if not self.preview and not self.j.pending():
+            return self.t("Няма задачи за показване", "No matching quests")
+        quest = self.j.quest
+        return ("✓ " if quest["id"] in self.j.done else "") + quest["title"]
 
     def guide_area(self):
         quest = self.j.quest

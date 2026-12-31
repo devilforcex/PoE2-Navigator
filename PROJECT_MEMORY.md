@@ -1,5 +1,16 @@
 # Project memory
 
+### Windows HUD checks
+
+Reproduced the altar bar being overpainted by the compass background
+(filled sample #3e3d2d instead of #edc879). Moved it into the area row.
+Compact mode now respects an empty filter and marks explicit completed
+previews. 47 local Windows tests passed. The opt-in desktop smoke check
+passed 16 cases each at Qt DPR 1 and 1.5 using a temporary copy of the
+legacy journal. F6–F9 registration and release, tray availability, native
+styles, bounds and opacity were checked. No in-game clicks, physical
+monitor scaling changes or live map captures were tested.
+
 ### Equipment sockets
 
 Checked the explicit Rune rows in PoB2 Classes/Item.lua and slot labels in

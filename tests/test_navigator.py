@@ -174,6 +174,42 @@ class GuiTest(unittest.TestCase):
         self.assertEqual(analyse(cv2.cvtColor(frame, cv2.COLOR_BGR2BGRA),
                                  ["Ritual Altar", "The Lost Lute"], journal=True), {"Ritual Altar"})
 
+    def test_compact_empty_selection(self):
+        from navigator.ui import Controller
+        from navigator.hud import HudSettings
+        c = Controller(":memory:")
+        self.addCleanup(c.close)
+        c.set_hud(HudSettings(compact=True))
+        c.j.save_progress(set(c.j.ids), set(), True)
+        for c.lang, title in (("bg", "Няма задачи за показване"), ("en", "No matching quests")):
+            c.choose(c.j.index)
+            self.assertEqual(c.display_title(), title)
+            with patch.object(windows, "game_window") as focus:
+                c.handle(6)
+                focus.assert_not_called()
+            c.choose(c.j.index, preview=True)
+            self.assertEqual(c.display_title(), "✓ " + c.j.quest["title"])
+            c.handle(7)
+            self.assertEqual(c.display_title(), title)
+
+    def test_altar_indicator_is_visible(self):
+        from navigator.ui import Controller, GOLD, QColor
+        from navigator.hud import HudSettings
+        c = Controller(":memory:")
+        self.addCleanup(c.close)
+        c.zone = "Freythorn"
+        for c.lang in ("bg", "en"):
+            for scale in (.8, 1, 1.5):
+                c.set_hud(HudSettings(scale=scale))
+                for count in range(4):
+                    c.set_count(count)
+                    image = c.panel.grab().toImage()
+                    ratio = scale * image.devicePixelRatio()
+                    w = int(c.panel.width()/scale)
+                    for i in range(3):
+                        color = image.pixelColor(round((w-160+i*20)*ratio), round(84*ratio))
+                        self.assertEqual(color, QColor(GOLD if i < count else "#574a37"))
+
     def test_overlay(self):
         from navigator.ui import Controller, Qt
         c = Controller(":memory:")

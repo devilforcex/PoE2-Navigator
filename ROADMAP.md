@@ -39,6 +39,10 @@ Track missing and incorrect bearings separately. Reproduce each before changing 
 - Ranger reference stored independently in data/ranger.json.
 
 ## Interactive acceptance
+- With Navigator closed, run `python -B -m tests.windows_smoke` from the
+  project environment on Windows. The check briefly registers F6–F9 and
+  displays the HUD in each corner using a temporary database. Repeat in
+  a separate shell with `QT_SCALE_FACTOR=1.5` for simulated scaling.
 - Check non-interception of clicks, focus changes, scaling, hotkey conflicts and shutdown on Windows 11.
 - Compare detected bearings against visible centred map labels in town and Freythorn. Confirm absence of direction for missing targets. Do not collect gameplay frames.
 - Validate encounter variants and unresolved area codes against player-observed labels. Check language fallback and high DPI.
