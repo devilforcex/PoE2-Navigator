@@ -1,5 +1,20 @@
 # Project memory
 
+### Zone refresh during slow OCR
+
+Ran `python -B -m tests.benchmark_zone` on Windows with 20 synthetic log
+replacements of about 1.93 MB each, a one-second simulated OCR task and
+a 10 ms Qt timer. Before / after in ms: poll median 36.16 / 0.05, p95
+38.30 / 0.08. Zone application median 36.16 / 3.08, p95 38.30 / 4.03.
+The longest observed timer gap fell from 52.22 to 11.48 ms. These are
+local synthetic samples, not in-game frame rates. 49 tests passed locally.
+
+The worker has one outstanding read per controller. A changed or disabled
+source discards its pending result. The bounded reader checks complete
+candidate lines in reverse order. A gap beyond the 2 MB read window clears
+the old area and discards the first fragment to avoid trusting partial chat.
+An event outside that window cannot be recovered until a new event arrives.
+
 ### Windows HUD checks
 
 Reproduced the altar bar being overpainted by the compass background

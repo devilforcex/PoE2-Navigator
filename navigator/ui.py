@@ -78,6 +78,20 @@ class Actions(QAbstractNativeEventFilter):
 
 class Results(QObject):
     ready = Signal(int, object)
+    zone_ready = Signal(object, str)
+
+
+class ReadZone(QRunnable):
+    def __init__(self, tail, channel):
+        super().__init__()
+        self.tail, self.channel = tail, channel
+
+    def run(self):
+        zone = ""
+        try:
+            zone = self.tail.poll()
+        finally:
+            self.channel.zone_ready.emit(self.tail, zone)
 
 
 class Scan(QRunnable):
@@ -195,6 +209,7 @@ class Controller(QObject, ProfileActions):
         self.j = Journal(db)
         self.lang = self.j.get("lang", "bg")
         self.tail = None
+        self.polling = None
         self.zone = ""
         self.screen = self.j.get("screen")
         self.hud = HudSettings.load(self.j.get("hud"), legacy_right=self.j.get("right") == "1")
@@ -213,6 +228,7 @@ class Controller(QObject, ProfileActions):
         self.hotkeys = Actions(self)
         self.channel = Results(self)
         self.channel.ready.connect(self.finish, Qt.ConnectionType.QueuedConnection)
+        self.channel.zone_ready.connect(self.apply_zone, Qt.ConnectionType.QueuedConnection)
         self.expiry = QTimer(self)
         self.expiry.setSingleShot(True)
         self.expiry.timeout.connect(self.clear)
@@ -264,12 +280,22 @@ class Controller(QObject, ProfileActions):
             self.timer.start(2500)
 
     def poll(self):
-        if self.tail:
-            zone = self.tail.poll()
-            if self.zone != zone:
-                self.target = None
-                self.zone = zone
-                self.clear()
+        if self.tail is not None and not self.closed and self.polling is None:
+            self.polling = self.tail
+            QThreadPool.globalInstance().start(ReadZone(self.tail, self.channel))
+
+    def apply_zone(self, tail, zone):
+        if self.polling is not tail:
+            return
+        self.polling = None
+        if self.closed:
+            return
+        if self.tail is not tail:
+            self.poll()
+        elif self.zone != zone:
+            self.target = None
+            self.zone = zone
+            self.clear()
 
     def display_title(self):
         if not self.preview and not self.j.pending():

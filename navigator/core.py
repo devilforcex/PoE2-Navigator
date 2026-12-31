@@ -1,4 +1,5 @@
 import json
+import os
 from pathlib import Path
 import re
 import sqlite3
@@ -14,7 +15,7 @@ ZONES = {
     "G1_13_2": "Ogham Village", "G1_14": "The Manor Ramparts", "G1_15": "Ogham Manor"
 }
 # Whitelist log event prefixes so chat cannot direct the overlay.
-EVENT = re.compile(r'^(?:.*?\[(?:INFO|DEBUG) Client \d+\] )?(?:Generating level \d+ area "([\w]+)"|(?:\:\s*)?You have entered ([^.\r\n]{1,80})\.)')
+EVENT = re.compile(r'^(?:[^\[\r\n]{0,160}\[(?:INFO|DEBUG) Client \d+\] )?(?:Generating level \d+ area "([\w]+)"|(?:\:\s*)?You have entered ([^.\r\n]{1,80})\.)')
 KNOWN = set(ZONES.values()) | {"Tomb of the Consort", "Mausoleum of the Praetor", "Lost Catacombs", "Root Hollow"}
 
 
@@ -28,6 +29,23 @@ def zone_line(line):
     return ZONES.get(code, code if re.fullmatch(r"G1_[a-zA-Z0-9_]{1,20}", code) else "?")
 
 
+def latest_zone(data, start, end):
+    """Search backwards for candidate event lines, validating each complete prefix."""
+    markers = (b"Generating level ", b"You have entered ")
+    positions = [data.rfind(marker, start, end) for marker in markers]
+    while (pos := max(positions)) >= start:
+        left = max(start, data.rfind(b"\n", start, pos) + 1)
+        right = data.find(b"\n", pos, end)
+        if right >= 0:
+            value = zone_line(data[left:right].decode("utf-8", "replace"))
+            if value:
+                return value
+        for i, marker in enumerate(markers):
+            if positions[i] >= left:
+                positions[i] = data.rfind(marker, start, left)
+    return None
+
+
 class ZoneTail:
     def __init__(self, path):
         self.path = Path(path)
@@ -37,21 +55,26 @@ class ZoneTail:
 
     def poll(self):
         try:
-            st = self.path.stat()
-            if st.st_ino != self.identity or st.st_size < self.offset:
-                self.identity, self.offset, self.zone = st.st_ino, 0, ""
-            if st.st_size == self.offset:
-                return self.zone
             with self.path.open("rb") as f:
-                f.seek(max(self.offset, st.st_size - 2_000_000))
+                st = os.fstat(f.fileno())
+                if st.st_ino != self.identity or st.st_size < self.offset:
+                    self.identity, self.offset, self.zone = st.st_ino, 0, ""
+                if st.st_size == self.offset:
+                    return self.zone
+                start = max(self.offset, st.st_size - 2_000_000)
+                skipped = start > self.offset
+                f.seek(start)
                 data = f.read(2_000_000)
                 end = data.rfind(b"\n") + 1
-                self.offset = f.tell() - len(data) + end
-            for line in reversed(data[:end].decode("utf-8", "ignore").splitlines()):
-                value = zone_line(line)
-                if value:
-                    self.zone = value
-                    break
+                if skipped:
+                    self.zone = ""
+                    # The first fragment may start in the middle of chat.
+                    first = data.find(b"\n") + 1
+                else:
+                    first = 0
+                if end:
+                    self.offset = start + end
+            self.zone = latest_zone(data, first, end) or self.zone
         except OSError:
             self.identity, self.offset, self.zone = None, 0, ""
         return self.zone

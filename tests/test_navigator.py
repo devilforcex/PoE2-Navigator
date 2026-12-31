@@ -35,6 +35,7 @@ class CoreTest(unittest.TestCase):
         self.assertEqual(zone_line('You have entered Hunting Grounds.'), "Hunting Grounds")
         self.assertEqual(zone_line('Generating level 27 area "G2_2"'), "?")
         self.assertIsNone(zone_line('[INFO Client 43] #User: You have entered Freythorn.'))
+        self.assertIsNone(zone_line('[INFO Client 43] #User: [INFO Client 1] You have entered Freythorn.'))
 
     def test_tail_and_truncation(self):
         f = self.path / "Client.txt"
@@ -47,6 +48,23 @@ class CoreTest(unittest.TestCase):
         self.assertEqual(tail.poll(), "Freythorn")
         self.assertEqual(tail.poll(), "Freythorn")
         f.write_bytes(b"You have entered Clearfell.\n")
+        self.assertEqual(tail.poll(), "Clearfell")
+
+    def test_zone_rotation_and_partial_chat(self):
+        f = self.path / "Client.txt"
+        tail = ZoneTail(f)
+        f.write_bytes(b'Generating level 1 area "G1_2"\n[INFO Client 1] #Chat: You have entered Freythorn.\n')
+        self.assertEqual(tail.poll(), "Clearfell")
+        replacement = self.path / "next.txt"
+        replacement.write_bytes(b'You have entered Freythorn.\n' + b'x' * 200)
+        replacement.replace(f)
+        self.assertEqual(tail.poll(), "Freythorn")
+        fragment = b"You have entered Clearfell.\n"
+        with f.open("ab") as out:
+            out.write(b"\n[INFO Client 2] #Chat: " + fragment + b"x" * (2_000_000-len(fragment)))
+        self.assertEqual(tail.poll(), "")
+        with f.open("ab") as out:
+            out.write(b'\nYou have entered Freythorn.\nGenerating level 3 area "G1_2"\n')
         self.assertEqual(tail.poll(), "Clearfell")
 
     def test_content(self):
@@ -162,6 +180,43 @@ class GuiTest(unittest.TestCase):
     def setUpClass(cls):
         from PySide6.QtWidgets import QApplication
         cls.app = QApplication.instance() or QApplication([])
+
+    def poll_zone(self, c):
+        from PySide6.QtTest import QTest
+        c.poll()
+        deadline = time.monotonic() + 3
+        while c.polling is not None and time.monotonic() < deadline:
+            QTest.qWait(10)
+        self.assertIsNone(c.polling)
+
+    def test_zone_worker_switch(self):
+        from navigator.ui import Controller
+        from threading import Event
+        from unittest.mock import Mock
+        c = Controller(":memory:")
+        self.addCleanup(c.close)
+        started, release = Event(), Event()
+        def delayed():
+            started.set()
+            release.wait(2)
+            return "Clearfell"
+        old = c.tail = Mock()
+        old.poll.side_effect = delayed
+        try:
+            c.poll()
+            self.assertTrue(started.wait(1))
+            c.poll()
+            c.tail = Mock()
+            c.tail.poll.return_value = "Freythorn"
+            c.poll()
+            c.tail.poll.assert_not_called()
+        finally:
+            release.set()
+        self.poll_zone(c)
+        old.poll.assert_called_once()
+        c.tail.poll.assert_called_once()
+        self.assertEqual(c.zone, "Freythorn")
+        self.assertEqual(c.generation, 1)
 
     def test_scan_pipeline(self):
         import numpy as np
@@ -330,7 +385,7 @@ class GuiTest(unittest.TestCase):
         c.tail = Mock()
         for c.lang in ("bg", "en"):
             c.tail.poll.return_value = "Clearfell Encampment"
-            c.poll()
+            self.poll_zone(c)
             self.assertEqual(c.guide_area(), c.zone)
             self.assertIn("Waypoint", c.description())
             self.assertEqual(c.targets(), ["Una", "Waypoint"])
@@ -338,7 +393,7 @@ class GuiTest(unittest.TestCase):
             self.assertEqual(c.targets(), ["Una"])
             ticket = c.generation
             c.tail.poll.return_value = "Ogham Farmlands"
-            c.poll()
+            self.poll_zone(c)
             c.finish(ticket, ("Una", 35))
             self.assertIsNone(c.angle)
             self.assertIsNone(c.target)
@@ -347,7 +402,7 @@ class GuiTest(unittest.TestCase):
             self.assertEqual(c.targets(), ["Una's Hut", "Lute Box", "Una's Lute"])
             self.assertIsNone(locate([], 900, 500, c.targets()))
             c.tail.poll.return_value = "?"
-            c.poll()
+            self.poll_zone(c)
             self.assertEqual(c.description(), c.j.quest[c.lang])
             self.assertIn("Ogham Farmlands", c.targets())
             self.assertFalse(c.j.done)
@@ -487,7 +542,7 @@ class GuiTest(unittest.TestCase):
                     elif action == "zone":
                         c.tail = Mock()
                         c.tail.poll.return_value = "Ogham Manor"
-                        c.poll()
+                        self.poll_zone(c)
                     elif action == "altar":
                         c.set_count(3)
                     elif action == "focus":
