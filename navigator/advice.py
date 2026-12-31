@@ -3,6 +3,41 @@ import json
 
 from .core import ROOT
 
+RUNES = {"FireResist": "Lesser Desert Rune", "ColdResist": "Lesser Glacial Rune",
+         "LightningResist": "Lesser Storm Rune"}
+
+
+def weak_elements(stats):
+    if not RUNES.keys() <= stats.keys():
+        return []
+    lowest = min(stats[key] for key in RUNES)
+    weak = [key for key in RUNES if stats[key] == lowest]
+    return weak if len(weak) < len(RUNES) else []
+
+
+def socket_review(view, t):
+    lines, available = [], []
+    for label in dict(view["equipment"]):
+        runes = view["sockets"].get(label)
+        if runes is None:
+            continue
+        if not runes:
+            lines.append(label + t(" · неясни сокети", " · socket occupancy unknown"))
+            continue
+        free = runes.count("None")
+        used = [name for name in runes if name != "None"]
+        lines.append(f"{label} · {free}/{len(runes)} " + t("свободни", "free") +
+                     (" · " + ", ".join(used) if used else ""))
+        if free and label in {"Helmet", "Body Armour", "Gloves", "Boots"}:
+            available.append(label)
+    weak = weak_elements(view["stats"])
+    if available and weak:
+        choices = " / ".join(RUNES[key] for key in weak)
+        slots = ", ".join(available)
+        lines.append(t(f"За {slots} провери {choices} в празен сокет. Потвърди бонуса и изискванията в играта.",
+                       f"For {slots} consider {choices} in an empty socket. Confirm the bonus and requirements in game."))
+    return lines
+
 
 def stat_review(view, t):
     stats = view["stats"]
@@ -12,16 +47,14 @@ def stat_review(view, t):
     for key, value in stats.items():
         unit = "%" if key.endswith("Resist") or key == "HitChance" else ""
         lines.append(f"{key} · {value:g}{unit}")
-    elements = ("FireResist", "ColdResist", "LightningResist")
-    if all(key in stats for key in elements):
-        lowest = min(stats[key] for key in elements)
-        weak = [key for key in elements if stats[key] == lowest]
-        if len(weak) < 3:
-            names = " / ".join(weak)
-            lines.append(t(f"Най-ниска стихийна устойчивост · {names} ({lowest:g}%). "
-                           "При смяна на броня сравни този бонус и провери свободните сокети.",
-                           f"Lowest elemental resistance · {names} ({lowest:g}%). "
-                           "Compare this bonus on replacement armour and check open sockets."))
+    weak = weak_elements(stats)
+    if weak:
+        lowest = stats[weak[0]]
+        names = " / ".join(weak)
+        lines.append(t(f"Най-ниска стихийна устойчивост · {names} ({lowest:g}%). "
+                       "При смяна на броня сравни този бонус и провери свободните сокети.",
+                       f"Lowest elemental resistance · {names} ({lowest:g}%). "
+                       "Compare this bonus on replacement armour and check open sockets."))
     return lines
 
 

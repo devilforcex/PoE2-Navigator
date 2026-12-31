@@ -8,7 +8,7 @@ import tempfile
 from PySide6.QtCore import QObject, QRunnable, Qt, QThreadPool, Signal
 from PySide6.QtWidgets import QDialog, QFileDialog, QInputDialog, QMessageBox
 from .builds import parse_build
-from .advice import ranger_review, stat_review
+from .advice import ranger_review, socket_review, stat_review
 from .dialogs import BuildDialog, CharacterDialog
 from .profiles import MAX_BACKUP, profile_document, read_document
 from .sources import fetch_build, share_link
@@ -272,6 +272,9 @@ class ProfileActions:
                 lines.extend(f"{slot}: {name}" for slot, name in overview["equipment"])
                 if not overview["equipment"]:
                     lines.append(self.t("Няма разпознати екипирани предмети.", "No equipped item labels found."))
+                sockets = socket_review(overview, self.t)
+                if sockets:
+                    lines.extend(("", self.t("Сокети и руни", "Sockets and runes"), *sockets))
                 if overview["tree_nodes"] is not None:
                     lines.extend(("", self.t("Записани възли в избраното дърво: ", "Nodes in selected tree: ")
                                   + str(overview["tree_nodes"])))

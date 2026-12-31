@@ -13,6 +13,18 @@ PLAYER_STATS = ("Life", "Mana", "SpiritUnreserved", "EnergyShield", "Armour", "E
                 "LightningResist", "ChaosResist")
 
 
+def rune_slots(lines):
+    """Only explicit S slots with one Rune entry each establish occupancy."""
+    sockets = [line.partition(":")[2].split() for line in lines if line.startswith("Sockets:")]
+    runes = [line.partition(":")[2].strip() for line in lines if line.startswith("Rune:")]
+    if not sockets and not runes:
+        return None
+    if (len(sockets) != 1 or not 1 <= len(runes) <= 12 or sockets[0] != ["S"] * len(runes)
+            or any(not name or len(name) > 120 for name in runes)):
+        return ()
+    return tuple(runes)
+
+
 def player_stats(info):
     values = {}
     for row in info.iterfind("PlayerStat"):
@@ -97,22 +109,29 @@ class Build:
         item_section = root.find("Items")
         items = selected(item_section, "ItemSet", "activeItemSet")
         equipment = []
+        sockets = {}
         if items is not None:
             names = {}
+            slot_data = {}
             # PoB normally stores item definitions beside the item sets.
             for item in list(item_section.findall("Item")) + list(items.findall("Item")):
                 lines = [line.strip() for line in (item.text or "").splitlines() if line.strip()]
                 if lines and lines[0].startswith("Rarity:"):
                     lines = lines[1:]
                 if lines and item.get("id"):
-                    names[item.get("id")] = lines[0][:120]
+                    key = item.get("id")
+                    slot_data[key] = () if key in names else rune_slots(lines)
+                    names[key] = lines[0][:120]
             for slot in items.findall("Slot"):
-                if slot.get("itemId") in names:
-                    equipment.append((slot.get("name", "")[:60], names[slot.get("itemId")]))
+                key, label = slot.get("itemId"), slot.get("name", "")[:60]
+                if key in names:
+                    equipment.append((label, names[key]))
+                    sockets[label] = () if label in sockets else slot_data[key]
 
         tree = passive_snapshot(root.find("Tree"))
         return {"skills": groups, "gem_levels": levels, "truncated": truncated,
-                "equipment": equipment[:30], "tree_nodes": len(tree["nodes"]) if tree else None,
+                "equipment": equipment[:30], "sockets": sockets,
+                "tree_nodes": len(tree["nodes"]) if tree else None,
                 "tree": tree, "stats": player_stats(root.find("Build"))}
 
 

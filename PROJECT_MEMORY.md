@@ -1,5 +1,15 @@
 # Project memory
 
+### Equipment sockets
+
+Checked the explicit Rune rows in PoB2 Classes/Item.lua and slot labels in
+Classes/ItemsTab.lua at 66a0eb82fc49797a5cca1a7fa8eb23fea1099409.
+See [rune reference](https://poe2db.tw/us/Rune). Only selected armour
+with explicit vacancies and complete, unequal elemental values receives
+suggestions. 45 local Windows tests passed. A read-only legacy database
+copy migrated in memory and preserved selected entry, active/done sets
+and altar count through a profile JSON round trip. No live gear verified.
+
 ### Saved stats and Precision Salvo
 
 Reviewed PoB2 [tree data](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/tree/66a0eb82fc49797a5cca1a7fa8eb23fea1099409/src/TreeData)

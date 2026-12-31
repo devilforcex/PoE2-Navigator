@@ -9,7 +9,7 @@ from urllib.error import HTTPError
 import zlib
 
 from navigator.builds import MAX_XML, parse_build
-from navigator.advice import precision_path, ranger_review, stat_review
+from navigator.advice import precision_path, ranger_review, socket_review, stat_review
 from navigator.core import Journal
 from navigator.hud import HudSettings
 from navigator.profiles import profile_document, read_document
@@ -20,6 +20,34 @@ XML = '<PathOfBuilding2><Build className="Ranger" ascendClassName="Deadeye" leve
 
 
 class BuildTest(unittest.TestCase):
+    def test_selected_armour_runes(self):
+        xml = """<PathOfBuilding2><Build>
+        <PlayerStat stat="FireResist" value="15"/><PlayerStat stat="ColdResist" value="24"/>
+        <PlayerStat stat="LightningResist" value="8"/></Build>
+        <Items activeItemSet="2">
+        <Item id="4">Rarity: RARE
+        Test Armour
+        Sockets: S S
+        Rune: Lesser Iron Rune
+        Rune: None</Item>
+        <ItemSet id="1"><Slot name="Boots" itemId="4"/></ItemSet>
+        <ItemSet id="2"><Slot name="Body Armour" itemId="4"/></ItemSet></Items></PathOfBuilding2>"""
+        def review(text, lang=1):
+            return " ".join(socket_review(parse_build(text).overview(), lambda bg, en: (bg, en)[lang]))
+        for lang in (0, 1):
+            result = review(xml, lang)
+            for value in ("Body Armour", "1/2", "Lesser Iron Rune", "Lesser Storm Rune"):
+                self.assertIn(value, result)
+            self.assertNotIn("Boots", result)
+        tie = review(xml.replace('"15"', '"8"'))
+        self.assertIn("Lesser Desert Rune / Lesser Storm Rune", tie)
+        for other in (xml.replace("Body Armour", "Weapon 1"), xml.replace("None", "Used"),
+                      xml.replace("Rune: None", ""), xml.replace("S S", "J J"),
+                      xml.replace("S S", "S"), xml.replace("ColdResist", "Other"),
+                      xml.replace('"15"', '"8"').replace('"24"', '"8"')):
+            self.assertNotIn("Lesser Storm Rune", review(other))
+        self.assertIn("unknown", review(xml.replace("Rune: None", "")))
+
     def test_selected_tree_route(self):
         def overview(nodes, version="0_5", child=""):
             xml = f"""<PathOfBuilding2><Build/><Tree activeSpec="2">
