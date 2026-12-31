@@ -1,5 +1,18 @@
 # Project memory
 
+### F6 reliability changes
+
+Supersedes nearest-label behavior. A unique match outside the centre is required.
+Use the tray to narrow the target. Stale capture callbacks respect F9 and shutdown.
+Local Windows results — 16 tests passed, including drawn arrows in eight directions,
+BG/EN, absent and ambiguous targets and simulated cancellation. The mocked manual
+capture test also passed 20 consecutive iterations with a bounded completion wait.
+On a seeded synthetic 1382x864 BGRA buffer, 50 warm conversion samples gave
+median/p95 of 8.75/9.50 ms with channel reorder and 0.23/0.27 ms directly,
+with identical grayscale output. This excludes acquisition and OCR.
+The user-reported in-game symptom remains unverified. Keep the interactive
+matrix in ROADMAP.md open, including DPI, game focus and live label accuracy.
+
 ### F6 stability follow-up on 224f399
 
 User reported missing or incorrect bearings in game. No live reproduction yet.

@@ -91,7 +91,7 @@ def snapshot(hwnd):
             raise OSError("GetDIBits")
         if bgra[:, :, :3].max() < 12:
             raise OSError("Black frame")
-        return bgra[:, :, [2, 1, 0, 3]].copy()
+        return bgra
     finally:
         if bmp:
             delete(bmp)

@@ -1,5 +1,6 @@
 import ctypes
 import json
+import subprocess
 from pathlib import Path
 from PySide6.QtCore import (QAbstractNativeEventFilter, QObject, QPointF, QRunnable,
                             Qt, QThreadPool, QTimer, Signal)
@@ -82,6 +83,8 @@ class Scan(QRunnable):
     def run(self):
         try:
             result = analyse(*self.args)
+        except subprocess.TimeoutExpired:
+            result = "timeout"
         except Exception:
             result = "error"
         self.channel.ready.emit(self.generation, result)
@@ -104,7 +107,7 @@ class Panel(QWidget):
                       QApplication.primaryScreen())
         area = screen.availableGeometry()
         width = min(378, area.width()-24)
-        self.resize(width, 324)
+        self.resize(width, 355)
         self.move(area.right()-width-18 if self.c.right else area.left()+18, area.top()+40)
         self.update()
 
@@ -142,7 +145,8 @@ class Panel(QWidget):
             compass(p, 43, 247, c.angle)
             label(80, 222, w-95, 23, c.status(), 14, GOLD, True)
             label(80, 248, w-95, 22, t("Лог · ", "Log · ") + (c.zone or t("без данни", "no data")), 13, MUTED)
-            label(19, 283, w-34, 24, t("F6 Карта     F7 Следващ     F8 Бос     F9 Скрий",
+            label(19, 275, w-38, 22, t("Цел · ", "Target · ") + " / ".join(c.targets()), 13)
+            label(19, 314, w-34, 24, t("F6 Карта     F7 Следващ     F8 Бос     F9 Скрий",
                                        "F6 Map     F7 Next     F8 Boss     F9 Hide"), 13, MUTED)
 
 
@@ -157,6 +161,10 @@ class Controller(QObject):
         self.right = self.j.get("right") == "1"
         self.count = int(self.j.get("altars", "0"))
         self.boss = self.busy = False
+        self.target = None
+        self.scan_window = None
+        self.closed = False
+        self.restore_panel = False
         self.generation, self.angle, self.message = 0, None, ""
         self.panel = Panel(self)
         self.panel.place()
@@ -202,6 +210,7 @@ class Controller(QObject):
                                                       "Right-click the tray icon for quests and progress."))
 
     def load_log(self):
+        self.target = None
         self.timer.stop()
         self.tail = None
         self.zone = ""
@@ -215,6 +224,7 @@ class Controller(QObject):
         if self.tail:
             zone = self.tail.poll()
             if self.zone != zone:
+                self.target = None
                 self.zone = zone
                 self.clear()
 
@@ -231,12 +241,29 @@ class Controller(QObject):
                           "Find a Ritual Altar by a checkpoint. Set your cleared count from the tray after each ritual.")
         return q[self.lang]
 
+    def available_targets(self):
+        labels = self.j.targets(self.zone)
+        if self.j.quest["id"] == "altars" and self.zone == "Freythorn":
+            labels = labels[1:] if self.count == 3 else ["Ritual Altar"]
+        return labels
+
+    def targets(self):
+        labels = self.available_targets()
+        return [self.target] if self.target in labels else labels
+
+    def select_target(self, label):
+        self.target = label
+        self.clear()
+
     def status(self):
         if self.angle is not None:
             return self.message
         return {"busy": self.t("Разчитам надписите…", "Reading labels…"),
                 "focus": self.t("Активирай PoE 2 и натисни F6", "Focus PoE 2 and press F6"),
                 "none": self.t("Не виждам търсения надпис", "No target label found"),
+                "centre": self.t("Целта е близо до центъра", "Target near map centre"),
+                "ambiguous": self.t("Няколко цели · виж менюто F6", "Multiple matches · see F6 menu"),
+                "timeout": self.t("OCR се забави · опитай пак", "OCR timed out · retry"),
                 "error": self.t("Грешка при OCR • виж README", "OCR failed · see README"),
                 "capture": self.t("Провери режима на прозореца", "Check game window mode"),
                 "": self.t("Tab · центрирай картата → F6", "Tab · centre map → F6")}[self.message]
@@ -248,6 +275,7 @@ class Controller(QObject):
         self.panel.update()
 
     def choose(self, idx):
+        self.target = None
         self.j.select(idx)
         self.boss = False
         self.clear()
@@ -259,8 +287,10 @@ class Controller(QObject):
 
     def handle(self, n):
         if n == 9:
+            visible = self.panel.isVisible() or self.restore_panel
+            self.restore_panel = False
             self.clear()
-            self.panel.setVisible(not self.panel.isVisible())
+            self.panel.setVisible(not visible)
         elif n == 7:
             self.choose(self.j.index+1)
         elif n == 8:
@@ -274,22 +304,29 @@ class Controller(QObject):
                 self.message = "focus"
                 return
             self.busy = True
+            self.scan_window = hwnd
+            self.restore_panel = True
             self.panel.hide()
             ticket = self.generation
             QTimer.singleShot(90, lambda: self.capture(hwnd, ticket))
 
     def capture(self, hwnd, ticket):
+        restore, self.restore_panel = self.restore_panel, False
+        if ticket != self.generation or self.closed:
+            self.busy = False
+            if not self.closed and restore:
+                self.panel.show()
+            return
         try:
-            if ticket != self.generation:
+            if win.game_window() != hwnd:
+                self.message = "focus"
                 self.busy = False
                 return
             frame = win.snapshot(hwnd)
             self.screen = win.monitor_name(hwnd)
             self.panel.place()
             self.message = "busy"
-            targets = self.j.targets(self.zone)
-            if self.j.quest["id"] == "altars" and self.zone == "Freythorn":
-                targets = targets[1:] if self.count == 3 else ["Ritual Altar"]
+            targets = self.targets()
             QThreadPool.globalInstance().start(Scan(frame, targets, ticket, self.channel))
         except Exception:
             self.message = "capture"
@@ -300,9 +337,11 @@ class Controller(QObject):
 
     def finish(self, ticket, result):
         self.busy = False
-        if ticket != self.generation:
+        if ticket != self.generation or self.closed:
             return
-        if isinstance(result, tuple):
+        if self.scan_window and win.game_window() != self.scan_window:
+            self.message = "focus"
+        elif isinstance(result, tuple):
             self.message, self.angle = result
         else:
             self.message = result or "none"
@@ -327,6 +366,7 @@ class Controller(QObject):
         self.panel.update()
 
     def set_count(self, value):
+        self.target = None
         self.count = value
         self.j.put("altars", value)
         self.clear()
@@ -340,6 +380,19 @@ class Controller(QObject):
         data = json.loads((ROOT / "data/ranger.json").read_text(encoding="utf-8"))
         QMessageBox.information(None, data["name"], data[self.lang] + "\n\n" + "\n".join(data["supports"]) + "\n\n" + NOTICE)
 
+    def help_f6(self):
+        body = self.t(
+            "Няма стрелка? Активирай играта, центрирай Tab картата и провери дали английският надпис "
+            "се вижда в централната част. Натисни F6 веднъж. При зает клавиш затвори конфликтното приложение и рестартирай Navigator.\n\n"
+            "Грешна посока? Провери зоната, куеста и броя олтари. Избери конкретен надпис от „Цел за F6“. "
+            "При повторен надпис или цел до центъра компасът остава неутрален. Стрелката сочи надпис, не маршрут.",
+            "No arrow? Focus the game, centre the Tab map and check that the English label is in the central area. "
+            "Press F6 once. If the hotkey is taken, close the conflicting app and restart Navigator.\n\n"
+            "Wrong direction? Check the zone, quest and altar count. Choose a label under F6 target. "
+            "Duplicate matches and targets near the centre leave the compass neutral. The arrow points to text, not a route.")
+        QMessageBox.information(None, "Navigator · F6", self.j.quest["title"] + "\n" +
+                                " / ".join(self.targets()) + "\n\n" + body)
+
     def populate(self):
         t, menu = self.t, self.menu
         menu.clear()
@@ -347,6 +400,11 @@ class Controller(QObject):
             action = m.addAction(text)
             action.triggered.connect(lambda checked=False: callback())
         add(menu, t("Покажи / скрий", "Show / hide") + "    F9", lambda: self.handle(9))
+        targets = menu.addMenu(t("Цел за F6", "F6 target"))
+        for item in [None, *self.available_targets()]:
+            title = item or t("Всички надписи", "All labels")
+            add(targets, ("✓ " if item == self.target else "") + title, lambda item=item: self.select_target(item))
+        add(menu, t("Помощ за F6", "F6 help"), self.help_f6)
         groups = {}
         for i, q in enumerate(self.j.items):
             key = q["kind"]
@@ -378,6 +436,9 @@ class Controller(QObject):
         self.clear()
 
     def close(self):
+        self.closed = True
+        self.clear()
+        self.panel.hide()
         self.timer.stop()
         self.hotkeys.close()
         QApplication.instance().removeNativeEventFilter(self.hotkeys)

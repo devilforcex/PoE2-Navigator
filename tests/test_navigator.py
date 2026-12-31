@@ -5,6 +5,7 @@ from pathlib import Path
 import sqlite3
 import subprocess
 import tempfile
+import time
 import unittest
 from unittest.mock import patch
 
@@ -86,11 +87,14 @@ class CoreTest(unittest.TestCase):
         self.assertTrue(-180 < angle < -90)
         self.assertIsNone(locate(words, 900, 520, ["The King in the Mists"]))
 
-    def test_nearest(self):
+    def test_uncertain_targets(self):
         words = [dict(x=x,y=245,w=40,h=10,text="Finn") for x in (20, 630)]
-        self.assertEqual(locate(words, 900, 500, ["Finn"]), ("Finn", 0))
+        self.assertEqual(locate(words, 900, 500, ["Finn"]), "ambiguous")
         self.assertIsNone(locate(words, 900, 500, ["Fin"]))
-        self.assertIsNone(locate([dict(x=430,y=245,w=40,h=10,text="Finn")], 900, 500, ["Finn"]))
+        self.assertEqual(locate([dict(x=430,y=245,w=40,h=10,text="Finn")], 900, 500, ["Finn"]), "centre")
+        words[0]["text"] = "Una"
+        self.assertEqual(locate(words, 900, 500, ["Finn"]), ("Finn", 0))
+        self.assertEqual(locate(words, 900, 500, ["Finn", "Una"]), "ambiguous")
 
     def test_crop_and_titles(self):
         x, y, w, h = windows.crop_size(1920, 1080)
@@ -121,7 +125,7 @@ class GuiTest(unittest.TestCase):
         import cv2
         from navigator.vision import analyse
         frame = cv2.imdecode(np.frombuffer(fixture(), dtype=np.uint8), cv2.IMREAD_COLOR)
-        result = analyse(cv2.cvtColor(frame, cv2.COLOR_BGR2RGBA), ["Ritual Altar"])
+        result = analyse(cv2.cvtColor(frame, cv2.COLOR_BGR2BGRA), ["Ritual Altar"])
         self.assertIsNotNone(result)
         self.assertEqual(result[0], "Ritual Altar")
 
@@ -178,6 +182,65 @@ class GuiTest(unittest.TestCase):
             actions.close()
             self.assertEqual(release.call_count, 4)
 
+    def test_drawn_bearings(self):
+        from navigator.ui import compass, QPainter, QPixmap, QColor, GOLD
+        for dx, dy in [(1,0), (1,1), (0,1), (-1,1), (-1,0), (-1,-1), (0,-1), (1,-1)]:
+            word = dict(x=480+dx*300, y=495+dy*300, w=40, h=10, text="Finn")
+            _, angle = locate([word], 1000, 1000, ["Finn"])
+            pm = QPixmap(64, 64)
+            pm.fill(QColor("black"))
+            with QPainter(pm) as p:
+                compass(p, 32, 32, angle)
+            step = 9 if dx and dy else 13
+            image = pm.toImage()
+            self.assertEqual(image.pixelColor(32+step*dx, 32+step*dy), QColor(GOLD))
+            self.assertNotEqual(image.pixelColor(32-step*dx, 32-step*dy), QColor(GOLD))
+
+    def test_target_and_help(self):
+        from navigator.ui import Controller
+        c = Controller(":memory:")
+        self.addCleanup(c.close)
+        c.zone = "Freythorn"
+        self.assertEqual(c.targets(), ["Ritual Altar"])
+        c.set_count(3)
+        self.assertNotIn("Ritual Altar", c.targets())
+        c.select_target("Gembloom Skull")
+        self.assertEqual(c.targets(), ["Gembloom Skull"])
+        for c.lang in ("bg", "en"):
+            with patch("navigator.ui.QMessageBox.information") as show:
+                c.help_f6()
+                self.assertIn("Gembloom Skull", show.call_args.args[2])
+            for result in ("centre", "ambiguous", "timeout", None):
+                c.finish(c.generation, result)
+                self.assertTrue(c.status())
+                self.assertIsNone(c.angle)
+        ticket = c.generation
+        c.set_count(0)
+        c.finish(ticket, ("Gembloom Skull", 45))
+        self.assertIsNone(c.angle)
+        self.assertEqual(c.targets(), ["Ritual Altar"])
+
+    def test_cancel_before_capture(self):
+        from navigator.ui import Controller
+        for action in (7, 9, "focus", "close"):
+            c = Controller(":memory:")
+            c.panel.show()
+            with patch.object(windows, "game_window", return_value=42) as focus, patch.object(
+                    windows, "snapshot") as grab, patch("navigator.ui.QTimer.singleShot") as timer:
+                c.handle(6)
+                if action == "focus":
+                    focus.return_value = None
+                elif action == "close":
+                    c.close()
+                else:
+                    c.handle(action)
+                timer.call_args.args[1]()
+                grab.assert_not_called()
+                self.assertEqual(c.panel.isVisible(), action in (7, "focus"))
+                self.assertFalse(c.busy)
+                if action != "close":
+                    c.close()
+
     def test_single_manual_capture(self):
         from navigator.ui import Controller
         from PySide6.QtTest import QTest
@@ -188,7 +251,10 @@ class GuiTest(unittest.TestCase):
              patch.object(windows, "snapshot", return_value=None) as grab, patch("navigator.ui.analyse", return_value=("Ritual Altar", 40)):
             c.handle(6)
             c.handle(6)
-            QTest.qWait(420)
+            deadline = time.monotonic() + 3
+            while c.busy and time.monotonic() < deadline:
+                QTest.qWait(20)
+            self.assertFalse(c.busy)
             grab.assert_called_once_with(42)
             self.assertEqual(c.angle, 40)
             c.handle(7)

@@ -44,11 +44,18 @@ def locate(words, width, height, labels):
             cx = (x + right)/2
             dx, dy = cx - width/2, y - height/2
             distance = math.hypot(dx, dy)
-            if distance < height * .028:
-                continue
-            found.append((distance, wanted[phrase], math.degrees(math.atan2(dy, dx))))
+            # Keep the longest alias starting at this word (e.g. Beira).
+            match = (i, distance, wanted[phrase], math.degrees(math.atan2(dy, dx)))
+            if found and found[-1][0] == i:
+                found[-1] = match
+            else:
+                found.append(match)
+    if len(found) > 1:
+        return "ambiguous"
     if found:
-        _, label, angle = min(found)
+        _, distance, label, angle = found[0]
+        if distance < height * .028:
+            return "centre"
         return label, angle
 
 
@@ -56,7 +63,7 @@ def analyse(frame, labels):
     import cv2
     import numpy as np
     # The input is only the central 72% x 80% of a centred map.
-    gray = cv2.cvtColor(frame, cv2.COLOR_RGBA2GRAY)
+    gray = cv2.cvtColor(frame, cv2.COLOR_BGRA2GRAY)
     h, w = gray.shape
     scale = min(2., 2400 / max(w, h))
     image = cv2.resize(gray, None, fx=scale, fy=scale, interpolation=cv2.INTER_CUBIC)

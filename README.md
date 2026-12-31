@@ -30,7 +30,9 @@ These are global, non-repeating Windows hotkeys while the app runs. Conflicts ar
 
 Use windowed or borderless mode, English in-game labels, and a centred Tab map. Close inventory, chat and side panels. Focus the unobstructed game with the exact title Path of Exile 2 or Path of Exile 2 (64-bit). Press F6 once when a target label is visible. Keep other windows off the game during capture.
 
-The compass uses the nearest matching text in the central 72% of client width and 80% of height, relative to the centre. It does not test walkability. The direction expires after 7.5 seconds and on zone or quest changes. No match leaves the compass neutral. A panned map, duplicate labels, NPC text, an off-centre player, obscured text or missing labels can produce a wrong or missing bearing. Windows OCR is local and can take several seconds.
+The compass looks for a single matching label in the central 72% of client width and 80% of height. It measures direction from the centre without testing walkability. The direction expires after 7.5 seconds and on zone or quest changes. Windows OCR is local and can take several seconds.
+
+If several labels match, right-click the tray icon and choose **F6 target** to narrow the search, then return to the game and press F6. The selection resets on quest, zone, log or altar-count changes. The compass stays neutral for duplicate matches, missing labels and targets within 2.8% of the crop height from the centre. A panned map, an off-centre player or unrelated text can still give a wrong direction. See **F6 help** in the tray for troubleshooting.
 
 The altar guide looks for Waypoint in town, Freythorn or Ritual Altar in Hunting Grounds, then Ritual Altar in Freythorn. Set the counter to 3 to switch to final arena/boss/skull labels. Collect and use the Gembloom Skull and return to Finn. Mark the quest complete manually. F8 shows the boss tip. The Ranger profile is a reference for Lightning Arrow and Lightning Rod, not live build detection.
 
