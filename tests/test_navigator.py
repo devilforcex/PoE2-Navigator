@@ -124,6 +124,21 @@ class CoreTest(unittest.TestCase):
         self.assertEqual(locate(words, 900, 500, ["Finn"]), ("Finn", 0))
         self.assertEqual(locate(words, 900, 500, ["Finn", "Una"]), "ambiguous")
 
+    def test_scaled_edges_and_centre_threshold(self):
+        for scale in (1, 1.5, 2):
+            def word(x, y, text):
+                return dict(x=x*scale, y=y*scale, w=40*scale, h=10*scale, text=text)
+
+            def match(words):
+                return locate(words, 1000*scale, 1000*scale, ["Ritual Altar"])
+
+            for x, angle in ((0, 180), (910, 0)):
+                pair = [word(x, 495, "Ritual"), word(x+50, 495, "Altar")]
+                self.assertEqual(match([word(200, 30, "Other"), *pair]), ("Ritual Altar", angle))
+                self.assertIsNone(match([pair[0], word(x+50, 510, "Altar")]))
+            self.assertEqual(match([word(507, 495, "RitualAltar")]), "centre")
+            self.assertEqual(match([word(508, 495, "RitualAltar")]), ("Ritual Altar", 0))
+
     def test_crop_and_titles(self):
         x, y, w, h = windows.crop_size(1920, 1080)
         self.assertEqual((2*x+w, 2*y+h), (1920, 1080))
@@ -345,6 +360,67 @@ class GuiTest(unittest.TestCase):
                 self.assertFalse(c.busy)
                 if action != "close":
                     c.close()
+
+    def test_boss_toggle_during_capture_delay(self):
+        from navigator.ui import Controller
+        from PySide6.QtTest import QTest
+        c = Controller(":memory:")
+        self.addCleanup(c.close)
+        c.panel.show()
+        visible = []
+        def capture(hwnd):
+            visible.append(c.panel.isVisible())
+            return None
+        with patch.object(windows, "game_window", return_value=42), \
+             patch.object(windows, "monitor_name", return_value=""), \
+             patch.object(windows, "snapshot", side_effect=capture), \
+             patch("navigator.ui.analyse", return_value=None):
+            c.handle(6)
+            c.handle(8)
+            deadline = time.monotonic() + 3
+            while c.busy and time.monotonic() < deadline:
+                QTest.qWait(20)
+            self.assertFalse(c.busy)
+            self.assertEqual(visible, [False])
+            self.assertTrue(c.boss and c.panel.isVisible())
+            self.assertIsNone(c.angle)
+
+    def test_pending_ocr_transitions(self):
+        from navigator.ui import Controller
+        from unittest.mock import Mock
+        for action in ("next", "hide", "zone", "altar", "focus", "expiry", "close"):
+            with self.subTest(action=action), patch.object(windows, "game_window", return_value=42) as game:
+                c = Controller(":memory:")
+                try:
+                    c.panel.show()
+                    c.busy, c.scan_window = True, 42
+                    ticket = c.generation
+                    if action == "next":
+                        c.handle(7)
+                    elif action == "hide":
+                        c.handle(9)
+                    elif action == "zone":
+                        c.tail = Mock()
+                        c.tail.poll.return_value = "Ogham Manor"
+                        c.poll()
+                    elif action == "altar":
+                        c.set_count(3)
+                    elif action == "focus":
+                        game.return_value = 0
+                    elif action == "close":
+                        c.close()
+                    c.finish(ticket, ("Ritual Altar", 40))
+                    if action == "expiry":
+                        self.assertEqual(c.angle, 40)
+                        self.assertTrue(c.expiry.isActive())
+                        c.expiry.timeout.emit()
+                    self.assertFalse(c.busy)
+                    self.assertIsNone(c.angle)
+                    self.assertEqual(c.message, "focus" if action == "focus" else "")
+                    self.assertEqual(c.panel.isVisible(), action not in ("hide", "close"))
+                finally:
+                    if not c.closed:
+                        c.close()
 
     def test_single_manual_capture(self):
         from navigator.ui import Controller

@@ -350,7 +350,8 @@ class Controller(QObject, ProfileActions):
             self.choose(self.j.next_index())
         elif n == 8:
             self.boss = not self.boss
-            self.panel.show()
+            if not self.restore_panel:
+                self.panel.show()
             self.panel.update()
         elif n == 6 and not self.busy and self.panel.isVisible():
             if not self.journal_scan and not self.j.pending() and not self.preview:

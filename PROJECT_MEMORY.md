@@ -1,5 +1,23 @@
 # Project memory
 
+### F6 capture timing on top of PR #6
+
+Reproduced F8 showing the HUD during the 90 ms pre-capture delay in a
+mocked snapshot. Defer showing it until capture restores visibility.
+This does not establish the cause of the original direction report.
+35 local Windows tests passed, including scaled geometry, stale result
+delivery, simulated expiry and shutdown. The single manual capture test
+also passed 20 consecutive times.
+
+Run `python -B -m tests.benchmark_f6` in the project environment for a
+synthetic 900 x 520 upper-left label with real Windows OCR and offscreen Qt.
+20 local runs had zero misses and zero wrong bearings (expected -150 +/-10
+degrees). Median / nearest-rank p95 in ms: delay 93.32 / 95.33, synthetic
+copy 0.32 / 0.39, dispatch and preparation 45.43 / 77.82, OCR 870.62 /
+934.70, matching and UI polling 31.03 / 31.79, total 1028.52 / 1105.27.
+This baseline excludes live capture and physical display latency.
+Real map, DPI and hotkey acceptance remain open.
+
 ### Quest review and filtering
 
 F7 and Previous skip completed entries. Optional active-only filtering and
