@@ -1,5 +1,13 @@
 # Project memory
 
+### F6 stability follow-up on 224f399
+
+User reported missing or incorrect bearings in game. No live reproduction yet.
+The mocked single-capture test failed three times in four consecutive local suite
+runs with a missing angle after 420 ms. CI run 52883478732 passed. A timing issue
+in the test is possible and does not establish the cause in game. See ROADMAP.md
+for the regression and interactive acceptance plan. Documentation only.
+
 ## 2026-12-31 · Windows preview
 
 Scope: independent, one-frame, user-triggered assistance. Support UI languages BG and EN, with English game labels. No gameplay control. Rules and dataset references are in README. Read project notes before changing the code.

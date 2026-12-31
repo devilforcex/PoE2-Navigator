@@ -1,5 +1,38 @@
 # Roadmap
 
+## 0.1.1 • Stabilize F6 before Dashboard work
+
+Reported in play — F6 gave no bearing or an incorrect one. The cause is open.
+Track missing and incorrect bearings separately. Reproduce each before changing matching rules.
+
+1. **Diagnose.** Show the selected quest, zone, expected labels and outcome in BG/EN.
+   Distinguish focus, capture failure, OCR timeout, absent label, ambiguous match and target at centre.
+   Keep diagnostics local and ephemeral. Never save frames, raw OCR or log lines.
+2. **Check direction.** Use synthetic labels at eight bearings and compare the drawn arrow
+   with the expected direction. Cover crop edges, the 2.8% centre exclusion, duplicate text,
+   clutter, split words and multiple DPI settings. Check the nearest-label rule against
+   quest intent. Prefer a neutral compass with a reason when the target is ambiguous.
+3. **Check timing.** Replace the mocked test's fixed 420 ms wait with a bounded wait
+   for completion. Exercise rapid presses, focus loss, F7/F9, zone and altar changes
+   during capture and OCR, expiry and shutdown. Ignore stale results and preserve visibility.
+4. **Measure before optimizing.** Compare capture, preprocessing, OCR and UI latency
+   on the same fixtures before and after each change. Record median, p95, misses and
+   wrong bearings. Check UI responsiveness during log rotation and slow OCR.
+   Preserve one ephemeral frame per accepted manual F6 and opt-in zone-only log reads.
+
+### QA and troubleshooting
+
+- Require 20 consecutive mocked F6 passes, full Windows tests and CI. Verify both UI
+  languages, F6–F9 conflicts, reversible progress and no arrow for absent targets.
+- On Windows 11 check a centred Tab map in town and Freythorn, altar counts 0 and 3,
+  windowed and borderless modes, 100% and 150% scaling. Record expected vs actual
+  direction and outcome without game captures. Recheck deliberately panned maps as
+  an unsupported case. Keep interactive acceptance open until verified.
+- Add BG/EN help for missing and incorrect arrows, map centring, visible English
+  labels, hotkey conflicts and the difference between a bearing and a walkable route.
+- After acceptance, prioritize local character profiles, Dashboard, gear, sockets,
+  gems and passive recommendations. Keep optional API sync independent of navigation.
+
 ## Preview 0.1
 - Act 1 journal, BG/EN guidance, local progress, tray controls and quick boss notes.
 - Optional zone event tail and F6 one-frame English text recognition.
