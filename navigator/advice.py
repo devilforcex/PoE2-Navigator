@@ -4,6 +4,53 @@ import json
 from .core import ROOT
 
 
+def stat_review(view, t):
+    stats = view["stats"]
+    if not stats:
+        return []
+    lines = [t("PoB2 · запазени стойности от билда", "PoB2 · saved build values")]
+    for key, value in stats.items():
+        unit = "%" if key.endswith("Resist") or key == "HitChance" else ""
+        lines.append(f"{key} · {value:g}{unit}")
+    elements = ("FireResist", "ColdResist", "LightningResist")
+    if all(key in stats for key in elements):
+        lowest = min(stats[key] for key in elements)
+        weak = [key for key in elements if stats[key] == lowest]
+        if len(weak) < 3:
+            names = " / ".join(weak)
+            lines.append(t(f"Най-ниска стихийна устойчивост · {names} ({lowest:g}%). "
+                           "При смяна на броня сравни този бонус и провери свободните сокети.",
+                           f"Lowest elemental resistance · {names} ({lowest:g}%). "
+                           "Compare this bonus on replacement armour and check open sockets."))
+    return lines
+
+
+def precision_path(tree, t):
+    if not tree or tree["version"] not in {"0_4", "0_5", "1_0"}:
+        return t("Липсва проверена версия на дървото за Precision Salvo.",
+                 "No verified tree version for Precision Salvo.")
+    if tree["specialised"]:
+        return t("Провери пътя до Precision Salvo за всеки оръжеен комплект в PoB2.",
+                 "Check the path to Precision Salvo separately for each weapon set in PoB2.")
+    # Verified against the versioned PoB2 tree links listed in PROJECT_MEMORY.md.
+    path = (63888, 9275, 5704, 62166, 19337)
+    taken = [node in tree["nodes"] for node in path]
+    count = sum(taken)
+    if not count or taken != sorted(taken, reverse=True):
+        return t("Няма потвърден последователен път до Precision Salvo.",
+                 "No continuous route to Precision Salvo confirmed.")
+    if count == len(path):
+        return t("Precision Salvo е взет в избраното дърво.",
+                 "Precision Salvo is allocated in the selected tree.")
+    if count == len(path)-1:
+        next_node = "Precision Salvo · +8% Projectile Speed, +6% Attack Speed, +12% Accuracy Rating"
+    else:
+        next_node = "Accuracy and Attack Speed · +2% Attack Speed, +5% Accuracy Rating"
+    left = len(path)-count
+    return t(f"Към Precision Salvo остават {left} възела. Провери следващия",
+             f"Nodes left to Precision Salvo · {left}. Check next") + f" · {next_node} (#{path[count]})"
+
+
 def ranger_review(build, view, t):
     if build.character_class.casefold() != "ranger":
         return []
@@ -16,6 +63,7 @@ def ranger_review(build, view, t):
         notes.append(t("Показани са само първите 20 групи. Провери целия комплект в PoB2.",
                        "Only the first 20 groups are shown. Review the full set in PoB2."))
         return notes
+    notes.append(precision_path(view["tree"], t))
     reference = json.loads((ROOT / "data/ranger.json").read_text(encoding="utf-8"))
     if build.level is None:
         notes.append(t("Нивото липсва. Провери изискванията на гемовете.",

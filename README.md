@@ -44,6 +44,19 @@ priority from the main attack to boss preparation. It is not a game
 requirement. Verify available sockets, alternate support names and
 requirements before making changes. No damage simulation is performed.
 
+### Saved stats and passive route
+
+Character details shows recognised PoB2 PlayerStat values from the exported
+configuration. Resistances are compared only when all three elemental
+values are available. These values may describe a planned build.
+
+For Lightning Arrow Rangers, the Precision Salvo check follows one verified
+branch of the selected tree in versions 0_4, 0_5 and 1_0. It reports the
+next connected node only for an unbroken allocation from the entry
+attribute. Weapon-set specialisation, unknown versions and inconsistent
+allocations require manual review. Check the tooltip and available points
+in game. No live tree or point budget is assumed.
+
 ## Compare items
 
 Choose **Characters and profiles → Compare items**. Manually paste one

@@ -1,5 +1,15 @@
 # Project memory
 
+### Saved stats and Precision Salvo
+
+Reviewed PoB2 [tree data](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/tree/66a0eb82fc49797a5cca1a7fa8eb23fea1099409/src/TreeData)
+for 0_4, 0_5 and 1_0. Confirmed connections in both directions and bonuses
+along 63888 → 9275 → 5704 → 62166 → 19337. Checked PlayerStat serialization
+and WeaponSet children against Modules/Build.lua and Classes/PassiveSpec.lua.
+No runtime fetch. 44 Windows tests passed locally including missing values,
+conflicting stats, non-default active tree, version and specialisation guards.
+Synthetic profiles only. No verification of live stats or skill availability.
+
 ### Ranger build review
 
 The character dialog now displays explicit gem levels and selected-set

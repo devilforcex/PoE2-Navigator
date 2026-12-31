@@ -8,6 +8,47 @@ import zlib
 
 MAX_XML = 8 * 1024 * 1024
 MAX_INPUT = 12 * 1024 * 1024
+PLAYER_STATS = ("Life", "Mana", "SpiritUnreserved", "EnergyShield", "Armour", "Evasion",
+                "Str", "Dex", "Int", "HitChance", "FireResist", "ColdResist",
+                "LightningResist", "ChaosResist")
+
+
+def player_stats(info):
+    values = {}
+    for row in info.iterfind("PlayerStat"):
+        key, value = row.get("stat"), row.get("value", "")
+        if key not in PLAYER_STATS:
+            continue
+        if not re.fullmatch(r"-?\d{1,10}(?:\.\d{1,12})?", value):
+            values[key] = None
+            continue
+        number = float(value)
+        if key in values and values[key] != number:
+            values[key] = None
+        else:
+            values[key] = number
+    return {k: values[k] for k in PLAYER_STATS if values.get(k) is not None}
+
+
+def passive_snapshot(tree):
+    if tree is None:
+        return None
+    specs = tree.findall("Spec")
+    key = tree.get("activeSpec", "")
+    if not re.fullmatch(r"[1-9]\d{0,4}", key) or int(key) > len(specs):
+        return None
+    spec = specs[int(key)-1]
+    raw = spec.get("nodes")
+    if raw is None or len(raw) > 65536:
+        return None
+    tokens = [s.strip() for s in raw.split(",")] if raw.strip() else []
+    if any(not re.fullmatch(r"[0-9]{1,10}", s) for s in tokens):
+        return None
+    nodes = frozenset(map(int, tokens))
+    if len(nodes) != len(tokens):
+        return None
+    return {"nodes": nodes, "version": spec.get("treeVersion", "")[:24],
+            "specialised": any(child.tag.startswith("WeaponSet") for child in spec)}
 
 
 @dataclass(frozen=True)
@@ -69,17 +110,10 @@ class Build:
                 if slot.get("itemId") in names:
                     equipment.append((slot.get("name", "")[:60], names[slot.get("itemId")]))
 
-        tree = root.find("Tree")
-        specs = tree.findall("Spec") if tree is not None else []
-        nodes = None
-        try:
-            index = int(tree.get("activeSpec", "0")) - 1 if tree is not None else -1
-            if 0 <= index < len(specs) and specs[index].get("nodes") is not None:
-                nodes = len([v for v in specs[index].get("nodes").split(",") if v.strip()])
-        except ValueError:
-            pass
+        tree = passive_snapshot(root.find("Tree"))
         return {"skills": groups, "gem_levels": levels, "truncated": truncated,
-                "equipment": equipment[:30], "tree_nodes": nodes}
+                "equipment": equipment[:30], "tree_nodes": len(tree["nodes"]) if tree else None,
+                "tree": tree, "stats": player_stats(root.find("Build"))}
 
 
 def parse_build(value: str) -> Build:

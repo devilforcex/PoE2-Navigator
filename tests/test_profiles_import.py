@@ -9,7 +9,7 @@ from urllib.error import HTTPError
 import zlib
 
 from navigator.builds import MAX_XML, parse_build
-from navigator.advice import ranger_review
+from navigator.advice import precision_path, ranger_review, stat_review
 from navigator.core import Journal
 from navigator.hud import HudSettings
 from navigator.profiles import profile_document, read_document
@@ -20,6 +20,42 @@ XML = '<PathOfBuilding2><Build className="Ranger" ascendClassName="Deadeye" leve
 
 
 class BuildTest(unittest.TestCase):
+    def test_selected_tree_route(self):
+        def overview(nodes, version="0_5", child=""):
+            xml = f"""<PathOfBuilding2><Build/><Tree activeSpec="2">
+            <Spec nodes="63888,9275,5704,62166,19337" treeVersion="0_5"/>
+            <Spec nodes="{nodes}" treeVersion="{version}">{child}</Spec>
+            </Tree></PathOfBuilding2>"""
+            return parse_build(xml).overview()["tree"]
+        for language in (0, 1):
+            def tr(bg, en):
+                return (bg, en)[language]
+            for version in ("0_4", "0_5", "1_0"):
+                self.assertIn("#62166", precision_path(overview("5704,63888,9275", version), tr))
+                self.assertIn("#19337", precision_path(overview("5704,63888,9275,62166", version), tr))
+            for tree in (overview("63888,5704"), overview("63888", "1_1"),
+                         overview("63888", child='<WeaponSet1 nodes="63888"/>'),
+                         overview("63888,63888"), overview("63888,?"),
+                         overview("63888,9275,5704,62166,19337"), None):
+                self.assertNotIn("#", precision_path(tree, tr))
+
+    def test_saved_player_stats(self):
+        xml = """<PathOfBuilding2><Build>
+        <PlayerStat stat="FireResist" value="28"/><PlayerStat stat="ColdResist" value="27"/>
+        <PlayerStat stat="LightningResist" value="-3.5"/><PlayerStat stat="ChaosResist" value="-10"/>
+        <PlayerStat stat="Life" value="nan"/><PlayerStat stat="SpiritUnreserved" value="0"/>
+        <PlayerStat stat="Other" value="50"/></Build></PathOfBuilding2>"""
+        view = parse_build(xml).overview()
+        self.assertNotIn("Life", view["stats"])
+        self.assertNotIn("Other", view["stats"])
+        self.assertEqual(view["stats"]["SpiritUnreserved"], 0)
+        for lang in (0, 1):
+            self.assertIn("LightningResist (-3.5%)", stat_review(view, lambda bg, en: (bg, en)[lang])[-1])
+        conflict = xml.replace("</Build>", '<PlayerStat stat="ColdResist" value="9"/></Build>')
+        view = parse_build(conflict).overview()
+        self.assertNotIn("ColdResist", view["stats"])
+        self.assertNotIn("Lowest", " ".join(stat_review(view, lambda bg, en: en)))
+
     def test_reference_review(self):
         xml = """<PathOfBuilding2><Build className="Ranger" level="15"/>
         <Skills activeSkillSet="1"><SkillSet id="1">
