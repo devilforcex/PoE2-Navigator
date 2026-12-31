@@ -1,0 +1,15 @@
+.venv/
+.runtime/
+__pycache__/
+*.py[cod]
+*.sqlite*
+*.db*
+*.log
+Client.txt
+.env*
+*.png
+*.webp
+*.jpg
+*.zip
+build/
+dist/
