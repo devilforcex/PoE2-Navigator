@@ -10,6 +10,63 @@ from .builds import MAX_INPUT
 from .hud import HudSettings
 
 
+class CompareDialog(QDialog):
+    def __init__(self, t):
+        super().__init__()
+        from PySide6.QtWidgets import QHBoxLayout, QTableWidget, QAbstractItemView
+        self.t = t
+        self.setWindowTitle(t("Сравни предмети", "Compare items"))
+        self.resize(740, 580)
+        layout = QVBoxLayout(self)
+        layout.addWidget(QLabel(t("Постави английските описания ръчно. Текстът не се записва.",
+                                  "Paste English item descriptions manually. Text is not saved.")))
+        pair = QHBoxLayout()
+        layout.addLayout(pair)
+        self.inputs = []
+        titles = [t("Текущ предмет", "Current item"), t("Нов предмет", "Candidate item")]
+        for title in titles:
+            column = QVBoxLayout()
+            pair.addLayout(column)
+            column.addWidget(QLabel(title))
+            edit = QPlainTextEdit()
+            edit.setAccessibleName(title)
+            column.addWidget(edit)
+            self.inputs.append(edit)
+        button = QPushButton(t("Сравни", "Compare"))
+        button.clicked.connect(self.calculate)
+        layout.addWidget(button)
+        self.table = QTableWidget(0, 4)
+        self.table.setHorizontalHeaderLabels([t("Показател", "Stat"), *titles, t("Разлика", "Change")])
+        self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        self.table.verticalHeader().hide()
+        layout.addWidget(self.table)
+        self.summary = QLabel()
+        self.summary.setWordWrap(True)
+        self.summary.setTextFormat(Qt.TextFormat.PlainText)
+        layout.addWidget(self.summary)
+        for edit in self.inputs:
+            edit.textChanged.connect(self.reset_results)
+        close = QPushButton(t("Затвори", "Close"))
+        close.setAutoDefault(False)
+        close.clicked.connect(self.reject)
+        layout.addWidget(close)
+
+    def reset_results(self):
+        self.summary.clear()
+        self.table.setRowCount(0)
+
+    def calculate(self):
+        from PySide6.QtWidgets import QTableWidgetItem
+        from .items import compare
+        summary, rows = compare(*(edit.toPlainText() for edit in self.inputs), self.t)
+        self.summary.setText(summary)
+        self.table.setRowCount(len(rows))
+        for i, row in enumerate(rows):
+            for j, value in enumerate(row):
+                self.table.setItem(i, j, QTableWidgetItem(value))
+        self.table.resizeColumnsToContents()
+
+
 class HudDialog(QDialog):
     def __init__(self, settings, tr, parent=None):
         super().__init__(parent)

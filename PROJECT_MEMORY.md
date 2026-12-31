@@ -1,5 +1,13 @@
 # Project memory
 
+### Manual item comparison
+
+Added a local English item-text comparison dialog with BG/EN controls.
+40 local Windows tests passed. Synthetic checks cover displayed weapon ranges, modifier double-counting,
+resistance losses, missing stats, raw sockets and invalid input. No game
+access or background clipboard reads. Actual item text variants require
+validation before expanding the parser.
+
 ### Contextual help
 
 The read-only tray Q&A uses a snapshot of the current selection, progress,

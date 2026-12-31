@@ -271,6 +271,12 @@ class ProfileActions:
             lines.extend(("", self.t("Завършени задачи: ", "Completed quests: ") + str(len(self.j.done))))
             CharacterDialog(self.t("Герой", "Character"), "\n".join(lines), self.t).exec()
 
+    def compare_items(self):
+        from .dialogs import CompareDialog
+        if not self.busy and not self.reviewing:
+            with self.modal():
+                CompareDialog(self.t).exec()
+
     def profile_menu(self, menu):
         def action(parent, title, fn):
             item = parent.addAction(title)
@@ -281,6 +287,8 @@ class ProfileActions:
                    lambda key=key: self.change_profile(key))
         menu.addSeparator()
         action(menu, self.t("Данни за героя", "Character details"), self.character_details)
+        action(menu, self.t("Сравни предмети…", "Compare items…"), self.compare_items).setEnabled(
+            not self.busy and not self.reviewing)
         action(menu, self.t("Нов профил…", "New profile…"), self.new_profile)
         action(menu, self.t("Преименувай…", "Rename…"), self.rename_profile)
         delete = action(menu, self.t("Изтрий текущия…", "Delete current…"), self.delete_profile)

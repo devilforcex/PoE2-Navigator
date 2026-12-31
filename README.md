@@ -34,6 +34,20 @@ Optional title lookup — choose **Next F6 · journal (full window)**, focus the
 
 Recognized Act 1 titles appear first with a star. Verify their status against the game before saving. A star does not mean active or complete. Missing entries retain their status. Cancel discards edits. No account sync, background scans or quest inference from travel.
 
+## Compare items
+
+Choose **Characters and profiles → Compare items**. Manually paste one
+English item description on each side, current first. Compare shows the
+candidate minus the current value for recognised pairs. Missing or
+incomparable values use a dash. The dialog keeps no history.
+
+Weapon DPS averages each listed damage range, sums the averages and
+multiplies by the displayed attacks per second. It ignores skill scaling,
+critical hits and conditional effects. Modifier lines are not applied again.
+Check item class, socket contents, attribute requirements and any unsupported
+lines manually. Resistance changes are percentage points on the items.
+This tool does not calculate the character's capped resistances.
+
 ## Questions and answers
 
 Open **Questions and answers** from the tray. The first entries describe

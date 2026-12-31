@@ -316,6 +316,22 @@ class GuiTest(unittest.TestCase):
             self.assertIn("Ogham Farmlands", c.targets())
             self.assertFalse(c.j.done)
 
+    def test_item_dialog(self):
+        from navigator.ui import Controller
+        from navigator.dialogs import CompareDialog
+        c = Controller(":memory:")
+        self.addCleanup(c.close)
+        for c.lang, loss in (("bg", "загубата"), ("en", "loss")):
+            dialog = CompareDialog(c.t)
+            for value, edit in zip((25, 16), dialog.inputs):
+                edit.setPlainText(f"+{value} to maximum Life")
+            dialog.calculate()
+            self.assertIn(loss, dialog.summary.text())
+            self.assertEqual(dialog.table.item(0, 3).text(), "-9.00")
+            dialog.inputs[0].clear()
+            self.assertEqual(dialog.table.rowCount(), 0)
+            self.assertFalse(dialog.summary.text())
+
     def test_local_questions(self):
         from navigator.ui import Controller
         from navigator.questions import Questions
