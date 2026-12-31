@@ -135,7 +135,7 @@ class Panel(QWidget):
 
             label(19, 12, w-96, 20, t("АКТ", "ACT") + f" {q['act']}    /    {len(c.j.done)} · {len(c.j.items)}", 12, GOLD, True)
             label(19, 37, w-40, 30, ("✓ " if q["id"] in c.j.done else "") + q["title"], 21, WHITE, True)
-            label(19, 69, w-38, 21, q["area"], 14, GOLD)
+            label(19, 69, w-38, 21, c.guide_area(), 14, GOLD)
             label(19, 96, w-38, 90, c.description(), 14)
             if q["id"] == "altars" and not c.boss:
                 for i in range(3):
@@ -228,6 +228,12 @@ class Controller(QObject):
                 self.zone = zone
                 self.clear()
 
+    def guide_area(self):
+        quest = self.j.quest
+        if not self.boss and self.zone in quest.get("guidance", {}):
+            return self.zone
+        return quest["area"]
+
     def description(self):
         q = self.j.quest
         if self.boss:
@@ -239,7 +245,7 @@ class Controller(QObject):
                               "Enter The Cultists’ Conquest. Start the last altar, defeat the King, use the Gembloom Skull, then speak to Finn.")
             return self.t("Потърси Ritual Altar до checkpoint. След всяка победа отбележи броя от иконата до часовника.",
                           "Find a Ritual Altar by a checkpoint. Set your cleared count from the tray after each ritual.")
-        return q[self.lang]
+        return q.get("guidance", {}).get(self.zone, q)[self.lang]
 
     def available_targets(self):
         labels = self.j.targets(self.zone)

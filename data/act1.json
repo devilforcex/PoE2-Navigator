@@ -211,9 +211,25 @@
         "Una's Lute",
         "Lute Box"
       ],
+      "Ogham Farmlands": [
+        "Una's Hut",
+        "Lute Box",
+        "Una's Lute"
+      ],
       "Clearfell Encampment": [
-        "Una"
+        "Una",
+        "Waypoint"
       ]
+    },
+    "guidance": {
+      "Clearfell Encampment": {
+        "bg": "Имаш лютнята? Върни я на Una. Ако още я търсиш, тръгни към Ogham Farmlands. От „Цел за F6“ избери Una или Waypoint.",
+        "en": "Have the lute? Return it to Una. Otherwise head to Ogham Farmlands. Choose Una or Waypoint under F6 target."
+      },
+      "Ogham Farmlands": {
+        "bg": "Потърси Una's Hut и отвори Lute Box. Вземи Una's Lute и я върни на Una в Clearfell Encampment.",
+        "en": "Look for Una's Hut and open the Lute Box. Take Una's Lute back to Una in Clearfell Encampment."
+      }
     },
     "bg": "Намери къщата на Una, вземи лютнята и ѝ я върни за книгата с 2 точки.",
     "en": "Find Una’s hut, collect the lute and return it to her for the two-point book.",

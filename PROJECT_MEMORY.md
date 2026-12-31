@@ -1,5 +1,14 @@
 # Project memory
 
+### Zone guidance for The Lost Lute
+
+The reported panel combined a quest destination with a town target. Optional
+catalogue guidance now pairs zone-specific text with a matching heading. Town
+offers Una and Waypoint. Farmlands excludes the area name. No inventory or
+completion inference. Local suite passed 17 tests including both languages,
+stale results after travel and unknown-zone fallback. Live map labels and
+the updated panel in game remain unverified.
+
 ### F6 reliability changes
 
 Supersedes nearest-label behavior. A unique match outside the centre is required.

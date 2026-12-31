@@ -196,6 +196,37 @@ class GuiTest(unittest.TestCase):
             self.assertEqual(image.pixelColor(32+step*dx, 32+step*dy), QColor(GOLD))
             self.assertNotEqual(image.pixelColor(32-step*dx, 32-step*dy), QColor(GOLD))
 
+    def test_lute_zone_guidance(self):
+        from navigator.ui import Controller
+        from unittest.mock import Mock
+        c = Controller(":memory:")
+        self.addCleanup(c.close)
+        c.choose(c.j.ids.index("lute"))
+        c.tail = Mock()
+        for c.lang in ("bg", "en"):
+            c.tail.poll.return_value = "Clearfell Encampment"
+            c.poll()
+            self.assertEqual(c.guide_area(), c.zone)
+            self.assertIn("Waypoint", c.description())
+            self.assertEqual(c.targets(), ["Una", "Waypoint"])
+            c.select_target("Una")
+            self.assertEqual(c.targets(), ["Una"])
+            ticket = c.generation
+            c.tail.poll.return_value = "Ogham Farmlands"
+            c.poll()
+            c.finish(ticket, ("Una", 35))
+            self.assertIsNone(c.angle)
+            self.assertIsNone(c.target)
+            self.assertEqual(c.guide_area(), c.zone)
+            self.assertIn("Lute Box", c.description())
+            self.assertEqual(c.targets(), ["Una's Hut", "Lute Box", "Una's Lute"])
+            self.assertIsNone(locate([], 900, 500, c.targets()))
+            c.tail.poll.return_value = "?"
+            c.poll()
+            self.assertEqual(c.description(), c.j.quest[c.lang])
+            self.assertIn("Ogham Farmlands", c.targets())
+            self.assertFalse(c.j.done)
+
     def test_target_and_help(self):
         from navigator.ui import Controller
         c = Controller(":memory:")
