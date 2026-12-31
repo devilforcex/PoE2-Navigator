@@ -275,8 +275,8 @@ class Controller(QObject):
                 return
             self.busy = True
             self.panel.hide()
-            QTimer.singleShot(90, lambda: self.capture(hwnd, self.generation_at_key))
-            self.generation_at_key = self.generation
+            ticket = self.generation
+            QTimer.singleShot(90, lambda: self.capture(hwnd, ticket))
 
     def capture(self, hwnd, ticket):
         try:
@@ -360,7 +360,7 @@ class Controller(QObject):
         add(menu, t("Следващ", "Next") + "    F7", lambda: self.handle(7))
         done = self.j.quest["id"] in self.j.done
         add(menu, t("Отмени завършване", "Mark incomplete") if done else t("Отбележи като завършен", "Mark complete"),
-            lambda: (self.j.toggle(), self.panel.update()))
+            self.toggle_complete)
         counts = menu.addMenu(t("Олтари във Freythorn", "Freythorn altars"))
         for i in range(4):
             add(counts, ("✓ " if self.count == i else "") + str(i) + "/3", lambda i=i: self.set_count(i))
@@ -372,6 +372,10 @@ class Controller(QObject):
         add(menu, t("Избери Client.txt…", "Select Client.txt…"), self.set_log)
         add(menu, t("Спри лога", "Disable log") if self.tail else t("Включи лога", "Enable log"), self.toggle_log)
         add(menu, t("Изход", "Quit"), QApplication.quit)
+
+    def toggle_complete(self):
+        self.j.toggle()
+        self.clear()
 
     def close(self):
         self.timer.stop()

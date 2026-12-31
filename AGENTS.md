@@ -1,0 +1,8 @@
+# PoE2 Navigator
+
+- Read the applicable Vault rules and any dedicated project memory before working. Then read PROJECT_MEMORY.md, README.md and ROADMAP.md. Keep a versioned evidence trail here. Do not mix project memories.
+- Replies to Stan in Bulgarian. Source, documentation and commit messages in English.
+- Use the dedicated D: working tree. Never install to the system Python, C:, AppData or another project. Use the existing x64 CPython 3.13 to bootstrap only the project virtual environment. Do not relocate a virtual environment.
+- Work on a branch. Review changes, run the tests, check CI, and use a pull request. Never publish personal paths, log lines, frames, databases, secrets or account data.
+- Before changing integrations, check https://www.pathofexile.com/developer/docs and the Terms of Use. No input generation, continuous screen reads, clipboard monitoring, game memory access, injection, network inspection, asset extraction or modifications to the game. Keep F6 manual, one frame maximum, local and ephemeral. Limit log access to opt-in read-only zone events.
+- Preserve reversible progress changes. Do not infer completion from entering an area. Validate both languages and absent targets. Record tests actually run and any unverified claims.

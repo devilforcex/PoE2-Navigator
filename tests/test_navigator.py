@@ -159,6 +159,25 @@ class GuiTest(unittest.TestCase):
             grab.assert_not_called()
             self.assertEqual(c.message, "focus")
 
+    def test_native_hotkey_dispatch(self):
+        from navigator.ui import Actions
+        import ctypes
+        from unittest.mock import Mock
+        owner = Mock()
+        actions = Actions(owner)
+        with patch.object(windows, "register", return_value=True) as register, patch.object(windows, "unregister") as release:
+            actions.start()
+            self.assertEqual(register.call_count, 4)
+            for key, n in windows.KEYS.items():
+                register.assert_any_call(None, key, 0x4000, 0x70+n-1)
+                msg = ctypes.wintypes.MSG()
+                msg.message, msg.wParam = windows.HOTKEY, key
+                handled, _ = actions.nativeEventFilter(b"windows_dispatcher_MSG", ctypes.addressof(msg))
+                self.assertTrue(handled)
+                owner.handle.assert_called_with(n)
+            actions.close()
+            self.assertEqual(release.call_count, 4)
+
     def test_single_manual_capture(self):
         from navigator.ui import Controller
         from PySide6.QtTest import QTest

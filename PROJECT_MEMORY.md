@@ -1,0 +1,17 @@
+# Project memory
+
+## 2026-12-31 · Windows preview
+
+Scope: independent, one-frame, user-triggered assistance. Support UI languages BG and EN, with English game labels. No gameplay control. Rules and dataset references are in README. Read project notes before changing the code.
+
+- Core: versioned JSON → local SQLite catalogue and preferences. Selection, completion and Freythorn altar count are separate. Stable IDs preserve progress. Duplicate quest variants share a card. Three bonus encounters are distinct from the 21 quest names.
+- Windows: global RegisterHotKey with MOD_NOREPEAT. One F6 entry point, foreground-title guard, bounded single BitBlt of the central area, local OpenCV and Windows OCR over stdin. Frames are ephemeral. Matching uses adjacent words, distance from centre and a stale-result guard. Arrow expires after 7.5 seconds.
+- Zone tracking: optional tail of Client.txt, reading only and retaining the most recent area event. Both named entries and generated area codes are supported. Unverified codes such as G1_8 and G1_9 are deliberately left as identifiers. The initial local check resolved the most recent town area. No user log data is committed.
+- Setup: standard CPython 3.13 x64, project-only venv, pinned win_amd64 wheels and local temporary storage. The production installer accepts only the dedicated D: destination. Hosted Windows checks use an isolated virtual environment under the runner checkout instead.
+
+### Evidence and limits
+
+- Local Windows: nine standard-library / Windows OCR tests passed, including a synthetic Ritual Altar image, rotation and truncation of test log data, missing labels, SQLite reopen, and rejection of installation on C:. GUI tests require project dependencies.
+- Hosted Windows Server 2022: run 52883234302 passed all 12 original tests, including Qt offscreen rendering in both languages, synthetic OpenCV → OCR recognition and a mocked F6 acquisition. A subsequent change adds a thirteenth native message dispatch test and captures the scan version in a local variable. Check the latest PR run for its result.
+- The development session could read the intended local directory but could not write there. No local dependency installation was performed. Windows 11 interactive tray, real hotkeys in the game, live capture, DPI placement, and first launch from the target folder remain acceptance items. No live quest completion or GPS is claimed.
+- To continue, open the dedicated project directory with write access, check out the feature branch into the empty directory, run Install.cmd and check the interactive acceptance list. Never overwrite local changes.

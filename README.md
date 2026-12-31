@@ -1,0 +1,56 @@
+# PoE2 Navigator · Windows 11 preview
+
+A small, click-through Act 1 journal for a centred Path of Exile 2 map. A single manual F6 press can give a temporary bearing to a **visible English label**. No continuous tracking, route planning, icon recognition or undiscovered-map data. Bulgarian and English instructions share the original English game names.
+
+**This product isn't affiliated with or endorsed by Grinding Gear Games in any way.**
+
+## Install locally
+
+1. Use Windows 11 x64, an existing standard CPython 3.13 x64 with venv and pip, Windows PowerShell 5.1 and Windows English OCR. No administrator access needed. The launcher checks D:\Python\Python313\python.exe first, then python.exe on PATH. It does not install Python, Windows features or system runtimes.
+2. Place the contents of this branch directly in D:\Vault\PoE2-Navigator. Install.cmd and README.md must be at that level. In an empty folder, a checkout from PowerShell also works:
+   
+       git clone --branch feature/act1-navigator --single-branch https://github.com/devilforcex/PoE2-Navigator.git D:\Vault\PoE2-Navigator
+
+3. Double-click Install.cmd. The installer refuses other destinations. It creates .venv and .runtime/tmp, downloads hash-checked Windows wheels from PyPI, runs tests, and starts the program on success. PySide6-Essentials supplies QtCore, QtGui, QtTest and QtWidgets. No global installation, registry edit, startup task or PATH change. Close the app before reinstalling. The launcher opens Start.cmd for subsequent use.
+4. Choose whether to monitor Client.txt. The default Steam location is on D:. Right-click the compass in the notification area to select a different Client.txt or disable monitoring. Only area events are used. With logging disabled or unavailable, the journal remains usable.
+5. The first selection is Ominous Altars. Use the tray menu for a different quest, BG/EN, boss notes, the Ranger reference, switching sides, marking completion, and the 0–3 altar count. The count is manual. Reset it if your instance changes. Exit from the tray to release all hotkeys.
+
+## Hotkeys
+
+| Key | Effect |
+| --- | --- |
+| F6 | With the game focused and panel visible, analyse a single frame. |
+| F7 | Select the next journal entry without marking anything complete. |
+| F8 | Toggle the current boss note. |
+| F9 | Hide or show the overlay. |
+
+These are global, non-repeating Windows hotkeys while the app runs. Conflicts are reported at startup. F7 and F8 show a hidden panel. F9 does not release the hotkeys. Use the notification area to quit.
+
+## First run in Freythorn
+
+Use windowed or borderless mode, English in-game labels, and a centred Tab map. Close inventory, chat and side panels. Focus the unobstructed game with the exact title Path of Exile 2 or Path of Exile 2 (64-bit). Press F6 once when a target label is visible. Keep other windows off the game during capture.
+
+The compass uses the nearest matching text in the central 72% of client width and 80% of height, relative to the centre. It does not test walkability. The direction expires after 7.5 seconds and on zone or quest changes. No match leaves the compass neutral. A panned map, duplicate labels, NPC text, an off-centre player, obscured text or missing labels can produce a wrong or missing bearing. Windows OCR is local and can take several seconds.
+
+The altar guide looks for Waypoint in town, Freythorn or Ritual Altar in Hunting Grounds, then Ritual Altar in Freythorn. Set the counter to 3 to switch to final arena/boss/skull labels. Collect and use the Gembloom Skull and return to Finn. Mark the quest complete manually. F8 shows the boss tip. The Ranger profile is a reference for Lightning Arrow and Lightning Rod, not live build detection.
+
+## Privacy and troubleshooting
+
+- Screen access occurs only after F6. One visible desktop crop is passed in memory through OpenCV and Windows OCR over a local pipe. No network OCR, files or clipboard. A foreground title check is a guard, not identity verification. Other windows covering the client can be captured.
+- Optional read-only log polling every 2.5 seconds looks for named entries or generation codes. Only the latest known zone is shown. Unmapped Act 1 codes remain codes. Other acts can show '?'. The log may describe an earlier session. The monitor never triggers capture.
+- .runtime/journal.sqlite stores local selections, completion, altar count, settings, log path and a refreshed quest catalogue for one profile. No game files are edited. Back this up with the app closed. Removing the project removes all local app state.
+- If the OCR test fails, check whether English OCR is already present in Windows. The installer does not add language packs. On a black frame, try borderless mode on a single display. If a key is reserved by another app, exit the conflicting app and restart. For diagnostics, run .\.venv\Scripts\python.exe -B main.py from the project directory.
+- Test with .\.venv\Scripts\python.exe -B -m unittest discover -s tests -v. A Python without Qt/OpenCV can run the standard-library and Windows OCR tests only. See PROJECT_MEMORY.md for evidence and limits.
+
+## Data provenance
+
+Reviewed 2026-12-31. The journal includes 21 distinct quest names, grouping duplicate variants of Secrets in the Dark and Blank Runes, plus three optional permanent-bonus encounters. Event, league and Shadow-specific entries may be absent from your instance. The order is a checklist, not a dependency graph. Text is original and condensed. Treat the current in-game tracker as authoritative.
+
+- [GGG developer policy, overlay guidelines and API scope](https://www.pathofexile.com/developer/docs)
+- [GGG Terms of Use, section 7](https://www.pathofexile.com/legal/terms-of-use-and-privacy-policy)
+- [PoE2DB Act 1, areas, rewards and quest identifiers](https://poe2db.tw/us/Act_1)
+- [Metaroad quest list](https://metaroad.gg/poe2/database/quests?c=Act+1) and [The Hunt Begins](https://metaroad.gg/poe2/database/quests/the-hunt-begins)
+- [Act 1 route and conditional encounters](https://guiapoe2.com/en/guias/campana-poe2-acto-1-misiones/)
+- [Ominous Altars](https://www.poe2wiki.net/wiki/Ominous_Altars) and [Freythorn walkthrough](https://allthings.how/path-of-exile-2-freythorn-king-in-the-mists/)
+
+Independent preview, no guarantee of game compatibility or official approval. Check current policies before use.
