@@ -29,21 +29,29 @@ class Build:
                 return None
             children = parent.findall(tag)
             key = parent.get(attr)
-            return next((child for child in children if child.get("id") == key),
-                        children[0] if len(children) == 1 else None)
+            if not key:
+                return children[0] if len(children) == 1 else None
+            matches = [child for child in children if child.get("id") == key]
+            return matches[0] if len(matches) == 1 else None
 
         skills = selected(root.find("Skills"), "SkillSet", "activeSkillSet")
-        groups = []
+        groups, levels = [], []
+        truncated = False
         if skills is not None:
             for group in skills.findall("Skill"):
-                if group.get("enabled", "true").lower() == "false":
+                if (group.get("enabled", "true").lower() in ("false", "0")
+                        or group.get("removed", "").lower() in ("true", "1")):
                     continue
-                gems = tuple(g.get("nameSpec", "").strip()[:100] for g in group.findall("Gem")
-                             if g.get("enabled", "true").lower() != "false" and g.get("nameSpec", "").strip())
-                if gems:
-                    groups.append(gems)
+                gems = [g for g in group.findall("Gem")
+                        if g.get("enabled", "true").lower() not in ("false", "0") and g.get("nameSpec", "").strip()]
+                if not gems:
+                    continue
                 if len(groups) == 20:
+                    truncated = True
                     break
+                groups.append(tuple(g.get("nameSpec").strip()[:100] for g in gems))
+                levels.append(tuple(g.get("level") if re.fullmatch(r"[1-9][0-9]?", g.get("level", "")) else None
+                                    for g in gems))
 
         item_section = root.find("Items")
         items = selected(item_section, "ItemSet", "activeItemSet")
@@ -70,7 +78,8 @@ class Build:
                 nodes = len([v for v in specs[index].get("nodes").split(",") if v.strip()])
         except ValueError:
             pass
-        return {"skills": groups, "equipment": equipment[:30], "tree_nodes": nodes}
+        return {"skills": groups, "gem_levels": levels, "truncated": truncated,
+                "equipment": equipment[:30], "tree_nodes": nodes}
 
 
 def parse_build(value: str) -> Build:

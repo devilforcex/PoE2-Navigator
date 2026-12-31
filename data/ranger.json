@@ -2,9 +2,9 @@
   "name": "Ranger · Lightning Arrow → Deadeye",
   "bg": "Групи · Lightning Arrow\nБос · E Frost Bomb → Q Lightning Rod × 3 → Lightning Arrow\nОтстъпление · Escape Shot",
   "en": "Packs · Lightning Arrow\nBoss · E Frost Bomb → Q Lightning Rod × 3 → Lightning Arrow\nRetreat · Escape Shot",
-  "supports": [
-    "Lightning Arrow · Innervate + Elemental Armament I",
-    "Lightning Rod · Concentrated Area + Elemental Armament I",
-    "Electrocuting Arrow · Innervate + Lightning Attunement"
-  ]
+  "supports": {
+    "Lightning Arrow": ["Innervate", "Elemental Armament I"],
+    "Lightning Rod": ["Concentrated Area", "Elemental Armament I"],
+    "Electrocuting Arrow": ["Innervate", "Lightning Attunement"]
+  }
 }

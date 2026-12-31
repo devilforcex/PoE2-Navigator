@@ -1,5 +1,14 @@
 # Project memory
 
+### Ranger build review
+
+The character dialog now displays explicit gem levels and selected-set
+support comparisons. Removed groups and disabled gems are skipped. Unknown
+or ambiguous set IDs no longer select a different set. The level 15 split
+is a guide preference. 42 local Windows tests passed, including synthetic
+missing levels, inactive groups, truncated sets and both UI languages.
+Actual player exports and in-game compatibility remain unverified.
+
 ### Manual item comparison
 
 Added a local English item-text comparison dialog with BG/EN controls.

@@ -34,6 +34,16 @@ Optional title lookup — choose **Next F6 · journal (full window)**, focus the
 
 Recognized Act 1 titles appear first with a star. Verify their status against the game before saving. A star does not mean active or complete. Missing entries retain their status. Cancel discards edits. No account sync, background scans or quest inference from travel.
 
+## Ranger build review
+
+Import a PoB2 build and open **Characters and profiles → Character details**.
+Enabled gems show their imported levels when available. For Ranger profiles
+with Lightning Arrow, each selected group is compared separately with the
+local reference. Level 15 is an editorial checkpoint for changing the
+priority from the main attack to boss preparation. It is not a game
+requirement. Verify available sockets, alternate support names and
+requirements before making changes. No damage simulation is performed.
+
 ## Compare items
 
 Choose **Characters and profiles → Compare items**. Manually paste one

@@ -45,7 +45,8 @@ Track missing and incorrect bearings separately. Reproduce each before changing 
 
 ## Later
 - Add data/act2.json and further act catalogues with stable unique IDs. Extend grouping by act, zone aliases and source notes before release.
-- Build Assistant: milestone profiles based on explicit level and gem choices. No live character scraping.
+- Build Assistant preview checks explicit Ranger level and active Lightning Arrow
+  groups against a local reference. Extend to passive and equipment context.
 - Item Comparison preview accepts two manually provided English descriptions.
   Validate additional socket formats and conditional modifiers against manually supplied text.
 - Consider a user-selectable shortcut set. Recheck GGG policy before every integration.

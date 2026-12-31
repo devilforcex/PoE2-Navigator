@@ -8,6 +8,7 @@ import tempfile
 from PySide6.QtCore import QObject, QRunnable, Qt, QThreadPool, Signal
 from PySide6.QtWidgets import QDialog, QFileDialog, QInputDialog, QMessageBox
 from .builds import parse_build
+from .advice import ranger_review
 from .dialogs import BuildDialog, CharacterDialog
 from .profiles import MAX_BACKUP, profile_document, read_document
 from .sources import fetch_build, share_link
@@ -255,8 +256,13 @@ class ProfileActions:
                 lines.extend(filter(None, (build.character_class, build.ascendancy,
                                            f"Level {build.level}" if build.level else "", profile["source"])))
                 overview = build.overview()
+                advice = ranger_review(build, overview, self.t)
+                if advice:
+                    lines.extend(("", *advice))
                 lines.extend(("", self.t("Умения · избран комплект", "Skills · selected set")))
-                lines.extend(" + ".join(group) for group in overview["skills"])
+                for group, levels in zip(overview["skills"], overview["gem_levels"]):
+                    lines.append(" + ".join(f"{name} ({level})" if level else name
+                                            for name, level in zip(group, levels)))
                 if not overview["skills"]:
                     lines.append(self.t("Няма разпознати умения.", "No skill labels found."))
                 lines.extend(("", self.t("Екипировка · избран комплект", "Equipment · selected set")))

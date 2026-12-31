@@ -9,6 +9,7 @@ from urllib.error import HTTPError
 import zlib
 
 from navigator.builds import MAX_XML, parse_build
+from navigator.advice import ranger_review
 from navigator.core import Journal
 from navigator.hud import HudSettings
 from navigator.profiles import profile_document, read_document
@@ -19,6 +20,41 @@ XML = '<PathOfBuilding2><Build className="Ranger" ascendClassName="Deadeye" leve
 
 
 class BuildTest(unittest.TestCase):
+    def test_reference_review(self):
+        xml = """<PathOfBuilding2><Build className="Ranger" level="15"/>
+        <Skills activeSkillSet="1"><SkillSet id="1">
+        <Skill removed="true"><Gem nameSpec="Lightning Rod"/></Skill>
+        <Skill><Gem nameSpec="Lightning Arrow" level="5"/>
+        <Gem nameSpec="Innervate" level="bad"/><Gem nameSpec="Elemental Armament I" enabled="0"/></Skill>
+        <Skill><Gem nameSpec="Elemental Armament I"/></Skill>
+        </SkillSet></Skills></PathOfBuilding2>"""
+        build = parse_build(xml)
+        view = build.overview()
+        self.assertEqual(view["gem_levels"], [("5", None), (None,)])
+        self.assertNotIn(("Lightning Rod",), view["skills"])
+        for language, marker in ((0, "До ниво 15"), (1, "Through level 15")):
+            def tr(bg, en):
+                return (bg, en)[language]
+            notes = " ".join(ranger_review(build, view, tr))
+            for label in (marker, "Lightning Rod", "Elemental Armament I"):
+                self.assertIn(label, notes)
+            self.assertNotIn("Innervate", notes)
+            for other in (xml.replace("Ranger", "Warrior"), xml.replace("Lightning Arrow", "Other"),
+                          xml.replace('activeSkillSet="1"', 'activeSkillSet="2"')):
+                alt = parse_build(other)
+                self.assertFalse(ranger_review(alt, alt.overview(), tr))
+        for level, phrase in (("16", "After level 15"), ("?", "Level unknown")):
+            alt = parse_build(xml.replace('level="15"', f'level="{level}"'))
+            self.assertIn(phrase, " ".join(ranger_review(alt, alt.overview(), lambda bg, en: en)))
+
+    def test_partial_review(self):
+        groups = '<Skill><Gem nameSpec="Lightning Arrow"/></Skill>' * 21
+        build = parse_build(XML.replace("</PathOfBuilding2>",
+                                f"<Skills><SkillSet>{groups}</SkillSet></Skills></PathOfBuilding2>"))
+        notes = " ".join(ranger_review(build, build.overview(), lambda bg, en: en))
+        self.assertIn("20 groups", notes)
+        self.assertNotIn("Lightning Rod", notes)
+
     def test_round_trip(self):
         build = parse_build(XML)
         self.assertEqual((build.character_class, build.ascendancy, build.level), ("Ranger", "Deadeye", 23))

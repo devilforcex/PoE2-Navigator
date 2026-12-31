@@ -463,7 +463,8 @@ class Controller(QObject, ProfileActions):
 
     def profile(self):
         data = json.loads((ROOT / "data/ranger.json").read_text(encoding="utf-8"))
-        QMessageBox.information(None, data["name"], data[self.lang] + "\n\n" + "\n".join(data["supports"]) + "\n\n" + NOTICE)
+        pairs = [skill + " · " + " + ".join(gems) for skill, gems in data["supports"].items()]
+        QMessageBox.information(None, data["name"], data[self.lang] + "\n\n" + "\n".join(pairs) + "\n\n" + NOTICE)
 
     def help_f6(self):
         body = self.t(
