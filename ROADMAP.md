@@ -47,4 +47,10 @@ Track missing and incorrect bearings separately. Reproduce each before changing 
 - Add data/act2.json and further act catalogues with stable unique IDs. Extend grouping by act, zone aliases and source notes before release.
 - Build Assistant: milestone profiles based on explicit level and gem choices. No live character scraping.
 - Item Comparison: compare two manually provided item descriptions. No background clipboard reads.
-- Consider a user-selectable shortcut set and per-character progress. Recheck GGG policy before every integration.
+- Consider a user-selectable shortcut set. Recheck GGG policy before every integration.
+
+## HUD and profiles preview
+
+- Local character profiles, reversible progress changes, versioned backup/restore and PoB2 share-code import/export are implemented. See README for the supported public share links and provider limits.
+- Validate the HUD on Windows 11 with windowed/borderless PoE2, 100% and 150% scaling, all corners, opacity and compact mode. Verify click-through behavior and F6–F9 conflicts in game.
+- Future build assistance must distinguish imported labels from verified calculations. Do not infer completion, automate gameplay or access game memory.

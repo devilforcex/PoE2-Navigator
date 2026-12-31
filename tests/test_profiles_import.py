@@ -1,0 +1,158 @@
+import base64
+import json
+import sqlite3
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+from urllib.error import HTTPError
+import zlib
+
+from navigator.builds import MAX_XML, parse_build
+from navigator.core import Journal
+from navigator.hud import HudSettings
+from navigator.profiles import profile_document, read_document
+from navigator.sources import fetch_build, share_link
+
+
+XML = '<PathOfBuilding2><Build className="Ranger" ascendClassName="Deadeye" level="23"/></PathOfBuilding2>'
+
+
+class BuildTest(unittest.TestCase):
+    def test_round_trip(self):
+        build = parse_build(XML)
+        self.assertEqual((build.character_class, build.ascendancy, build.level), ("Ranger", "Deadeye", 23))
+        self.assertEqual(parse_build(build.code()), build)
+
+    def test_selected_build_overview(self):
+        xml = """<PathOfBuilding2><Build className="Ranger" level="23"/>
+        <Skills activeSkillSet="2"><SkillSet id="1"><Skill><Gem nameSpec="Other"/></Skill></SkillSet>
+        <SkillSet id="2"><Skill><Gem nameSpec="Lightning Arrow"/><Gem nameSpec="Innervate"/></Skill>
+        <Skill enabled="false"><Gem nameSpec="Disabled"/></Skill></SkillSet></Skills>
+        <Items activeItemSet="1"><Item id="4">Rarity: RARE
+        Test Bow
+        Dualstring Bow</Item><ItemSet id="1"><Slot name="Weapon 1" itemId="4"/></ItemSet></Items>
+        <Tree activeSpec="2"><Spec nodes="1"/><Spec nodes="1,2,3"/></Tree></PathOfBuilding2>"""
+        view = parse_build(xml).overview()
+        self.assertEqual(view["skills"], [("Lightning Arrow", "Innervate")])
+        self.assertEqual(view["equipment"], [("Weapon 1", "Test Bow")])
+        self.assertEqual(view["tree_nodes"], 3)
+
+    def test_invalid_inputs_and_limits(self):
+        bomb = base64.urlsafe_b64encode(zlib.compress(b"x" * (MAX_XML + 1))).decode()
+        trailing = base64.urlsafe_b64encode(zlib.compress(XML.encode()) + b"extra").decode()
+        for value in ("not a code", "<PathOfBuilding><Build/></PathOfBuilding>",
+                      '<!DOCTYPE x [<!ENTITY x "a">]><PathOfBuilding2><Build/></PathOfBuilding2>',
+                      "<PathOfBuilding2/>", bomb, trailing):
+            with self.subTest(value=value[:30]), self.assertRaises(ValueError):
+                parse_build(value)
+
+    def test_allowlist_and_no_ssrf(self):
+        cases = {
+            "https://maxroll.gg/poe2/pob/abc123?utm_source=x": "https://maxroll.gg/poe2/api/pob/abc123",
+            "https://pobb.in/Ab_c-1": "https://pobb.in/pob/Ab_c-1",
+            "https://pob.codes/b/abc": "https://api.pob.codes/abc/raw",
+            "https://poe2db.tw/pob/abc": "https://poe2db.tw/pob/abc/raw",
+            "https://pastebin.com/AbC123": "https://pastebin.com/raw/AbC123",
+            "https://rentry.co/example": "https://rentry.co/paste/example/raw",
+        }
+        for url, endpoint in cases.items():
+            self.assertEqual(share_link(url).endpoint, endpoint)
+        for url in ("http://pobb.in/a", "https://pobb.in.evil.test/a", "https://pobb.in@127.0.0.1/a",
+                    "https://pobb.in:444/a", "https://pobb.in/%2e%2e/a", "file:///etc/passwd",
+                    "https://maxroll.gg/poe2/build-guides/foo", "https://mobalytics.gg/poe-2/builds/foo",
+                    "https://poe.ninja/poe2/pob/foo"):
+            with self.subTest(url=url), self.assertRaises(ValueError):
+                share_link(url)
+
+    def test_network_failure_is_not_retried(self):
+        with patch("navigator.sources.build_opener") as opener:
+            opener.return_value.open.side_effect = HTTPError("https://pobb.in/pob/a", 403, "Forbidden", {}, None)
+            with self.assertRaisesRegex(ValueError, "403"):
+                fetch_build("https://pobb.in/a")
+            opener.return_value.open.assert_called_once()
+
+
+class ProfileTest(unittest.TestCase):
+    def test_migration_and_isolation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "legacy.sqlite"
+            db = sqlite3.connect(path)
+            db.executescript("CREATE TABLE prefs(key TEXT PRIMARY KEY,value TEXT);"
+                             "CREATE TABLE done(id TEXT PRIMARY KEY);"
+                             "INSERT INTO done VALUES('lute');"
+                             "INSERT INTO prefs VALUES('active','[\"altars\"]');"
+                             "INSERT INTO prefs VALUES('altars','2');")
+            db.close()
+            j = Journal(path)
+            self.assertEqual((j.done, j.active, j.get("altars")), ({"lute"}, {"altars"}, "2"))
+            second = j.create_profile("Ranger", xml=XML, source="https://pobb.in/abc")
+            self.assertFalse(j.done)
+            self.assertEqual(j.get("altars"), "0")
+            j.toggle()
+            j.put("altars", 3)
+            j.switch_profile("default")
+            self.assertEqual((j.done, j.get("altars")), ({"lute"}, "2"))
+            j.switch_profile(second)
+            self.assertEqual((j.done, j.get("altars")), ({"altars"}, "3"))
+            j.close()
+            j = Journal(path)
+            self.assertEqual((j.profile_id, j.profile_name), (second, "Ranger"))
+            self.assertEqual(j.profiles.get(second)["xml"], XML)
+            j.close()
+
+    def test_backup_round_trip_and_validation(self):
+        j = Journal(":memory:")
+        self.addCleanup(j.close)
+        key = j.create_profile("Ranger", xml=XML, source="https://pobb.in/abc")
+        j.toggle()
+        data = profile_document(j.profiles.get(key), set(j.ids))
+        parsed = read_document(json.dumps(data), set(j.ids))
+        self.assertEqual(parsed["xml"], XML)
+        self.assertEqual(parsed["progress"]["done"], ["altars"])
+        self.assertEqual(parsed["source"], "https://pobb.in/abc")
+        data["progress"]["done"] = ["missing"]
+        with self.assertRaises(ValueError):
+            read_document(json.dumps(data), set(j.ids))
+        data["version"] = 999
+        with self.assertRaises(ValueError):
+            read_document(json.dumps(data), set(j.ids))
+
+    def test_unique_names_and_delete(self):
+        j = Journal(":memory:")
+        self.addCleanup(j.close)
+        key = j.create_profile("Ranger")
+        with self.assertRaises(ValueError):
+            j.profiles.create("ranger")
+        j.profiles.delete(key)
+        j.switch_profile(j.profiles.current())
+        self.assertEqual(j.profile_id, "default")
+        with self.assertRaises(ValueError):
+            j.profiles.delete("default")
+
+    def test_undo_restores_previous_status_per_profile(self):
+        j = Journal(":memory:")
+        self.addCleanup(j.close)
+        j.save_progress(set(), {"altars"}, False)
+        j.toggle()
+        self.assertEqual(j.done, {"altars"})
+        j.put("altars", 2)
+        other = j.create_profile("Other")
+        self.assertFalse(j.undo_progress())
+        j.switch_profile("default")
+        self.assertTrue(j.undo_progress())
+        self.assertEqual((j.done, j.active, j.get("altars")), (set(), {"altars"}, "2"))
+        self.assertFalse(j.undo_progress())
+        j.switch_profile(other)
+        self.assertFalse(j.active)
+
+    def test_hud_settings(self):
+        config = HudSettings.load('{"corner":"bottom-right","scale":1.4,"opacity":75,"compact":true}')
+        self.assertEqual(HudSettings.load(config.dump()), config)
+        self.assertEqual(HudSettings.load("not json"), HudSettings())
+        clipped = HudSettings.load('{"scale":99,"opacity":1,"corner":"invalid"}')
+        self.assertEqual((clipped.scale, clipped.opacity), (1.5, 55))
+
+
+if __name__ == "__main__":
+    unittest.main()

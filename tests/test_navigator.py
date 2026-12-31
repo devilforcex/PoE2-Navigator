@@ -365,6 +365,33 @@ class GuiTest(unittest.TestCase):
             c.handle(7)
             self.assertIsNone(c.angle)
 
+    def test_hud_and_character_profiles(self):
+        from navigator.ui import Controller
+        from navigator.hud import HudSettings
+        from navigator.dialogs import HudDialog, BuildDialog
+        from PySide6.QtWidgets import QMenu
+        c = Controller(":memory:")
+        self.addCleanup(c.close)
+        for lang in ("bg", "en"):
+            c.lang = lang
+            hud = HudSettings("bottom-right", 1.2, 75, True, False, True)
+            c.set_hud(hud)
+            c.panel.show()
+            self.app.processEvents()
+            self.assertFalse(c.panel.grab().isNull())
+            self.assertEqual(HudDialog(hud, c.t).settings(), hud)
+            self.assertEqual(BuildDialog(c.t).value(), "")
+            menu = QMenu()
+            c.profile_menu(menu)
+            self.assertGreater(len(menu.actions()), 5)
+        key = c.j.profiles.create("Ranger")
+        c.change_profile(key)
+        c.set_count(2)
+        c.change_profile("default")
+        self.assertEqual(c.count, 0)
+        c.change_profile(key)
+        self.assertEqual(c.count, 2)
+
 
 if __name__ == "__main__":
     unittest.main()

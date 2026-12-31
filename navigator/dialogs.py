@@ -1,0 +1,118 @@
+"""Desktop-only settings and explicit import dialogs."""
+from pathlib import Path
+
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox,
+                               QDoubleSpinBox, QFileDialog, QFormLayout, QLabel,
+                               QMessageBox, QPlainTextEdit, QPushButton, QSpinBox,
+                               QVBoxLayout)
+from .builds import MAX_INPUT
+from .hud import HudSettings
+
+
+class HudDialog(QDialog):
+    def __init__(self, settings, tr, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle(tr("Настройки на HUD", "HUD settings"))
+        layout = QVBoxLayout(self)
+        form = QFormLayout()
+        layout.addLayout(form)
+        self.corner = QComboBox()
+        for key, label in (
+            ("top-right", tr("Горе вдясно", "Top right")),
+            ("top-left", tr("Горе вляво", "Top left")),
+            ("bottom-right", tr("Долу вдясно", "Bottom right")),
+            ("bottom-left", tr("Долу вляво", "Bottom left")),
+        ):
+            self.corner.addItem(label, key)
+        self.corner.setCurrentIndex(self.corner.findData(settings.corner))
+        form.addRow(tr("Позиция", "Position"), self.corner)
+        self.scale = QDoubleSpinBox()
+        self.scale.setRange(.8, 1.5)
+        self.scale.setSingleStep(.1)
+        self.scale.setDecimals(1)
+        self.scale.setValue(settings.scale)
+        form.addRow(tr("Размер", "Scale"), self.scale)
+        self.opacity = QSpinBox()
+        self.opacity.setRange(55, 100)
+        self.opacity.setSuffix("%")
+        self.opacity.setValue(settings.opacity)
+        form.addRow(tr("Плътност", "Opacity"), self.opacity)
+        self.compact = QCheckBox(tr("Компактен изглед", "Compact view"))
+        self.targets = QCheckBox(tr("Показвай цели", "Show targets"))
+        self.shortcuts = QCheckBox(tr("Показвай клавишите", "Show shortcuts"))
+        for box, value in ((self.compact, settings.compact), (self.targets, settings.targets),
+                           (self.shortcuts, settings.shortcuts)):
+            box.setChecked(value)
+            layout.addWidget(box)
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Save | QDialogButtonBox.StandardButton.Cancel)
+        buttons.button(QDialogButtonBox.StandardButton.Save).setText(tr("Запази", "Save"))
+        buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(tr("Отказ", "Cancel"))
+        buttons.accepted.connect(self.accept)
+        buttons.rejected.connect(self.reject)
+        layout.addWidget(buttons)
+
+    def settings(self):
+        return HudSettings(self.corner.currentData(), self.scale.value(), self.opacity.value(),
+                           self.compact.isChecked(), self.targets.isChecked(), self.shortcuts.isChecked())
+
+
+class BuildDialog(QDialog):
+    def __init__(self, tr, parent=None):
+        super().__init__(parent)
+        self.translate = tr
+        self.setWindowTitle(tr("Импорт на PoB2 билд", "Import PoB2 build"))
+        self.resize(550, 330)
+        layout = QVBoxLayout(self)
+        hint = QLabel(tr(
+            "Постави PoB2 код, XML или публичен share линк от Maxroll, pobb.in, pob.codes или PoE2DB. "
+            "За Mobalytics и poe.ninja копирай кода от сайта.",
+            "Paste a PoB2 code, XML or public share link from Maxroll, pobb.in, pob.codes or PoE2DB. "
+            "For Mobalytics and poe.ninja, copy the code from the site."))
+        hint.setWordWrap(True)
+        layout.addWidget(hint)
+        self.text = QPlainTextEdit()
+        self.text.setPlaceholderText(tr("Код, XML или HTTPS линк…", "Code, XML or HTTPS link…"))
+        layout.addWidget(self.text)
+        file_button = QPushButton(tr("Отвори файл…", "Open file…"))
+        file_button.clicked.connect(self.open_file)
+        layout.addWidget(file_button)
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+        buttons.button(QDialogButtonBox.StandardButton.Ok).setText(tr("Преглед", "Preview"))
+        buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(tr("Отказ", "Cancel"))
+        buttons.accepted.connect(self.accept)
+        buttons.rejected.connect(self.reject)
+        layout.addWidget(buttons)
+
+    def open_file(self):
+        path, _ = QFileDialog.getOpenFileName(self, self.translate("Отвори PoB файл", "Open PoB file"),
+                                              "", "PoB XML / code (*.xml *.txt)")
+        if not path:
+            return
+        try:
+            with Path(path).open("rb") as f:
+                data = f.read(MAX_INPUT + 1)
+            if len(data) > MAX_INPUT:
+                raise ValueError("File too large")
+            self.text.setPlainText(data.decode("utf-8-sig"))
+        except (OSError, UnicodeError, ValueError):
+            QMessageBox.warning(self, "PoB2", self.translate("Файлът не може да се прочете.", "Could not read the file."))
+
+    def value(self):
+        return self.text.toPlainText().strip()
+
+
+class CharacterDialog(QDialog):
+    def __init__(self, title, body, tr, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle(title)
+        self.resize(540, 480)
+        layout = QVBoxLayout(self)
+        text = QPlainTextEdit()
+        text.setReadOnly(True)
+        text.setPlainText(body)
+        layout.addWidget(text)
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
+        buttons.button(QDialogButtonBox.StandardButton.Close).setText(tr("Затвори", "Close"))
+        buttons.rejected.connect(self.reject)
+        layout.addWidget(buttons)

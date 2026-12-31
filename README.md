@@ -9,7 +9,7 @@ A small, click-through Act 1 journal for a centred Path of Exile 2 map. A single
 1. Use Windows 11 x64, an existing standard CPython 3.13 x64 with venv and pip, Windows PowerShell 5.1 and Windows English OCR. No administrator access needed. The launcher checks D:\Python\Python313\python.exe first, then python.exe on PATH. It does not install Python, Windows features or system runtimes.
 2. Place the contents of this branch directly in D:\Vault\PoE2-Navigator. Install.cmd and README.md must be at that level. In an empty folder, a checkout from PowerShell also works:
    
-       git clone --branch feature/act1-navigator --single-branch https://github.com/devilforcex/PoE2-Navigator.git D:\Vault\PoE2-Navigator
+       git clone --branch feature/hud-profiles-import --single-branch https://github.com/devilforcex/PoE2-Navigator.git D:\Vault\PoE2-Navigator
 
 3. Double-click Install.cmd. The installer refuses other destinations. It creates .venv and .runtime/tmp, downloads hash-checked Windows wheels from PyPI, runs tests, and starts the program on success. PySide6-Essentials supplies QtCore, QtGui, QtTest and QtWidgets. No global installation, registry edit, startup task or PATH change. Close the app before reinstalling. The launcher opens Start.cmd for subsequent use.
 4. Choose whether to monitor Client.txt. The default Steam location is on D:. Right-click the compass in the notification area to select a different Client.txt or disable monitoring. Only area events are used. With logging disabled or unavailable, the journal remains usable.
@@ -28,11 +28,30 @@ These are global, non-repeating Windows hotkeys while the app runs. Conflicts ar
 
 ## Review quest progress
 
-Right-click the tray icon and open **Journal · edit progress**. Set each known state to Active or Done. Leave uncertain entries Unknown. Save to persist locally. Enable **active only** to limit Next and Previous to your active entries. Without that filter unknown entries are included. Direct quest selection still allows review. The journal currently shares one local profile.
+Right-click the tray icon and open **Journal · edit progress**. Set each known state to Active or Done. Leave uncertain entries Unknown. Save to persist locally. Enable **active only** to limit Next and Previous to your active entries. Without that filter unknown entries are included. Direct quest selection still allows review. **Undo last progress change** restores the previous quest statuses and filter for the current profile without changing the altar count.
 
 Optional title lookup — choose **Next F6 · journal (full window)**, focus the game with the English quest list visible and press F6 once. This explicitly includes the full visible client area, including chat and any overlapping windows. Hide private content first. The next scan returns to normal map mode. Cancel the armed mode from the same menu.
 
 Recognized Act 1 titles appear first with a star. Verify their status against the game before saving. A star does not mean active or complete. Missing entries retain their status. Cancel discards edits. No account sync, background scans or quest inference from travel.
+
+## HUD and character profiles
+
+Open **HUD settings** from the tray to choose a corner, scale, opacity, target and shortcut visibility, or the compact layout. The HUD is click-through and does not take game focus. Use **Compact HUD** for a quick toggle. Windowed/borderless mode is recommended; exclusive fullscreen and DPI placement still need interactive validation.
+
+Use **Characters and profiles** to create, switch, rename or delete local profiles. Each has its own quest statuses, selected quest, active-only filter and altar count. The first launch migrates the old journal into **Default** without deleting the legacy tables. Back up the database before upgrading if you need to return to an older version. The language, HUD and optional log settings remain global.
+
+**Export profile** saves a versioned JSON backup, including any imported build and its source. **Import profile** creates a new profile and never overwrites an existing one. Keep backups private if your build contains personal notes. Export a PoB2 code separately with **Export PoB2 code**. Imported builds are read-only references: the character view shows available selected skill, equipment and tree labels, not calculated DPS or live game state.
+
+## Import a PoB2 build
+
+Open **Characters and profiles → Import PoB2 code / link**. Paste a PoB2 share code, XML, a local XML/text file, or a public HTTPS share link. Supported link shapes are:
+
+- Maxroll PoE2 PoB share links: https://maxroll.gg/poe2/pob/ID
+- pobb.in, pob.codes, PoE2DB, Pastebin and Rentry share links.
+
+For a Maxroll guide, use its **Open in PoB** link or copy the PoB code. A guide or planner is not itself a PoB code. Mobalytics and poe.ninja do not authorize this app to use their internal build APIs; copy the code from the page instead. Some guides only offer a planner file, which is not supported. No login, cookies, scraping, background requests or bypass of access controls. A link is fetched once only after the user selects Preview; failures and redirects are not retried. External endpoints can change.
+
+Sources: [Path of Building PoE2 share-link definitions](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/dev/src/Modules/BuildSiteTools.lua), [PoE2DB public API](https://poe2db.tw/us/pob), [Mobalytics terms](https://mobalytics.gg/terms/), [poe.ninja API policy](https://poe.ninja/docs/api). Verify current provider terms before adding integrations.
 
 ## First run in Freythorn
 
@@ -48,7 +67,7 @@ The altar guide looks for Waypoint in town, Freythorn or Ritual Altar in Hunting
 
 - Screen access occurs only after F6. One visible desktop crop (central map or explicitly selected full client for the journal) is passed in memory through OpenCV and Windows OCR over a local pipe. No network OCR, files or clipboard. A foreground title check is a guard, not identity verification. Other windows covering the client can be captured.
 - Optional read-only log polling every 2.5 seconds looks for named entries or generation codes. Only the latest known zone is shown. Unmapped Act 1 codes remain codes. Other acts can show '?'. The log may describe an earlier session. The monitor never triggers capture.
-- .runtime/journal.sqlite stores local selections, completion, altar count, settings, log path and a refreshed quest catalogue for one profile. No game files are edited. Back this up with the app closed. Removing the project removes all local app state.
+- .runtime/journal.sqlite stores local profiles, progress, imported build XML, settings, log path and a refreshed quest catalogue. No game files are edited. Back this up with the app closed. Removing the project removes all local app state.
 - If the OCR test fails, check whether English OCR is already present in Windows. The installer does not add language packs. On a black frame, try borderless mode on a single display. If a key is reserved by another app, exit the conflicting app and restart. For diagnostics, run .\.venv\Scripts\python.exe -B main.py from the project directory.
 - Test with .\.venv\Scripts\python.exe -B -m unittest discover -s tests -v. A Python without Qt/OpenCV can run the standard-library and Windows OCR tests only. See PROJECT_MEMORY.md for evidence and limits.
 

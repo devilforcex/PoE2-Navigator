@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 import re
 import sqlite3
+from .profiles import ProfileStore
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_LOG = Path(r"D:\SteamLibrary\steamapps\common\Path of Exile 2\logs\Client.txt")
@@ -74,12 +75,27 @@ class Journal:
                 (q["id"], q["act"], i, json.dumps(q)) for i, q in enumerate(quests)])
         self.items = [json.loads(x[0]) for x in self.db.execute("SELECT payload FROM quests ORDER BY act,seq")]
         self.ids = [q["id"] for q in self.items]
-        self.index = self.ids.index(self.get("selected", "altars")) if self.get("selected", "altars") in self.ids else 0
-        self.done = {row[0] for row in self.db.execute("SELECT id FROM done")} & set(self.ids)
-        self.active = set(json.loads(self.get("active", "[]"))) & set(self.ids) - self.done
-        self.only_active = self.get("only_active") == "1"
+        self.profiles = ProfileStore(self.db, self.ids)
+        self._load_profile(self.profiles.current())
+
+    def _load_profile(self, key):
+        profile = self.profiles.get(key)
+        self.profile_id, self.profile_name, self._progress = key, profile["name"], profile["progress"]
+        self.index = self.ids.index(self._progress["selected"])
+        self.done = set(self._progress["done"])
+        self.active = set(self._progress["active"])
+        self.only_active = self._progress["only_active"]
         if self.quest["id"] not in self.pending():
             self.select(self.next_index())
+
+    def switch_profile(self, key):
+        self.profiles.select(key)
+        self._load_profile(key)
+
+    def create_profile(self, name, progress=None, xml="", source=""):
+        key = self.profiles.create(name, progress, xml, source)
+        self.switch_profile(key)
+        return key
 
     def pending(self):
         return self.active if self.only_active else set(self.ids) - self.done
@@ -95,22 +111,40 @@ class Journal:
     def save_progress(self, done, active, only_active):
         if done & active or not (done | active) <= set(self.ids):
             raise ValueError("Invalid quest states")
-        with self.db:
-            self.db.executemany("DELETE FROM done WHERE id=?", [(key,) for key in self.done - done])
-            self.db.executemany("INSERT INTO done VALUES(?)", [(key,) for key in done - self.done])
-            self.db.executemany("INSERT OR REPLACE INTO prefs VALUES(?,?)", [
-                ("active", json.dumps(sorted(active))), ("only_active", str(int(only_active)))])
+        progress = dict(self._progress, done=sorted(done), active=sorted(active), only_active=bool(only_active))
+        self.profiles.update(self.profile_id, progress, remember=True)
+        self._progress = progress
         self.done, self.active, self.only_active = done, active, only_active
+
+    def undo_progress(self):
+        if self.profiles.undo(self.profile_id):
+            self._load_profile(self.profile_id)
+            return True
+        return False
 
     @property
     def quest(self):
         return self.items[self.index]
 
     def get(self, key, fallback=""):
+        if key == "selected":
+            return self._progress["selected"]
+        if key == "active":
+            return json.dumps(self._progress["active"])
+        if key == "only_active":
+            return str(int(self._progress["only_active"]))
+        if key == "altars":
+            return str(self._progress["altars"])
         row = self.db.execute("SELECT value FROM prefs WHERE key=?", (key,)).fetchone()
         return row[0] if row else fallback
 
     def put(self, key, value):
+        if key in {"selected", "altars"}:
+            progress = dict(self._progress)
+            progress[key] = int(value) if key == "altars" else value
+            self.profiles.update(self.profile_id, progress)
+            self._progress = progress
+            return
         with self.db:
             self.db.execute("INSERT OR REPLACE INTO prefs VALUES(?,?)", (key, str(value)))
 

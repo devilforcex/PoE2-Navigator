@@ -1,15 +1,19 @@
 import ctypes
+from dataclasses import replace
 import json
 import subprocess
 from pathlib import Path
 from PySide6.QtCore import (QAbstractNativeEventFilter, QObject, QPointF, QRunnable,
                             Qt, QThreadPool, QTimer, Signal)
-from PySide6.QtGui import QColor, QFont, QIcon, QPainter, QPen, QPixmap, QPolygonF
+from PySide6.QtGui import QColor, QFont, QIcon, QLinearGradient, QPainter, QPen, QPixmap, QPolygonF
 from PySide6.QtWidgets import QApplication, QFileDialog, QMenu, QMessageBox, QSystemTrayIcon, QWidget
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox,
                                QLabel, QTableWidget, QTableWidgetItem, QVBoxLayout)
 from . import windows as win
 from .core import DEFAULT_LOG, Journal, ROOT, ZoneTail
+from .dialogs import HudDialog
+from .hud import HudSettings
+from .profile_ui import ProfileActions
 from .vision import analyse
 
 GOLD = "#edc879"
@@ -109,19 +113,30 @@ class Panel(QWidget):
         screen = next((s for s in QApplication.screens() if s.name() == self.c.screen),
                       QApplication.primaryScreen())
         area = screen.availableGeometry()
-        width = min(378, area.width()-24)
-        self.resize(width, 355)
-        self.move(area.right()-width-18 if self.c.right else area.left()+18, area.top()+40)
+        hud = self.c.hud
+        logical_height = 82 if hud.compact else 355 - (30 if not hud.targets else 0) - (32 if not hud.shortcuts else 0)
+        width = min(round(378*hud.scale), max(1, area.width()-36))
+        height = min(round(logical_height*hud.scale), max(1, area.height()-48))
+        self.resize(width, height)
+        self.setWindowOpacity(hud.opacity/100)
+        x = area.right()-width-18 if hud.corner.endswith("right") else area.left()+18
+        y = area.bottom()-height-18 if hud.corner.startswith("bottom") else area.top()+40
+        self.move(x, y)
         self.update()
 
     def paintEvent(self, event):
-        c, w = self.c, self.width()
+        c = self.c
+        w, h = int(self.width()/c.hud.scale), int(self.height()/c.hud.scale)
         q, t = c.j.quest, c.t
         with QPainter(self) as p:
+            p.scale(c.hud.scale, c.hud.scale)
             p.setRenderHint(QPainter.RenderHint.Antialiasing)
-            p.setPen(QPen(QColor("#97703c"), 1))
-            p.setBrush(QColor(13, 14, 17, 231))
-            p.drawRoundedRect(1, 1, w-2, self.height()-2, 14, 14)
+            background = QLinearGradient(0, 0, w, h)
+            background.setColorAt(0, QColor(35, 40, 40, 243))
+            background.setColorAt(1, QColor(13, 18, 19, 232))
+            p.setPen(QPen(QColor("#8c744d"), 1))
+            p.setBrush(background)
+            p.drawRoundedRect(1, 1, w-2, h-2, 14, 14)
 
             def label(x, y, space, height, value, size=14, color=WHITE, bold=False):
                 font = QFont("Segoe UI")
@@ -136,30 +151,44 @@ class Panel(QWidget):
                     value = p.fontMetrics().elidedText(value, Qt.TextElideMode.ElideRight, space)
                 p.drawText(x, y, space, height, flags, value)
 
-            label(19, 12, w-96, 20, t("АКТ", "ACT") + f" {q['act']}    /    {len(c.j.done)} · {len(c.j.items)}", 12, GOLD, True)
+            if c.hud.compact:
+                label(19, 8, w-38, 29, q["title"], 19, WHITE, True)
+                compass(p, 36, 55, c.angle, radius=14)
+                label(58, 42, w-76, 25, c.j.profile_name + " · " + c.status(), 13, GOLD)
+                return
+            label(19, 9, 90, 22, t("АКТ", "ACT") + f" {q['act']:02}", 12, GOLD, True)
+            label(111, 9, w-130, 22, c.j.profile_name + f" · {len(c.j.done)}/{len(c.j.items)}", 12, MUTED)
+            p.fillRect(19, 34, w-38, 2, QColor("#343d3a"))
+            p.fillRect(19, 34, round((w-38)*len(c.j.done)/max(1, len(c.j.items))), 2, QColor(GOLD))
             if not c.j.pending() and not c.preview:
                 label(19, 44, w-38, 40, t("Няма задачи за показване", "No matching quests"), 19, GOLD, True)
                 label(19, 98, w-38, 90, t("Отвори „Журнал“ от иконата до часовника, за да промениш статуса или филтъра.",
                                           "Open Journal in the tray to change the filter or quest status."))
                 label(19, 225, w-38, 40, c.status(), 14, GOLD)
                 return
-            label(19, 37, w-40, 30, ("✓ " if q["id"] in c.j.done else "") + q["title"], 21, WHITE, True)
-            label(19, 69, w-38, 21, c.guide_area(), 14, GOLD)
-            label(19, 96, w-38, 90, c.description(), 14)
+            label(19, 42, w-38, 29, ("✓ " if q["id"] in c.j.done else "") + q["title"], 21, WHITE, True)
+            label(19, 73, w-38, 21, c.guide_area(), 14, GOLD)
+            p.fillRect(19, 99, w-38, 1, QColor("#4b5047"))
+            label(19, 105, w-38, 80, c.description(), 14)
             if q["id"] == "altars" and not c.boss:
                 for i in range(3):
                     p.fillRect(20+i*32, 194, 27, 4, QColor(GOLD if i < c.count else "#574a37"))
                 label(124, 185, w-140, 21, t("Олтари", "Altars")+f"  {c.count}/3", 12, MUTED)
-            p.fillRect(19, 212, w-38, 1, QColor("#5f4931"))
-            compass(p, 43, 247, c.angle)
-            label(80, 222, w-95, 23, c.status(), 14, GOLD, True)
-            label(80, 248, w-95, 22, t("Лог · ", "Log · ") + (c.zone or t("без данни", "no data")), 13, MUTED)
-            label(19, 275, w-38, 22, t("Цел · ", "Target · ") + " / ".join(c.targets()), 13)
-            label(19, 314, w-34, 24, t("F6 Карта     F7 Следващ     F8 Бос     F9 Скрий",
-                                       "F6 Map     F7 Next     F8 Boss     F9 Hide"), 13, MUTED)
+            p.setPen(QPen(QColor("#46534d"), 1))
+            p.setBrush(QColor(20, 27, 26, 205))
+            p.drawRoundedRect(17, 192, w-34, 75, 9, 9)
+            compass(p, 43, 229, c.angle)
+            label(78, 201, w-96, 25, c.status(), 14, GOLD, True)
+            label(78, 232, w-96, 23, t("Зона · ", "Area · ") + (c.zone or t("без данни", "no data")), 13, MUTED)
+            if c.hud.targets:
+                label(19, 275, w-38, 22, t("Цел · ", "Target · ") + " / ".join(c.targets()), 13)
+            if c.hud.shortcuts:
+                label(19, 314 if c.hud.targets else 280, w-34, 24,
+                      t("F6 Карта     F7 Следващ     F8 Бос     F9 Скрий",
+                        "F6 Map     F7 Next     F8 Boss     F9 Hide"), 13, MUTED)
 
 
-class Controller(QObject):
+class Controller(QObject, ProfileActions):
     def __init__(self, db):
         super().__init__()
         self.j = Journal(db)
@@ -167,7 +196,7 @@ class Controller(QObject):
         self.tail = None
         self.zone = ""
         self.screen = self.j.get("screen")
-        self.right = self.j.get("right") == "1"
+        self.hud = HudSettings.load(self.j.get("hud"), legacy_right=self.j.get("right") == "1")
         self.count = int(self.j.get("altars", "0"))
         self.boss = self.busy = False
         self.target = None
@@ -194,6 +223,7 @@ class Controller(QObject):
         self.menu.aboutToShow.connect(self.populate)
         self.tray.setContextMenu(self.menu)
         self.tray.activated.connect(self.activate)
+        self.init_profiles()
 
     def t(self, bg, en):
         return bg if self.lang == "bg" else en
@@ -403,9 +433,30 @@ class Controller(QObject):
         self.clear()
 
     def switch_side(self):
-        self.right = not self.right
-        self.j.put("right", int(self.right))
+        corner = self.hud.corner.replace("right", "left") if self.hud.corner.endswith("right") else self.hud.corner.replace("left", "right")
+        self.set_hud(replace(self.hud, corner=corner))
+
+    def set_hud(self, settings):
+        self.hud = settings
+        self.j.put("hud", settings.dump())
         self.panel.place()
+        self.panel.update()
+
+    def hud_settings(self):
+        with self.modal():
+            dialog = HudDialog(self.hud, self.t)
+            if dialog.exec():
+                self.set_hud(dialog.settings())
+
+    def toggle_compact(self):
+        self.set_hud(replace(self.hud, compact=not self.hud.compact))
+
+    def undo_progress(self):
+        if self.j.undo_progress():
+            self.boss = self.preview = self.journal_scan = False
+            self.target = None
+            self.count = int(self.j.get("altars", "0"))
+            self.clear()
 
     def profile(self):
         data = json.loads((ROOT / "data/ranger.json").read_text(encoding="utf-8"))
@@ -489,6 +540,11 @@ class Controller(QObject):
             action.triggered.connect(lambda checked=False: callback())
         add(menu, t("Покажи / скрий", "Show / hide") + "    F9", lambda: self.handle(9))
         add(menu, t("Журнал · редактирай прогреса", "Journal · edit progress"), self.review)
+        undo = menu.addAction(t("Отмени последната промяна на прогреса", "Undo last progress change"))
+        undo.setEnabled(self.j.profiles.can_undo(self.j.profile_id))
+        undo.triggered.connect(self.undo_progress)
+        profiles = menu.addMenu(t("Герои и профили", "Characters and profiles"))
+        self.profile_menu(profiles)
         add(menu, t("Отмени прочита на журнала", "Cancel journal scan") if self.journal_scan else
             t("Следващ F6 · журнал (цял прозорец)", "Next F6 · journal (full window)"), self.arm_journal)
         targets = menu.addMenu(t("Цел за F6", "F6 target"))
@@ -514,8 +570,10 @@ class Controller(QObject):
         for i in range(4):
             add(counts, ("✓ " if self.count == i else "") + str(i) + "/3", lambda i=i: self.set_count(i))
         add(menu, t("Бележка за боса", "Boss note") + "    F8", lambda: self.handle(8))
-        add(menu, "Ranger · Lightning Arrow", self.profile)
+        add(menu, t("Ranger · справка", "Ranger reference") + " · Lightning Arrow", self.profile)
         menu.addSeparator()
+        add(menu, t("Настройки на HUD…", "HUD settings…"), self.hud_settings)
+        add(menu, ("✓ " if self.hud.compact else "") + t("Компактен HUD", "Compact HUD"), self.toggle_compact)
         add(menu, t("Премести ляво / дясно", "Move left / right"), self.switch_side)
         add(menu, "English" if self.lang == "bg" else "Български", self.language)
         add(menu, t("Избери Client.txt…", "Select Client.txt…"), self.set_log)

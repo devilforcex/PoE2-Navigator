@@ -58,3 +58,12 @@ Scope: independent, one-frame, user-triggered assistance. Support UI languages B
 - Hosted Windows Server 2022: run 52883234302 passed all 12 original tests, including Qt offscreen rendering in both languages, synthetic OpenCV → OCR recognition and a mocked F6 acquisition. A subsequent change adds a thirteenth native message dispatch test and captures the scan version in a local variable. Check the latest PR run for its result.
 - The development session could read the intended local directory but could not write there. No local dependency installation was performed. Windows 11 interactive tray, real hotkeys in the game, live capture, DPI placement, and first launch from the target folder remain acceptance items. No live quest completion or GPS is claimed.
 - To continue, open the dedicated project directory with write access, check out the feature branch into the empty directory, run Install.cmd and check the interactive acceptance list. Never overwrite local changes.
+
+## 2026-12-31 · HUD and local character profiles
+
+- Added configurable click-through HUD position, scale, opacity, compact mode and optional target/shortcut labels. F6 remains an explicit one-frame action.
+- Migrated the legacy journal into a local Default profile without deleting the old tables. Profiles keep independent progress, selection, filter and altar count. One-step undo restores the prior progress state.
+- Added versioned profile JSON backup/restore and read-only PoB2 code/XML import/export. Public share links are allowlisted; no account login, cookies, background fetching or game-file access was added.
+- A public Maxroll PoE2 share and a pobb.in share were successfully fetched in a local test. The Maxroll fixture also exposed a separate item-definition layout, now handled by the read-only summary. No public build data is bundled.
+- The portable tests and Qt offscreen smoke test passed on Linux with a stub for Windows integration. Windows CI and interactive overlay placement, focus, opacity and real-game OCR remain to be verified.
+- Mobalytics and poe.ninja internal build APIs are not used; their published restrictions are linked in README. Maxroll guide pages without a PoB share link or code are not imported automatically.
