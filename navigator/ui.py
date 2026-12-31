@@ -276,9 +276,11 @@ class Controller(QObject, ProfileActions):
             return self.zone
         return quest["area"]
 
-    def description(self):
+    def description(self, *, boss=None):
         q = self.j.quest
-        if self.boss:
+        if boss is None:
+            boss = self.boss
+        if boss:
             b = q["boss"]
             return (b["name"] + "\n" + b[self.lang]) if b else self.t("Няма отделна бележка за бос.", "No boss note for this entry.")
         if q["id"] == "altars" and self.zone == "Freythorn":
@@ -476,6 +478,13 @@ class Controller(QObject, ProfileActions):
         QMessageBox.information(None, "Navigator · F6", self.j.quest["title"] + "\n" +
                                 " / ".join(self.targets()) + "\n\n" + body)
 
+    def questions(self):
+        from .questions import Questions
+        if self.busy or self.reviewing:
+            return
+        with self.modal():
+            Questions(self).exec()
+
     def arm_journal(self):
         self.clear()
         self.journal_scan = not self.journal_scan
@@ -553,6 +562,9 @@ class Controller(QObject, ProfileActions):
             title = item or t("Всички надписи", "All labels")
             add(targets, ("✓ " if item == self.target else "") + title, lambda item=item: self.select_target(item))
         add(menu, t("Помощ за F6", "F6 help"), self.help_f6)
+        qa = menu.addAction(t("Въпроси и отговори…", "Questions and answers…"))
+        qa.setEnabled(not self.busy and not self.reviewing)
+        qa.triggered.connect(self.questions)
         groups = {}
         for i, q in enumerate(self.j.items):
             key = q["kind"]

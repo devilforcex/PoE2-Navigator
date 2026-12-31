@@ -316,6 +316,39 @@ class GuiTest(unittest.TestCase):
             self.assertIn("Ogham Farmlands", c.targets())
             self.assertFalse(c.j.done)
 
+    def test_local_questions(self):
+        from navigator.ui import Controller
+        from navigator.questions import Questions
+        c = Controller(":memory:")
+        self.addCleanup(c.close)
+        c.zone = "Freythorn"
+        c.boss = True
+        for c.lang, old, absent, privacy in (
+                ("bg", "СТАРИ куестове?", "Не виждам", "личните данни"),
+                ("en", "OLD quests?", "No target", "private content")):
+            c.set_count(0)
+            c.finish(c.generation, None)
+            before = (c.j.index, c.generation, c.j.done.copy(), c.j.active.copy())
+            dialog = Questions(c)
+            output = dialog.output.toPlainText
+            self.assertIn(absent, output())
+            self.assertIn("Ritual Altar", output())
+            dialog.search.setText(old)
+            self.assertIn("F7", output())
+            dialog.search.setText("lute LOST")
+            self.assertIn("The Lost Lute", output())
+            dialog.search.setText("unmatched123")
+            self.assertEqual(output(), dialog.empty)
+            self.assertEqual(before, (c.j.index, c.generation, c.j.done, c.j.active))
+            self.assertTrue(c.boss)
+            self.assertIsNone(c.angle)
+            c.arm_journal()
+            armed = Questions(c)
+            armed.search.setText("F6 стрелка" if c.lang == "bg" else "F6 arrow")
+            self.assertIn(privacy, armed.output.toPlainText().split("\n\n")[0])
+            self.assertTrue(c.journal_scan)
+            c.arm_journal()
+
     def test_target_and_help(self):
         from navigator.ui import Controller
         c = Controller(":memory:")

@@ -1,5 +1,13 @@
 # Project memory
 
+### Contextual help
+
+The read-only tray Q&A uses a snapshot of the current selection, progress,
+boss note, area, map labels and scan state. Other entries use catalogue
+guidance. No new integrations. 36 local Windows tests passed, including
+offscreen BG/EN searches, empty results, missing targets and journal privacy
+guidance. Live tray behavior and actual map directions remain unverified.
+
 ### F6 capture timing on top of PR #6
 
 Reproduced F8 showing the HUD during the 90 ms pre-capture delay in a

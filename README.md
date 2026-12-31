@@ -34,6 +34,15 @@ Optional title lookup — choose **Next F6 · journal (full window)**, focus the
 
 Recognized Act 1 titles appear first with a star. Verify their status against the game before saving. A star does not mean active or complete. Missing entries retain their status. Cancel discards edits. No account sync, background scans or quest inference from travel.
 
+## Questions and answers
+
+Open **Questions and answers** from the tray. The first entries describe
+the current quest, boss, logged area and F6 state when opened. Search for
+words such as `old quests`, `F6 arrow` or `Lost Lute` in any order.
+The remaining quest entries use the Act 1 catalogue. This is local keyword
+search. It does not submit queries, scan the screen or edit progress.
+Open it again after changing the selected target or quest.
+
 ## HUD and character profiles
 
 Open **HUD settings** from the tray to choose a corner, scale, opacity, target and shortcut visibility, or the compact layout. The HUD is click-through and does not take game focus. Use **Compact HUD** for a quick toggle. Windowed/borderless mode is recommended; exclusive fullscreen and DPI placement still need interactive validation.
