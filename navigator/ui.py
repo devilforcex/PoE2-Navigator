@@ -463,7 +463,7 @@ class Controller(QObject, ProfileActions):
             self.screen = win.monitor_name(hwnd)
             self.panel.place()
             self.message = "busy"
-            targets = [q["title"] for q in self.j.act_items] if journal else self.targets()
+            targets = list(dict.fromkeys(q["title"] for q in self.j.items)) if journal else self.targets()
             QThreadPool.globalInstance().start(Scan(frame, targets, ticket, self.channel, journal))
         except Exception:
             self.message = "capture"
@@ -586,7 +586,20 @@ class Controller(QObject, ProfileActions):
             notice.setWordWrap(True)
             layout.addWidget(notice)
         if found is not None:
-            layout.addWidget(QLabel(t("Разпознати заглавия", "Recognized titles") + f" · {len(found)}"))
+            current = {q["title"] for q in j.act_items}
+            other = {q["title"] for q in j.items if q["act"] != j.quest["act"]}
+            foreign = found - current
+            shared = found & current & other
+            found = found & current
+            layout.addWidget(QLabel(t("В този акт", "In this act") + f" · {len(found)}"))
+            for titles, heading in (
+                (foreign, t("Друг акт · провери избора от меню „Акт“", "Other act · check the Act menu")),
+                (shared, t("Срещат се в няколко акта · провери ръчно", "Shared across acts · verify manually")),
+            ):
+                if titles:
+                    warning = QLabel(heading + " · " + ", ".join(sorted(titles)))
+                    warning.setWordWrap(True)
+                    layout.addWidget(warning)
         info = QLabel(t("Избери статуса на задачите. Звездата показва видим надпис. Само ти определяш кои задачи са завършени.",
                         "Set quest status manually. A star means the title was visible. Only you decide which quests are complete."))
         if incoming:
@@ -625,12 +638,27 @@ class Controller(QObject, ProfileActions):
             matched = {q["id"] for q in rows if q["title"] in found}
             use_visible = QPushButton(t("Само разпознатите като активни", "Use only recognized titles as active"))
             use_visible.setAutoDefault(False)
-            use_visible.setEnabled(bool(matched - j.done))
+            safe = {q["id"] for q in rows if q["title"] in found - shared}
+            append_visible = QPushButton(t("Добави разпознатите без замяна", "Add matches without replacing"))
+            append_visible.setAutoDefault(False)
+            append_visible.setEnabled(bool(safe - j.done))
+            layout.addWidget(append_visible)
+
+            def add_matches():
+                for key in safe:
+                    if controls[key].currentIndex() == 0:
+                        controls[key].setCurrentIndex(1)
+
+            append_visible.clicked.connect(add_matches)
+            use_visible.setEnabled(bool(matched - j.done) and not (foreign or shared))
             layout.addWidget(use_visible)
             explain = QLabel(t(
                 "Бутонът запазва завършените. Останалите активни извън списъка стават неуточнени. Провери редовете преди запис.",
                 "Done entries stay done. Other active entries outside the matches become unknown. Review the rows before saving."))
-            if not matched:
+            if foreign or shared:
+                explain.setText(t("Замяната е изключена. Добавянето включва само еднозначните заглавия от този акт. Останалите провери ръчно.",
+                                  "Replacement disabled. Add only includes unique titles from this act. Check the rest manually."))
+            elif not matched:
                 explain.setText(t("Няма съвпадения. Покажи английския списък със задачи и опитай отново.",
                                   "No matches. Show the English quest list and retry."))
             elif not matched - j.done:

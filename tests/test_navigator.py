@@ -516,9 +516,41 @@ class GuiTest(unittest.TestCase):
                 QTest.qWait(20)
             grab.assert_called_once_with(42, journal=True)
             self.assertTrue(scan.call_args.kwargs["journal"])
+            targets = scan.call_args.args[1]
+            self.assertIn("Earning Passage", targets)
+            self.assertEqual(targets.count("The Trail of Corruption"), 1)
             review.assert_called_once_with({"The Lost Lute"})
             self.assertFalse(c.journal_scan)
             self.assertFalse(c.j.done)
+
+    def test_mixed_act_partial_journal(self):
+        from navigator.ui import Controller
+        from PySide6.QtWidgets import QDialog, QPushButton, QLabel
+        c = Controller(":memory:")
+        self.addCleanup(c.close)
+        c.set_act(2)
+        c.j.save_progress({"a2_water"}, {"a2_ivory", "altars"}, True)
+
+        def edit(dialog):
+            buttons = {b.text(): b for b in dialog.findChildren(QPushButton)}
+            labels = " ".join(label.text() for label in dialog.findChildren(QLabel))
+            self.assertIn("The Lost Lute", labels)
+            self.assertIn("The Trail of Corruption", labels)
+            self.assertFalse(buttons[c.t("Само разпознатите като активни", "Use only recognized titles as active")].isEnabled())
+            buttons[c.t("Добави разпознатите без замяна", "Add matches without replacing")].click()
+            self.assertNotIn("a2_pass", c.j.active)
+            return save
+
+        for c.lang in ("bg", "en"):
+            for save in (False, True):
+                with patch.object(QDialog, "exec", edit):
+                    c.review({"The Trail of Corruption", "The Lost Lute", "Earning Passage", "The City of Seven Waters"})
+                self.assertEqual(c.j.active, {"altars", "a2_ivory"} | ({"a2_pass"} if save else set()))
+                self.assertEqual(c.j.done, {"a2_water"})
+                self.assertTrue(c.j.only_active)
+                if save:
+                    c.undo_progress()
+                    self.assertEqual(c.j.active, {"altars", "a2_ivory"})
 
     def test_review_profile_json(self):
         import json

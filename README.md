@@ -40,7 +40,7 @@ Right-click the tray icon and open **Journal · edit progress**. Set each known 
 
 Optional title lookup — choose **Next F6 · journal (full window)**, focus the game with the English quest list visible and press F6 once. This explicitly includes the full visible client area, including chat and any overlapping windows. Hide private content first. The next scan returns to normal map mode. Cancel the armed mode from the same menu.
 
-Recognized titles in the selected act appear first with a star. Verify their status against the game before saving. A star does not mean active or complete. Missing entries retain their status. Cancel discards edits. No account sync, background scans or quest inference from travel.
+Recognized titles in the selected act appear first with a star. For a partial list choose Add matches without replacing to stage only unique, unknown titles in this act while keeping all other statuses and the filter. A title shared across acts or specific to another act disables bulk replacement. Check shared titles manually. Verify their status against the game before saving. A star does not mean active or complete. Missing entries retain their status. Cancel discards edits. No account sync, background scans or quest inference from travel.
 
 If the visible list contains all your active tasks, **Use only recognized
 titles as active** stages a replacement for the active list. It keeps done

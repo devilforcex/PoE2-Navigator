@@ -223,3 +223,7 @@ Added a manual restart and preview version tooltip. Mock tests check busy guards
 ## Earning Passage correction
 
 The player reported no arrow. The supplied example showed the raider objective and a visible Checkpoint, but neither configured later label. Local in-memory recognition located the landmark to the left. No frame or raw OCR retained. Separated initial guidance from manual landmarks and later targets. 65 local tests passed. Live F6 remains unverified.
+
+## Partial journal review
+
+One manual journal scan checks the combined catalogue to flag shared and other-act titles. The editable table stays act-specific. Additive staging skips ambiguous and completed entries and retains offscreen active quests. BG/EN tests cover cancel, save and undo using synthetic mixed lists. Live journal OCR unverified.

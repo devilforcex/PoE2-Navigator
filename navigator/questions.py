@@ -82,8 +82,8 @@ def answers(c):
            t("Провери профила. В журнала отбележи завършените и активните задачи. Включи „Само активни“, за да пропуснеш и неизвестните. Можеш да отмениш последната промяна.",
              "Check your profile. Mark done and active quests in the journal. Enable active only to skip unknown entries too. You can undo the last change."))
     yield (t("Как да обновя журнала с F6?", "How do I refresh the journal with F6?"),
-           t("Избери „Следващ F6 · журнал“, отвори английския списък и скрий личните данни. F6 чете целия прозорец веднъж. Ако виждаш всички активни задачи, избери „Само разпознатите като активни“. Провери за пропуски преди запис.",
-             "Choose Next F6 · journal, open the English list and hide private content. F6 reads the full window once. If all active tasks are visible, choose Use only recognized titles as active. Check for omissions before saving."))
+           t("Избери „Следващ F6 · журнал“, отвори английския списък и скрий личните данни. F6 чете целия прозорец веднъж. При частичен списък избери „Добави разпознатите без замяна“. Провери ръчно общите заглавия. Използвай „Само разпознатите като активни“ само при пълен списък.",
+             "Choose Next F6 · journal, open the English list and hide private content. F6 reads the full window once. For a partial list choose Add matches without replacing. Check shared titles manually. Use only recognized titles as active requires a complete list."))
 
 
 def references(c):
