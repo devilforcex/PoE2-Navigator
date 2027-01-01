@@ -2,7 +2,7 @@
 
 ## Resume here
 
-**Current priority: NAV-01.** Restart Navigator to load preview b242626fd4 before manually retesting the Act 2 landmark. Isolated HUD checks passed at both scales. Release remains on hold for NAV-01, NAV-02 and QA-01. If live checks are unavailable, work on ACT-01 source verification while keeping interactive acceptance open.
+**Current priority: NAV-01.** Manually retest the Act 2 landmark on preview b242626fd4. Windows HUD and key registration checks passed at both scales. Release remains on hold for NAV-01, NAV-02 and QA-01. If live checks are unavailable, work on ACT-01 source verification while keeping interactive acceptance open.
 
 Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMORY.md](PROJECT_MEMORY.md) and usage in [README.md](README.md). The main branch is the installation source. Integration does not imply live acceptance.
 
@@ -57,6 +57,7 @@ Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMO
 
 | ID | Verified scope | Evidence |
 | --- | --- | --- |
+| QA-01b | Run full Windows smoke with Navigator closed | 16 cases per scale and F6-F9 registration passed. Start.cmd launched one instance afterward. |
 | QA-01a | Native Windows HUD checks alongside a running instance | 32 cases passed with a blank profile and no hotkeys. Real restart and click-through remain under QA-01. |
 | REL-03 | Consolidate the desktop branch stack for main | All 37 remote development tips are ancestors of or equal to 0558c05. Installation instructions now use main. |
 | REL-01 | Readiness review, decision to hold release | PRs #1–36 formed one continuous chain with passing checks through cc5f916. See project memory for test results and outstanding interactive gates. |
@@ -75,7 +76,7 @@ Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMO
 ## Windows acceptance checklist
 
 - [x] Run `python -B -m tests.windows_smoke --hud-only` at 100% and 150% with Navigator open.
-- [ ] With Navigator closed, run the project environment command `python -B -m tests.windows_smoke` on Windows 11. Repeat in a separate shell with `QT_SCALE_FACTOR=1.5`. It temporarily registers F6–F9.
+- [x] With Navigator closed, run the project environment command `python -B -m tests.windows_smoke` on Windows 11. Repeat in a separate shell with `QT_SCALE_FACTOR=1.5`. It temporarily registers F6–F9.
 - [ ] Check windowed and borderless modes at 100% and 150%, all corners, compact mode, opacity, click-through, language fallback, focus, hotkey conflicts and shutdown.
 - [ ] Verify manual F6 in both languages. Log expected vs actual direction and reason only. No frames, raw OCR, log lines or account data. Check absent targets, close-to-centre labels, rapid presses, F7/F9 and zone changes.
 - [ ] Before release rerun `python -B -m unittest discover -s tests` and `python -B -m tests.benchmark_f6` at both scales. Require 20 consecutive synthetic passes per scale and passing CI. Keep live evidence separate.
