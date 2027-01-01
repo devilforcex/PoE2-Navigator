@@ -5,4 +5,4 @@ for (const name of ['index.html','atlas.js','catalog.js','markets.js','login.js'
   fs.copyFileSync(name, 'public/' + name);
 }
 // One key per deployment, shared across function instances, never in public/.
-fs.writeFileSync('.session-key', randomBytes(32), {mode:0o600});
+if (!fs.existsSync('session.key')) fs.writeFileSync('session.key', randomBytes(32), {mode:0o600});
