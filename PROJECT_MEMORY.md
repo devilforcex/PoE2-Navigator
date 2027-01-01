@@ -259,3 +259,7 @@ Checked itemId serialization in pinned PoB2 Classes/ItemsTab.lua. Compare bounde
 ## Session checkpoint after PR #33
 
 See ROADMAP.md for current priorities and outstanding live checks. Desktop reference f5ba717. Owner-only Sites revision d74d8a0 reached sign-in remotely. The matching clean local checkout rendered Act 1 and Act 2 with 24 and 19 entries, correct Earning Passage guidance and currency controls. No browser file import or authenticated deployment verified. Temporary local server stopped.
+
+## DATA-01a
+
+Optional fields now accept null or absence. An explicit empty socket list shows zero while an unknown count stays omitted. An independent reviewer checked the GGG schema. 81 tests passed locally. DATA-01 remains open for an authorized real export. Live HUD check deferred while Navigator owns the hotkeys.

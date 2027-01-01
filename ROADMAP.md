@@ -17,6 +17,7 @@ Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMO
 
 | ID | Priority | Work | Evidence still needed |
 | --- | --- | --- | --- |
+| DATA-01 | P1 | Validate the character response viewer with an authorized real export. | Nullable field implementation and synthetic checks passed (DATA-01a). Confirm real optional fields and socket formats without saving account data. |
 | NAV-01 | P0 | Verify missing arrow fix in Act 2. Select Checkpoint as a landmark only. | Manual F6 with a visible isolated label on a centred Tab map. Compare expected and actual direction. Repeat without that label and confirm the explicit neutral reason. |
 | NAV-02 | P0 | Verify incorrect bearings independently. | Test town and Freythorn at 0 and 3 altars, duplicate labels, focus loss and panned map limitations. Reproduce mismatches before changing matching rules. |
 | QA-01 | P0 | Validate the running Windows HUD and tray restart. | Complete the Windows checklist below and confirm one instance after restart. |
@@ -43,7 +44,6 @@ Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMO
 | --- | --- | --- |
 | JRN-01 | P0 | Validate manual full-window journal recognition in both acts. Check shared titles, partial lists, active-only filtering, explicit selection, cancellation and undo across restart. Never mark completion from travel. |
 | ACT-01 | P1 | Validate the 21 Act 2 area codes, eight event prompts and encounter variants against observed English labels. Resolve The Forgotten Prisoner and Back in the Bottle before adding bearings. |
-| DATA-01 | P1 | Handle nullable optional fields in official character JSON. Verify absent, null, malformed and complete payloads. Validate against an authorized real export when available. |
 | GEAR-01 | P1 | Compare two real PoB2 snapshots. Check same-name changes, conditional modifiers, extra socket formats, rune occupancy, skill groups, stat deltas, requirements and independent build undo. Distinguish imported values from calculations. |
 | TREE-01 | P1 | Verify Ranger links and patch compatibility against real allocations. Check Precision Salvo, Primal Sundering and Escape Velocity. Resolve weapon-specific sets before expanding recommendations. |
 | WEB-02 | P1 | Exercise browser file import with synthetic hourly reports, duplicate rejection, league filters, clearing and narrow layouts. Validate an actual authorized report separately. |
@@ -57,6 +57,7 @@ Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMO
 
 | ID | Verified scope | Evidence |
 | --- | --- | --- |
+| DATA-01a | Nullable character fields and no-character response | Independent review against GGG reference and 81 local tests including BG/EN partial, null, malformed and complete synthetic data |
 | D-01 | Act 1 catalogue, BG/EN overlay, local profiles, opt-in zone events, progress undo, one-frame manual OCR and profile exchange | README and project memory, #1–16 |
 | D-02 | Act 2 catalogue with 19 entries, zone mapping, manual and automatic act selection | #17, #18, #22, #25 |
 | D-03 | Journal review, additive staging, cross-act guards, selection and contextual Q&A | #23, #26, #27 |
