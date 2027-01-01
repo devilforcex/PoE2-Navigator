@@ -64,3 +64,7 @@ Track missing and incorrect bearings separately. Reproduce each before changing 
 ## Act 2 follow-up
 
 Validate 21 mapped area codes and event prompts in game. Resolve The Forgotten Prisoner and Back in the Bottle before enabling map targets.
+
+## Ranger routes
+
+Three reference paths are available for Lightning Arrow. Validate in-game node labels and separately allocated weapon sets before extending coverage.

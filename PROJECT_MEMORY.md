@@ -188,3 +188,7 @@ Mapped 21 codes from PoE2DB Quest and added eight Act 2 event prompts. Normal F6
 ## Item context
 
 Compare uses saved PoB2 level, attributes and weakest elemental resistances. Local tests cover partial snapshots, ambiguous requirements and missing bonuses. Real item format variants remain unverified.
+
+## Alternative Ranger paths
+
+Checked the pinned PoB2 TreeData source above for versions 0_4, 0_5 and 1_0. Confirmed direct links and bonuses along 63888 → 26068 → 37389 → 28061 → 35878 → 50884 and 35901 → 62464 → 17854. Synthetic tests cover each prefix, gaps, full paths and unsupported trees. No live allocation or optimality claims.

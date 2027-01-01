@@ -3,6 +3,7 @@ import json
 
 from .core import ROOT
 
+TREE_VERSIONS = {"0_4", "0_5", "1_0"}
 RUNES = {"FireResist": "Lesser Desert Rune", "ColdResist": "Lesser Glacial Rune",
          "LightningResist": "Lesser Storm Rune"}
 
@@ -59,7 +60,7 @@ def stat_review(view, t):
 
 
 def precision_path(tree, t):
-    if not tree or tree["version"] not in {"0_4", "0_5", "1_0"}:
+    if not tree or tree["version"] not in TREE_VERSIONS:
         return t("Липсва проверена версия на дървото за Precision Salvo.",
                  "No verified tree version for Precision Salvo.")
     if tree["specialised"]:
@@ -84,6 +85,25 @@ def precision_path(tree, t):
              f"Nodes left to Precision Salvo · {left}. Check next") + f" · {next_node} (#{path[count]})"
 
 
+def route_options(tree, routes, t):
+    if not tree or tree["version"] not in TREE_VERSIONS or tree["specialised"]:
+        return
+    nodes = tree["nodes"]
+    for route in routes:
+        steps = route["steps"]
+        if route["anchor"] not in nodes:
+            continue
+        taken = sum(node in nodes for node, _ in steps)
+        if taken == len(steps) or any(node not in nodes for node, _ in steps[:taken]):
+            continue
+        node, bonus = steps[taken]
+        goal = t(route["bg"], route["en"])
+        left = len(steps) - taken
+        yield (f"{goal} · {route['name']} · " +
+               t(f"остават {left}. Провери", f"{left} left. Check") +
+               f" #{node} · {bonus}")
+
+
 def ranger_review(build, view, t):
     if build.character_class.casefold() != "ranger":
         return []
@@ -98,6 +118,7 @@ def ranger_review(build, view, t):
         return notes
     notes.append(precision_path(view["tree"], t))
     reference = json.loads((ROOT / "data/ranger.json").read_text(encoding="utf-8"))
+    notes.extend(route_options(view["tree"], reference["routes"], t))
     if build.level is None:
         notes.append(t("Нивото липсва. Провери изискванията на гемовете.",
                        "Level unknown. Check gem requirements."))

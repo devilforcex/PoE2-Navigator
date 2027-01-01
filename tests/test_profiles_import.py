@@ -9,7 +9,7 @@ from urllib.error import HTTPError
 import zlib
 
 from navigator.builds import MAX_XML, parse_build
-from navigator.advice import precision_path, ranger_review, socket_review, stat_review
+from navigator.advice import precision_path, route_options, ranger_review, socket_review, stat_review
 from navigator.core import Journal
 from navigator.hud import HudSettings
 from navigator.profiles import profile_document, read_document
@@ -47,6 +47,27 @@ class BuildTest(unittest.TestCase):
                       xml.replace('"15"', '"8"').replace('"24"', '"8"')):
             self.assertNotIn("Lesser Storm Rune", review(other))
         self.assertIn("unknown", review(xml.replace("Rune: None", "")))
+
+    def test_alternative_routes(self):
+        import json
+        from navigator.core import ROOT
+        routes = json.loads((ROOT / "data/ranger.json").read_text(encoding="utf8"))["routes"]
+
+        def options(nodes, version="1_0", specialised=False, lang=1):
+            tree = dict(nodes=set(nodes), version=version, specialised=specialised)
+            return list(route_options(tree, routes, lambda bg, en: (bg, en)[lang]))
+
+        for version in ("0_4", "0_5", "1_0"):
+            for lang in (0, 1):
+                for path in ([63888, 26068, 37389, 28061, 35878, 50884], [35901, 62464, 17854]):
+                    for i in range(1, len(path)):
+                        self.assertIn(f"#{path[i]}", options(path[:i], version, lang=lang)[0])
+                    self.assertFalse(options(path, version))
+        self.assertFalse(options([63888, 37389]))
+        self.assertFalse(options([35901, 17854]))
+        self.assertFalse(options([63888], "future"))
+        self.assertFalse(options([35901], specialised=True))
+        self.assertEqual(len(options([63888, 35901])), 2)
 
     def test_selected_tree_route(self):
         def overview(nodes, version="0_5", child=""):

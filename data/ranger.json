@@ -3,8 +3,63 @@
   "bg": "Групи · Lightning Arrow\nБос · E Frost Bomb → Q Lightning Rod × 3 → Lightning Arrow\nОтстъпление · Escape Shot",
   "en": "Packs · Lightning Arrow\nBoss · E Frost Bomb → Q Lightning Rod × 3 → Lightning Arrow\nRetreat · Escape Shot",
   "supports": {
-    "Lightning Arrow": ["Innervate", "Elemental Armament I"],
-    "Lightning Rod": ["Concentrated Area", "Elemental Armament I"],
-    "Electrocuting Arrow": ["Innervate", "Lightning Attunement"]
-  }
+    "Lightning Arrow": [
+      "Innervate",
+      "Elemental Armament I"
+    ],
+    "Lightning Rod": [
+      "Concentrated Area",
+      "Elemental Armament I"
+    ],
+    "Electrocuting Arrow": [
+      "Innervate",
+      "Lightning Attunement"
+    ]
+  },
+  "routes": [
+    {
+      "name": "Primal Sundering",
+      "bg": "Елементални щети",
+      "en": "Elemental damage",
+      "anchor": 63888,
+      "steps": [
+        [
+          26068,
+          "10% increased Attack Damage"
+        ],
+        [
+          37389,
+          "10% increased Attack Damage"
+        ],
+        [
+          28061,
+          "12% increased Elemental Damage with Attacks"
+        ],
+        [
+          35878,
+          "12% increased Elemental Damage with Attacks"
+        ],
+        [
+          50884,
+          "12% Elemental Resistance Penetration, 8% increased Area of Effect for Attacks"
+        ]
+      ]
+    },
+    {
+      "name": "Escape Velocity",
+      "bg": "Избягване и движение",
+      "en": "Evasion and movement",
+      "anchor": 35901,
+      "steps": [
+        [
+          62464,
+          "15% increased Evasion Rating"
+        ],
+        [
+          17854,
+          "3% increased Movement Speed, 30% increased Evasion Rating"
+        ]
+      ]
+    }
+  ]
 }
