@@ -20,6 +20,12 @@ def main():
     app = QApplication([])
     frame = cv2.imdecode(np.frombuffer(fixture(), dtype=np.uint8), cv2.IMREAD_COLOR)
     frame = cv2.cvtColor(frame, cv2.COLOR_BGR2BGRA)
+    scale = app.primaryScreen().devicePixelRatio()
+    if scale != 1:
+        frame = cv2.resize(frame, None, fx=scale, fy=scale, interpolation=cv2.INTER_CUBIC)
+    print(f"Synthetic frame {frame.shape[1]}x{frame.shape[0]} at {scale:g}x")
+    cases = (("Ritual Altar", -150), ("Mawdun Mine", -40),
+             ("The Lost City", 153), ("The Bone Pits", 45))
     c = Controller(":memory:")
     c.panel.show()
     samples = []
@@ -42,9 +48,11 @@ def main():
         with patch.object(windows, "game_window", return_value=42), \
              patch.object(windows, "monitor_name", return_value=""), \
              patch.object(windows, "snapshot", side_effect=snapshot), \
-             patch.object(c, "targets", return_value=["Ritual Altar"]), \
+             patch.object(c, "targets") as targets, \
              patch.object(vision, "read_words", side_effect=timed_read):
-            for _ in range(20):
+            for i in range(20):
+                target, expected = cases[i % len(cases)]
+                targets.return_value = [target]
                 times = [perf_counter()]
                 c.handle(6)
                 while c.busy and perf_counter() - times[0] < 18:
@@ -56,7 +64,7 @@ def main():
                 samples.append([(b-a)*1000 for a, b in zip(times, times[1:])])
                 if c.angle is None:
                     misses += 1
-                elif not -160 <= c.angle <= -140:
+                elif c.message != target or abs(c.angle - expected) > 10:
                     wrong += 1
     finally:
         c.close()

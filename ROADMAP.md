@@ -68,3 +68,7 @@ Validate 21 mapped area codes and event prompts in game. Resolve The Forgotten P
 ## Ranger routes
 
 Three reference paths are available for Lightning Arrow. Validate in-game node labels and separately allocated weapon sets before extending coverage.
+
+## Repeatable F6 check
+
+Run python -B -m tests.benchmark_f6 in the project environment with QT_SCALE_FACTOR set to 1 and 1.5 in separate processes. Check 20 consecutive results per scale. The synthetic four-quadrant check passed at both scales. Live acceptance remains open.

@@ -204,3 +204,14 @@ Auto-advance now handles a later Act 2 event and defers during journal work. Man
 ## Contextual Q&A
 
 Filtered default entries and stale map labels when F7 has no matches. Search includes hidden references with status. Confirmed BG/EN Act 2 empty selection, completed search, clearing search and missing label hints in the offscreen suite. 62 local tests passed.
+
+## F6 scaled quadrant benchmark
+
+The original single-target synthetic run passed 20/20 (total median 1021.12 ms, p95 1081.91 ms). The expanded benchmark cycles four labels across quadrants and checks identity and bearing within ten degrees. Each scale passed 20/20 with zero misses and wrong bearings. Times below are median / p95 in milliseconds.
+
+| Scale | Frame copy | Prepare + dispatch | OCR | Match + UI | Total |
+| --- | --- | --- | --- | --- | --- |
+| 1.0 | 0.33 / 0.41 | 45.41 / 93.35 | 795.26 / 912.52 | 15.50 / 31.17 | 950.93 / 1096.72 |
+| 1.5 | 0.71 / 0.96 | 45.44 / 61.20 | 818.78 / 896.85 | 30.71 / 30.96 | 1003.03 / 1066.45 |
+
+All 62 tests also passed with QT_SCALE_FACTOR=1.5. Offscreen Qt and scaled synthetic frames exclude game capture and physical display latency. No speedup claim or live acceptance.
