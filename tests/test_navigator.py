@@ -467,11 +467,14 @@ class GuiTest(unittest.TestCase):
                 for count in range(4):
                     c.set_count(count)
                     image = c.panel.grab().toImage()
-                    ratio = scale * image.devicePixelRatio()
-                    w = int(c.panel.width()/scale)
+                    from navigator.hud_paint import layout_size
+                    base_w, base_h = layout_size(c.hud)
+                    ratio = min(c.panel.width()/base_w, c.panel.height()/base_h) * image.devicePixelRatio()
                     for i in range(3):
-                        color = image.pixelColor(round((w-160+i*20)*ratio), round(84*ratio))
-                        self.assertEqual(color, QColor(GOLD if i < count else "#574a37"))
+                        from navigator.hud_paint import altar_segments
+                        x, y = altar_segments(420)[i]
+                        color = image.pixelColor(round((x+4)*ratio), round((y+2)*ratio))
+                        self.assertEqual(color, QColor(GOLD if i < count else "#4b252a"))
 
     def test_overlay(self):
         from navigator.ui import Controller, Qt
@@ -515,7 +518,7 @@ class GuiTest(unittest.TestCase):
         actions = Actions(owner)
         with patch.object(windows, "register", return_value=True) as register, patch.object(windows, "unregister") as release:
             actions.start()
-            self.assertEqual(register.call_count, 4)
+            self.assertEqual(register.call_count, len(windows.KEYS))
             for key, n in windows.KEYS.items():
                 register.assert_any_call(None, key, 0x4000, 0x70+n-1)
                 msg = ctypes.wintypes.MSG()
@@ -524,7 +527,7 @@ class GuiTest(unittest.TestCase):
                 self.assertTrue(handled)
                 owner.handle.assert_called_with(n)
             actions.close()
-            self.assertEqual(release.call_count, 4)
+            self.assertEqual(release.call_count, len(windows.KEYS))
 
     def test_journal_scan(self):
         from navigator.ui import Controller

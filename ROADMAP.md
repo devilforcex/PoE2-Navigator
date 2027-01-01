@@ -2,7 +2,7 @@
 
 ## Resume here
 
-**Current priority: NAV-01.** Retest the Act 2 landmark manually. Release remains on hold for NAV-01, NAV-02 and QA-01. If live checks are unavailable, work on ACT-01 source verification while keeping interactive acceptance open.
+**Current priority: QA-02.** Validate the new black/red HUD and interactive F10 panel in a real windowed/borderless game session. The website handoff is opt-in and file-based in reverse. The earlier NAV-01/02 and release gates still require live checks; no automatic account sync or paid features are planned.
 
 Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMORY.md](PROJECT_MEMORY.md) and usage in [README.md](README.md). The main branch is the installation source. Integration does not imply live acceptance.
 
@@ -17,6 +17,7 @@ Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMO
 
 | ID | Priority | Work | Evidence still needed |
 | --- | --- | --- | --- |
+| QA-02 | P0 | Verify black/red HUD and F10 interactive panel in a real game session. | Check windowed/borderless focus, F10 conflict/close, click-through HUD, text fit at 100% and 150%, and F6 after returning focus. |
 | DATA-01 | P1 | Validate the character response viewer with an authorized real export. | Nullable field implementation and synthetic checks passed (DATA-01a). Confirm real optional fields and socket formats without saving account data. |
 | NAV-01 | P0 | Verify missing arrow fix in Act 2. Select Checkpoint as a landmark only. | Manual F6 with a visible isolated label on a centred Tab map. Compare expected and actual direction. Repeat without that label and confirm the explicit neutral reason. |
 | NAV-02 | P0 | Verify incorrect bearings independently. | Test town and Freythorn at 0 and 3 altars, duplicate labels, focus loss and panned map limitations. Reproduce mismatches before changing matching rules. |
@@ -43,6 +44,7 @@ Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMO
 
 | ID | Priority | Next deliverable and acceptance |
 | --- | --- | --- |
+| PERF-02 | P2 | Measure the new panel and existing OCR on the same fixtures before considering Rust. | Keep Python/Qt unless measurements justify a bounded native module; no rewrite is committed. |
 | JRN-01 | P0 | Validate manual full-window journal recognition in both acts. Check shared titles, partial lists, active-only filtering, explicit selection, cancellation and undo across restart. Never mark completion from travel. |
 | ACT-01 | P1 | Validate the 21 Act 2 area codes, eight event prompts and encounter variants against observed English labels. Resolve The Forgotten Prisoner and Back in the Bottle before adding bearings. |
 | GEAR-01 | P1 | Compare two real PoB2 snapshots. Check same-name changes, conditional modifiers, extra socket formats, rune occupancy, skill groups, stat deltas, requirements and independent build undo. Distinguish imported values from calculations. |
@@ -57,6 +59,8 @@ Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMO
 
 | ID | Verified scope | Evidence |
 | --- | --- | --- |
+| HUD-02 | Black/red passive HUD and manual F10 interactive panel | Offscreen Qt tests cover selection, manual completion, undo, toggle, layout and theme rendering. Real game acceptance remains QA-02. |
+| WEB-06 | Matching black/red website and opt-in profile handoff | Local Python/Node tests cover bounded UTF-8 fragments, rejection and file return path. Website deployment requires merge; no account sync. |
 | REL-03 | Consolidate the desktop branch stack for main | All 37 remote development tips are ancestors of or equal to 0558c05. Installation instructions now use main. |
 | REL-01 | Readiness review, decision to hold release | PRs #1–36 formed one continuous chain with passing checks through cc5f916. See project memory for test results and outstanding interactive gates. |
 | WEB-02 | Local browser check of the published build with synthetic hourly files | Two leagues and hours, duplicate rejection preserving results, search, clearing and narrow viewport widths passed |

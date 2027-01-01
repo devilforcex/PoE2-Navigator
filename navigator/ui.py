@@ -13,20 +13,22 @@ from . import windows as win
 from .core import ACT2, DEFAULT_LOG, Journal, PREVIEW_ID, ROOT, ZoneTail
 from .dialogs import HudDialog
 from .hud import HudSettings
+from .hud_paint import layout_size, paint
+from .addon_panel import AddonPanel
 from .profile_ui import ProfileActions
 from .vision import analyse
 
-GOLD = "#edc879"
-WHITE = "#fff4d9"
-MUTED = "#c0b9ab"
+GOLD = "#ff5964"
+WHITE = "#f0e9e9"
+MUTED = "#b4a9ab"
 NOTICE = "This product isn't affiliated with or endorsed by Grinding Gear Games in any way."
 
 
 def compass(p, x, y, angle, radius=23):
     p.save()
     p.translate(x, y)
-    p.setBrush(QColor("#211d19"))
-    p.setPen(QPen(QColor("#976e38"), 1.4))
+    p.setBrush(QColor("#171216"))
+    p.setPen(QPen(QColor("#a43b49"), 1.4))
     p.drawEllipse(QPointF(0, 0), radius, radius)
     for _ in range(4):
         p.drawLine(0, -radius, 0, 4-radius)
@@ -128,79 +130,21 @@ class Panel(QWidget):
                       QApplication.primaryScreen())
         area = screen.availableGeometry()
         hud = self.c.hud
-        logical_height = 82 if hud.compact else 355 - (30 if not hud.targets else 0) - (32 if not hud.shortcuts else 0)
-        width = min(round(378*hud.scale), max(1, area.width()-36))
-        height = min(round(logical_height*hud.scale), max(1, area.height()-48))
+        base_w, base_h = layout_size(hud)
+        scale = min(hud.scale, max(1, area.width() - 36) / base_w,
+                    max(1, area.height() - 48) / base_h)
+        width = max(1, round(base_w * scale))
+        height = max(1, round(base_h * scale))
         self.resize(width, height)
-        self.setWindowOpacity(hud.opacity/100)
-        x = area.right()-width-18 if hud.corner.endswith("right") else area.left()+18
-        y = area.bottom()-height-18 if hud.corner.startswith("bottom") else area.top()+40
+        self.setWindowOpacity(hud.opacity / 100)
+        x = area.right() - width - 18 if hud.corner.endswith("right") else area.left() + 18
+        y = area.bottom() - height - 18 if hud.corner.startswith("bottom") else area.top() + 40
         self.move(x, y)
         self.update()
 
     def paintEvent(self, event):
-        c = self.c
-        w, h = int(self.width()/c.hud.scale), int(self.height()/c.hud.scale)
-        q, t = c.j.quest, c.t
-        with QPainter(self) as p:
-            p.scale(c.hud.scale, c.hud.scale)
-            p.setRenderHint(QPainter.RenderHint.Antialiasing)
-            background = QLinearGradient(0, 0, w, h)
-            background.setColorAt(0, QColor(35, 40, 40, 243))
-            background.setColorAt(1, QColor(13, 18, 19, 232))
-            p.setPen(QPen(QColor("#8c744d"), 1))
-            p.setBrush(background)
-            p.drawRoundedRect(1, 1, w-2, h-2, 14, 14)
-
-            def label(x, y, space, height, value, size=14, color=WHITE, bold=False):
-                font = QFont("Segoe UI")
-                font.setPixelSize(size)
-                font.setBold(bold)
-                p.setFont(font)
-                p.setPen(QColor(color))
-                flags = Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter
-                if height > 36:
-                    flags = int(flags) | int(Qt.TextFlag.TextWordWrap)
-                else:
-                    value = p.fontMetrics().elidedText(value, Qt.TextElideMode.ElideRight, space)
-                p.drawText(x, y, space, height, flags, value)
-
-            if c.hud.compact:
-                label(19, 8, w-38, 29, c.display_title(), 19, WHITE, True)
-                compass(p, 36, 55, c.angle, radius=14)
-                label(58, 42, w-76, 25, c.status() + " · " + c.j.profile_name, 13, GOLD)
-                return
-            label(19, 9, 90, 22, t("АКТ", "ACT") + f" {q['act']:02}", 12, GOLD, True)
-            label(111, 9, w-130, 22, c.j.profile_name + f" · {len(c.j.done & c.j.act_ids)}/{len(c.j.act_items)}", 12, MUTED)
-            p.fillRect(19, 34, w-38, 2, QColor("#343d3a"))
-            p.fillRect(19, 34, round((w-38)*len(c.j.done & c.j.act_ids)/max(1, len(c.j.act_items))), 2, QColor(GOLD))
-            if not c.j.pending() and not c.preview:
-                label(19, 44, w-38, 40, c.display_title(), 19, GOLD, True)
-                label(19, 98, w-38, 90, t("Отвори „Журнал“ от иконата до часовника, за да промениш статуса или филтъра.",
-                                          "Open Journal in the tray to change the filter or quest status."))
-                label(19, 225, w-38, 40, c.status(), 14, GOLD)
-                return
-            label(19, 42, w-38, 29, c.display_title(), 21, WHITE, True)
-            altars = q["id"] == "altars" and not c.boss
-            label(19, 73, w-38-(155 if altars else 0), 21, c.guide_area(), 14, GOLD)
-            p.fillRect(19, 99, w-38, 1, QColor("#4b5047"))
-            label(19, 105, w-38, 80, c.description(), 14)
-            if altars:
-                for i in range(3):
-                    p.fillRect(w-168+i*20, 82, 16, 4, QColor(GOLD if i < c.count else "#574a37"))
-                label(w-102, 73, 84, 21, t("Олтари", "Altars")+f"  {c.count}/3", 12, MUTED)
-            p.setPen(QPen(QColor("#46534d"), 1))
-            p.setBrush(QColor(20, 27, 26, 205))
-            p.drawRoundedRect(17, 192, w-34, 75, 9, 9)
-            compass(p, 43, 229, c.angle)
-            label(78, 201, w-96, 25, c.status(), 14, GOLD, True)
-            label(78, 232, w-96, 23, t("Зона · ", "Area · ") + (c.zone or t("без данни", "no data")), 13, MUTED)
-            if c.hud.targets:
-                label(19, 275, w-38, 22, t("Цел · ", "Target · ") + (" / ".join(c.targets()) or "—"), 13)
-            if c.hud.shortcuts:
-                label(19, 314 if c.hud.targets else 280, w-34, 24,
-                      t("F6 Карта     F7 Следващ     F8 Бос     F9 Скрий",
-                        "F6 Map     F7 Next     F8 Boss     F9 Hide"), 13, MUTED)
+        with QPainter(self) as painter:
+            paint(painter, self.c, self.width(), self.height())
 
 
 class Controller(QObject, ProfileActions):
@@ -220,6 +164,7 @@ class Controller(QObject, ProfileActions):
         self.scan_window = None
         self.restart_requested = False
         self.closed = False
+        self.addon = None
         self.journal_scan = False
         self.reviewing = False
         self.preview = False
@@ -256,10 +201,10 @@ class Controller(QObject, ProfileActions):
         if self.j.get("consent") != "yes":
             msg = self.t("F6 чете един кадър за локално OCR от центъра на PoE 2 или от целия прозорец при избран прочит на журнала. "
                          "По желание чете само събития за зона от Client.txt. Няма качване или запазване на кадри. "
-                         "F6–F9 се резервират глобално до изход. Да включа ли четенето на лога?",
+                         "F6–F10 се резервират глобално до изход. Да включа ли четенето на лога?",
                          "F6 reads one central crop for local OCR, or the full game client for an explicit journal scan. "
                          "Optional Client.txt monitoring extracts area events. No frames saved or uploaded. "
-                         "F6–F9 are reserved globally until exit. Enable log monitoring?")
+                         "F6–F10 are reserved globally until exit. Enable log monitoring?")
             answer = QMessageBox.question(None, "PoE2 Navigator", msg + "\n\n" + NOTICE)
             self.j.put("log_enabled", int(answer == QMessageBox.StandardButton.Yes))
             self.j.put("consent", "yes")
@@ -421,8 +366,23 @@ class Controller(QObject, ProfileActions):
         if reason == QSystemTrayIcon.ActivationReason.Trigger:
             self.handle(9)
 
+    def toggle_addon(self):
+        if self.closed or self.reviewing or self.busy or self.import_busy:
+            return
+        if self.addon is None:
+            self.addon = AddonPanel(self)
+        if self.addon.isVisible():
+            self.addon.hide()
+        else:
+            self.addon.show_panel()
+
     def handle(self, n):
         if self.reviewing or self.closed:
+            return
+        if n == 10:
+            self.toggle_addon()
+            return
+        if self.addon is not None and self.addon.isVisible():
             return
         if n == 9:
             visible = self.panel.isVisible() or self.restore_panel
@@ -749,6 +709,7 @@ class Controller(QObject, ProfileActions):
         undo.triggered.connect(self.undo_progress)
         profiles = menu.addMenu(t("Герои и профили", "Characters and profiles"))
         self.profile_menu(profiles)
+        add(menu, t("Отвори панела", "Open addon panel") + "    F10", self.toggle_addon)
         add(menu, t("Отмени прочита на журнала", "Cancel journal scan") if self.journal_scan else
             t("Следващ F6 · журнал (цял прозорец)", "Next F6 · journal (full window)"), self.arm_journal)
         targets = menu.addMenu(t("Цел за F6", "F6 target"))
@@ -823,6 +784,8 @@ class Controller(QObject, ProfileActions):
 
     def close(self):
         self.closed = True
+        if self.addon is not None:
+            self.addon.close()
         self.clear()
         self.panel.hide()
         self.timer.stop()

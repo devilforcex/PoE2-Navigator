@@ -55,7 +55,7 @@ def main():
                         if abs(c.panel.windowOpacity() - .75) > .01:
                             raise RuntimeError("Unexpected opacity")
                         cases += 1
-            print(f"{cases} Windows HUD cases passed, Qt DPR {c.panel.devicePixelRatioF()}, F6-F9 registered and released")
+            print(f"{cases} Windows HUD cases passed, Qt DPR {c.panel.devicePixelRatioF()}, F6-F10 registered and released")
         finally:
             c.close()
 

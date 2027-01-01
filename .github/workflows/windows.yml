@@ -30,3 +30,19 @@ jobs:
           .\.venv\Scripts\python.exe -B -c "import PySide6.QtWidgets, numpy, cv2"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           .\.venv\Scripts\python.exe -B -m unittest discover -s tests -v
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $env:QT_SCALE_FACTOR = '1.5'
+          .\.venv\Scripts\python.exe -B -m unittest discover -s tests
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
+      - name: Validate web handoff and Steam session with a temporary build key
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Push-Location web
+          try {
+            node build.cjs
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          } finally { Pop-Location }
+          node --test tests/site_handoff.test.cjs tests/steam.test.cjs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }

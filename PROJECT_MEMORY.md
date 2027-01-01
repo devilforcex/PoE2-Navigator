@@ -277,3 +277,38 @@ Baseline cc5f916 passed 81 tests per scale. Synthetic F6 total median/p95 ms: 10
 ## REL-03 consolidation
 
 User requested consolidation on main and deletion of superseded branches. Verified 37 remote development tips reachable from 0558c05 with 40 commits beyond the original main. PR #37 CI passed. Preserve history by fast-forward and remove only verified merged refs. Live acceptance remains separate.
+
+## 2027-01-02 · HUD-02 / WEB-06
+
+Added a black/red click-through HUD and an independent F10 overlay panel for
+journal, local character actions and website handoff. The panel only changes
+quest status after explicit confirmation by the user. It never sends input to
+the game; F6 still requires the game to be focused and scans one frame.
+
+The website uses the same palette. Windows can open an explicitly confirmed
+profile as a bounded URL fragment; the web page removes the fragment before
+offering acceptance. Larger profiles use JSON files. Returning to Windows
+uses the existing JSON import. No account sync, price integration or new
+dependencies were added.
+
+Local evidence: 86 Python tests passed on Windows with offscreen Qt, plus
+3 Node tests after the web build generated a temporary ignored session key.
+Synthetic HUD and panel render checks passed. The offscreen Qt font backend
+on this machine displayed missing glyphs, so visual acceptance requires a
+normal Windows session. No real-game capture, focus, DPI or live browser
+login was tested. CI and QA-02 remain separate gates.
+
+### Verification follow-up and resume
+
+The first 150% offscreen run exposed a test assumption on a small screen:
+the requested HUD scale exceeded the available geometry. The HUD now keeps
+its aspect ratio when constrained; the test samples the actual rendered scale.
+After the correction, 86 Python tests passed at both 100% and 150%, and all
+3 Node tests passed after the web build. The Windows CI workflow now checks
+both scales and the web tests. Real-game QA-02 is still pending.
+
+Resume: use main as the single long-lived branch. Keep at most one temporary
+working branch per repository, merge verified work into main and retire
+only merged branches. Do not discard unmerged work. The website and Windows
+share the profile format, not a Steam/PoE account sync. No Rust/Go rewrite
+or paid features are planned without measured evidence and an explicit request.

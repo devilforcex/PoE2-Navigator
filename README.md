@@ -19,6 +19,24 @@ A small, click-through journal for Acts 1 and 2 for a centred Path of Exile 2 ma
 4. Choose whether to monitor Client.txt. The default Steam location is on D:. Right-click the compass in the notification area to select a different Client.txt or disable monitoring. Only area events are used. With logging disabled or unavailable, the journal remains usable.
 5. The first selection is Ominous Altars. Use the tray menu for a different quest, BG/EN, boss notes, the Ranger reference, switching sides, marking completion, and the 0–3 altar count. The count is manual. Reset it if your instance changes. Exit from the tray to release all hotkeys.
 
+## Interactive addon panel
+
+Press F10 or choose Open addon panel from the tray. The independent, topmost
+window provides Journal, Character and Website tabs. Select a quest to preview
+it; only the explicit Mark complete action changes its status. Undo restores
+the previous progress. Press Esc or F10 to close the panel. Close it and return
+focus to the game before pressing F6. Windowed/borderless mode is recommended;
+exclusive fullscreen, physical DPI and real-game focus still need validation.
+F10 is registered globally with the other keys while Navigator runs. If a
+conflict is reported, open the panel from the tray instead.
+
+The passive HUD and website share a black/red theme. From Website, explicitly
+confirm opening the current profile on drusabot.pro. The browser removes the
+URL fragment and asks before applying the profile. Browser extensions and
+history may see the initial URL. Profiles larger than 24 KiB use JSON export
+and import instead. To return from the site, save its JSON and import it as a
+new local profile. No automatic account sync or game access is added.
+
 ## Hotkeys
 
 | Key | Effect |
@@ -27,6 +45,7 @@ A small, click-through journal for Acts 1 and 2 for a centred Path of Exile 2 ma
 | F7 | Cycle through unfinished entries or the active-only selection. |
 | F8 | Toggle the current boss note. |
 | F9 | Hide or show the overlay. |
+| F10 | Open or close the interactive Navigator panel. |
 
 These are global, non-repeating Windows hotkeys while the app runs. Conflicts are reported at startup. F7 and F8 show a hidden panel. F9 does not release the hotkeys. Use the notification area to quit.
 
