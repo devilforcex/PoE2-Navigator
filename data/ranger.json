@@ -16,6 +16,18 @@
       "Lightning Attunement"
     ]
   },
+  "precision": {
+      "name": "Precision Salvo",
+      "bg": "Точност и скорост",
+      "en": "Accuracy and speed",
+      "anchor": 63888,
+      "steps": [
+        [9275, "2% increased Attack Speed, 5% increased Accuracy Rating"],
+        [5704, "2% increased Attack Speed, 5% increased Accuracy Rating"],
+        [62166, "2% increased Attack Speed, 5% increased Accuracy Rating"],
+        [19337, "8% increased Projectile Speed, 6% increased Attack Speed, 12% increased Accuracy Rating"]
+      ]
+    },
   "routes": [
     {
       "name": "Primal Sundering",

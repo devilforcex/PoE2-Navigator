@@ -78,3 +78,5 @@ Run python -B -m tests.benchmark_f6 in the project environment with QT_SCALE_FAC
 Local Get Character JSON preview available. Verify with a consented real response. Recheck GGG registration and client approval before adding OAuth or any account requests.
 
 Official PoE2 v7 tree comparison is available locally. Verify real links and patch compatibility before suggesting allocations from link differences.
+
+Official v7 route hints now require explicit matching patch selection. Validate real character links before expanding to additional classes.

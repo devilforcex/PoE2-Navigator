@@ -13,7 +13,7 @@ from .hud import HudSettings
 class TreeDialog(QDialog):
     def __init__(self, t):
         super().__init__()
-        from .passive_links import review
+        from .passive_links import PATCHES, review
         self.setWindowTitle(t("Пасивни дървета", "Passive trees"))
         self.resize(620, 550)
         layout = QVBoxLayout(self)
@@ -31,9 +31,16 @@ class TreeDialog(QDialog):
             layout.addWidget(edit)
             inputs.append(edit)
 
+        patch = QComboBox()
+        patch.addItem(t("Само сравнение · неизвестна версия", "Compare only · unknown patch"))
+        for version in PATCHES:
+            patch.addItem(t("И двете дървета са от ", "Both trees use ") + version.replace("_", "."), version)
+        patch.currentIndexChanged.connect(lambda _: output.clear())
+        layout.addWidget(patch)
+
         def display():
             try:
-                body = review(*(edit.toPlainText() for edit in inputs), t)
+                body = review(*(edit.toPlainText() for edit in inputs), t, patch.currentData())
             except ValueError:
                 body = t("Провери линковете. Поддържа се само формат 7 за PoE2.",
                          "Check the links. Only PoE2 format 7 is supported.")

@@ -243,3 +243,7 @@ Reviewed GGG developer documentation, reference and terms. New application proce
 ## Passive links
 
 Checked the GGG version 7 layout and official five-node example. Covered class mismatch, weapon sets, overrides, duplicate nodes, unsupported flags, host validation and truncated data. No personal tree tested.
+
+## Official link route hints
+
+Checked Ranger integerId 2 in pinned PoB2 TreeData for 0_5 and 1_0 and the class encoding in PassiveSpec.lua. Tested all prefixes in both languages and missing patch, gap, set and class guards. No live allocation tested.

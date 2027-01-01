@@ -177,3 +177,5 @@ Characters and profiles > GGG API character · local JSON opens an existing auth
 ## Official passive links
 
 Use Characters and profiles > Compare passive trees. Paste an official https://pathofexile2.com/game/passive-skill-tree/ link and optionally a second target link. The local [version 7 decoder](https://www.pathofexile.com/developer/docs/reference) compares node IDs, weapon sets and overrides. Format version does not identify a balance patch. No network request, profile mutation, point cost or route inference.
+
+For two Ranger links, select the same verified game patch (0.5 or 1.0) only when known for both. The viewer suggests the next node on a continuous path toward Precision Salvo, Primal Sundering or Escape Velocity if the target contains that complete path. Ascendancy changes, overrides or weapon sets on that route suppress recommendations. Verify adjacency and available points in game.

@@ -1,8 +1,13 @@
 """Local decoder for the official PoE2 passive tree URL format, version 7."""
 import base64
+import json
 from dataclasses import dataclass
 import re
 import struct
+
+from .core import ROOT
+
+PATCHES = ("0_5", "1_0")
 
 
 @dataclass(frozen=True)
@@ -59,7 +64,25 @@ def describe(tree, node, t):
     return text
 
 
-def review(current, target, t):
+def next_steps(a, b, patch, t):
+    if patch not in PATCHES or a.character != 2 or b.character != 2 or a.ascendancy != b.ascendancy:
+        return
+    reference = json.loads((ROOT / "data/ranger.json").read_text(encoding="utf8"))
+    for route in (reference["precision"], *reference["routes"]):
+        path = [route["anchor"], *(node for node, _ in route["steps"])]
+        if any(node not in b.nodes for node in path):
+            continue
+        if any(tree.nodes[node] != (None, None) for tree in (a, b) for node in path if node in tree.nodes):
+            continue
+        taken = sum(node in a.nodes for node in path)
+        if not 0 < taken < len(path) or not all(node in a.nodes for node in path[:taken]):
+            continue
+        node, bonus = route["steps"][taken - 1]
+        yield (t(route["bg"], route["en"]) + " · " + route["name"] +
+               f"\n#{path[taken - 1]} → #{node} · {bonus}")
+
+
+def review(current, target, t, patch=None):
     a = decode(current)
     lines = [t("Клас", "Class") + f" #{a.character} · Ascendancy #{a.ascendancy}",
              t("Възли", "Nodes") + f" · {len(a.nodes)}"]
@@ -74,6 +97,14 @@ def review(current, target, t):
     shared = a.nodes.keys() & b.nodes.keys()
     changed = sorted(k for k in shared if a.nodes[k] != b.nodes[k])
     lines.append(t("Съвпадат", "Identical") + f" · {len(shared) - len(changed)}")
+    if patch in PATCHES:
+        options = list(next_steps(a, b, patch, t))
+        if options:
+            lines.append(t("\nПровери следващия възел в играта", "\nCheck the next node in game"))
+            lines.extend(options)
+        else:
+            lines.append(t("Няма потвърдена следваща стъпка за Ranger.",
+                           "No verified next Ranger step."))
     for source, other, title in ((b, a, t("Само в целевото", "Target only")),
                                  (a, b, t("Само в текущото", "Current only"))):
         keys = sorted(source.nodes.keys() - other.nodes.keys())

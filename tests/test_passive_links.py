@@ -14,6 +14,30 @@ def link(body, count=1, character=10, version=7):
 
 
 class PassiveLinks(unittest.TestCase):
+    def test_route_prefixes(self):
+        def url(nodes, character=2):
+            return link("".join(f"{n:04x}0000" for n in nodes), len(nodes), character)
+
+        for path in ([63888, 9275, 5704, 62166, 19337], [35901, 62464, 17854],
+                     [63888, 26068, 37389, 28061, 35878, 50884]):
+            for patch in ("0_5", "1_0"):
+                for i in range(1, len(path)):
+                    for lang in (0, 1):
+                        result = review(url(path[:i]), url(path), lambda bg, en: (bg, en)[lang], patch)
+                        self.assertIn(f"#{path[i-1]} → #{path[i]}", result)
+
+        def en(bg, english):
+            return english
+
+        current, target = url([35901]), url([35901, 62464, 17854])
+        for a, b, version in [(current, target, None), (current, target, "future"),
+                              (current, url([35901, 17854]), "1_0"),
+                              (url([35901, 17854]), target, "1_0"),
+                              (link("8c3d000101", character=2), target, "1_0"),
+                              (url([35901], 3), url([35901, 62464, 17854], 3), "1_0"),
+                              (target, target, "1_0")]:
+            self.assertNotIn("Escape Velocity", review(a, b, en, version))
+
     def test_reference(self):
         tree = decode(EXAMPLE)
         self.assertEqual(tree, decode(EXAMPLE.rstrip("=")))
