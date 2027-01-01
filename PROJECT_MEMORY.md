@@ -176,3 +176,7 @@ Scope: independent, one-frame, user-triggered assistance. Support UI languages B
 - A public Maxroll PoE2 share and a pobb.in share were successfully fetched in a local test. The Maxroll fixture also exposed a separate item-definition layout, now handled by the read-only summary. No public build data is bundled.
 - The portable tests and Qt offscreen smoke test passed on Linux with a stub for Windows integration. [Windows CI run 53027048283](https://github.com/devilforcex/PoE2-Navigator/actions/runs/53027048283) passed all 32 tests. Interactive overlay placement, focus, opacity and real-game OCR remain to be verified.
 - Mobalytics and poe.ninja internal build APIs are not used; their published restrictions are linked in README. Maxroll guide pages without a PoB share link or code are not imported automatically.
+
+## Act 2 catalogue
+
+Added 19 entries, act selection and scoped review, Q&A and progress. Tested initial G2 selection and manual override. Windows unittest discovery passed 53 tests. Live F6 and event routes remain unverified.

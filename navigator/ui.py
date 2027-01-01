@@ -10,7 +10,7 @@ from PySide6.QtWidgets import QApplication, QFileDialog, QMenu, QMessageBox, QSy
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox,
                                QLabel, QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout)
 from . import windows as win
-from .core import DEFAULT_LOG, Journal, ROOT, ZoneTail
+from .core import ACT2, DEFAULT_LOG, Journal, ROOT, ZoneTail
 from .dialogs import HudDialog
 from .hud import HudSettings
 from .profile_ui import ProfileActions
@@ -171,9 +171,9 @@ class Panel(QWidget):
                 label(58, 42, w-76, 25, c.status() + " · " + c.j.profile_name, 13, GOLD)
                 return
             label(19, 9, 90, 22, t("АКТ", "ACT") + f" {q['act']:02}", 12, GOLD, True)
-            label(111, 9, w-130, 22, c.j.profile_name + f" · {len(c.j.done)}/{len(c.j.items)}", 12, MUTED)
+            label(111, 9, w-130, 22, c.j.profile_name + f" · {len(c.j.done & c.j.act_ids)}/{len(c.j.act_items)}", 12, MUTED)
             p.fillRect(19, 34, w-38, 2, QColor("#343d3a"))
-            p.fillRect(19, 34, round((w-38)*len(c.j.done)/max(1, len(c.j.items))), 2, QColor(GOLD))
+            p.fillRect(19, 34, round((w-38)*len(c.j.done & c.j.act_ids)/max(1, len(c.j.act_items))), 2, QColor(GOLD))
             if not c.j.pending() and not c.preview:
                 label(19, 44, w-38, 40, c.display_title(), 19, GOLD, True)
                 label(19, 98, w-38, 90, t("Отвори „Журнал“ от иконата до часовника, за да промениш статуса или филтъра.",
@@ -294,6 +294,11 @@ class Controller(QObject, ProfileActions):
             self.poll()
         elif self.zone != zone:
             self.target = None
+            if (not self.zone and not self.reviewing and not self.busy
+                    and (zone in ACT2 or (zone or "").startswith("G2_"))
+                    and self.j.quest["act"] == 1):
+                self.j.select(self.j.act_index(2))
+                self.preview = self.boss = False
             self.zone = zone
             self.clear()
 
@@ -420,7 +425,7 @@ class Controller(QObject, ProfileActions):
             self.screen = win.monitor_name(hwnd)
             self.panel.place()
             self.message = "busy"
-            targets = [q["title"] for q in self.j.items] if journal else self.targets()
+            targets = [q["title"] for q in self.j.act_items] if journal else self.targets()
             QThreadPool.globalInstance().start(Scan(frame, targets, ticket, self.channel, journal))
         except Exception:
             self.message = "capture"
@@ -528,13 +533,13 @@ class Controller(QObject, ProfileActions):
         self.clear()
         t, j = self.t, self.j
         dialog = QDialog()
-        dialog.setWindowTitle(t("Журнал · Акт 1", "Journal · Act 1"))
+        dialog.setWindowTitle(t("Журнал · Акт ", "Journal · Act ") + str(j.quest["act"]))
         dialog.resize(535, 570)
         layout = QVBoxLayout(dialog)
         draft = incoming["progress"] if incoming else None
         done = set(draft["done"]) if draft else j.done
         active = set(draft["active"]) if draft else j.active
-        changed = (done ^ j.done) | (active ^ j.active)
+        changed = ((done ^ j.done) | (active ^ j.active)) & j.act_ids
         if incoming:
             notice = QLabel(t("Архив", "Backup") + " · " + incoming["name"] + "\n" +
                             t("Текущ герой", "Current character") + " · " + j.profile_name + "\n" +
@@ -551,7 +556,7 @@ class Controller(QObject, ProfileActions):
                            "Review changes at the top. Save replaces quest statuses and the F7 filter. Build and altar count stay unchanged."))
         info.setWordWrap(True)
         layout.addWidget(info)
-        rows = sorted(j.items, key=lambda q: q["id"] not in changed if incoming else q["title"] not in (found or set()))
+        rows = sorted(j.act_items, key=lambda q: q["id"] not in changed if incoming else q["title"] not in (found or set()))
         headers = [t("Задача", "Quest"), t("Нов статус", "New status") if incoming else t("Статус", "Status")]
         if incoming:
             dialog.resize(680, 600)
@@ -619,7 +624,7 @@ class Controller(QObject, ProfileActions):
             if dialog.exec() and not self.closed:
                 active = {k for k, box in controls.items() if box.currentIndex() == 1}
                 done = {k for k, box in controls.items() if box.currentIndex() == 2}
-                j.save_progress(done, active, only.isChecked())
+                j.save_progress(done | (j.done - controls.keys()), active | (j.active - controls.keys()), only.isChecked())
                 if j.quest["id"] not in j.pending():
                     self.choose(j.next_index())
                 self.preview = False
@@ -655,8 +660,15 @@ class Controller(QObject, ProfileActions):
         qa = menu.addAction(t("Въпроси и отговори…", "Questions and answers…"))
         qa.setEnabled(not self.busy and not self.reviewing)
         qa.triggered.connect(self.questions)
+        acts = menu.addMenu(t("Акт", "Act"))
+        for act in sorted({q["act"] for q in self.j.items}):
+            current = self.j.quest["act"] == act
+            add(acts, ("✓ " if current else "") + t("Акт ", "Act ") + str(act),
+                lambda act=act: self.choose(self.j.act_index(act))).setEnabled(not current)
         groups = {}
         for i, q in enumerate(self.j.items):
+            if q["act"] != self.j.quest["act"]:
+                continue
             key = q["kind"]
             if key not in groups:
                 name = {"quest":t("Куестове", "Quests"), "bonus":t("Бонуси", "Bonuses"),
@@ -670,6 +682,7 @@ class Controller(QObject, ProfileActions):
         add(menu, t("Отмени завършване", "Mark incomplete") if done else t("Отбележи като завършен", "Mark complete"),
             self.toggle_complete).setEnabled(has_selection)
         counts = menu.addMenu(t("Олтари във Freythorn", "Freythorn altars"))
+        counts.menuAction().setVisible(self.j.quest["act"] == 1)
         for i in range(4):
             add(counts, ("✓ " if self.count == i else "") + str(i) + "/3", lambda i=i: self.set_count(i))
         add(menu, t("Бележка за боса", "Boss note") + "    F8", lambda: self.handle(8))

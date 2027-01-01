@@ -33,7 +33,7 @@ class CoreTest(unittest.TestCase):
     def test_log_codes(self):
         self.assertEqual(zone_line('2026 [DEBUG Client 123] Generating level 11 area "G1_12" with seed 42'), "Freythorn")
         self.assertEqual(zone_line('You have entered Hunting Grounds.'), "Hunting Grounds")
-        self.assertEqual(zone_line('Generating level 27 area "G2_2"'), "?")
+        self.assertEqual(zone_line('Generating level 27 area "G2_2"'), "G2_2")
         self.assertIsNone(zone_line('[INFO Client 43] #User: You have entered Freythorn.'))
         self.assertIsNone(zone_line('[INFO Client 43] #User: [INFO Client 1] You have entered Freythorn.'))
 
@@ -70,14 +70,27 @@ class CoreTest(unittest.TestCase):
     def test_content(self):
         j = Journal(":memory:")
         self.addCleanup(j.close)
-        self.assertEqual(len(j.ids), 24)
+        self.assertEqual(len(j.act_ids), 24)
         self.assertEqual(j.quest["id"], "altars")
         self.assertEqual(j.targets("Clearfell Encampment"), ["Waypoint"])
         for q in j.items:
             self.assertTrue(q["bg"] and q["en"] and q["targets"]["*"])
             if q["boss"]:
                 self.assertTrue(q["boss"]["en"] and q["boss"]["bg"])
-        self.assertEqual(len({q["title"] for q in j.items}), 24)
+        self.assertEqual(len({(q["act"], q["title"]) for q in j.items}), 43)
+
+    def test_act_progress(self):
+        j = Journal(self.path / "acts.sqlite")
+        self.addCleanup(j.close)
+        j.save_progress({"lute"}, {"altars", "a2_water"}, True)
+        j.select(j.act_index(2))
+        self.assertEqual(j.pending(), {"a2_water"})
+        self.assertEqual(j.quest["id"], "a2_water")
+        j.toggle()
+        self.assertFalse(j.pending())
+        j.select(j.act_index(1))
+        self.assertEqual(j.pending(), {"altars"})
+        self.assertEqual(j.done, {"lute", "a2_water"})
 
     def test_progress(self):
         file = self.path / "test.sqlite"
@@ -188,6 +201,19 @@ class GuiTest(unittest.TestCase):
         while c.polling is not None and time.monotonic() < deadline:
             QTest.qWait(10)
         self.assertIsNone(c.polling)
+
+    def test_act_startup(self):
+        from navigator.ui import Controller
+        c = Controller(":memory:")
+        self.addCleanup(c.close)
+        c.polling = c.tail = object()
+        c.apply_zone(c.tail, "G2_1")
+        self.assertEqual(c.j.quest["id"], "a2_pass")
+        self.assertFalse(c.j.done)
+        c.choose(c.j.act_index(1))
+        c.polling = c.tail
+        c.apply_zone(c.tail, "Keth")
+        self.assertEqual(c.j.quest["act"], 1)
 
     def test_zone_worker_switch(self):
         from navigator.ui import Controller

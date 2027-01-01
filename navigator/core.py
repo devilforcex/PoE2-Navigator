@@ -19,6 +19,14 @@ EVENT = re.compile(r'^(?:[^\[\r\n]{0,160}\[(?:INFO|DEBUG) Client \d+\] )?(?:Gene
 KNOWN = set(ZONES.values()) | {"Tomb of the Consort", "Mausoleum of the Praetor", "Lost Catacombs", "Root Hollow"}
 
 
+ACT2 = {"Vastiri Outskirts", "The Ardura Caravan", "Mawdun Quarry", "Mawdun Mine",
+        "Traitor's Passage", "The Halani Gates", "Keth", "The Lost City", "Buried Shrines",
+        "Mastodon Badlands", "The Bone Pits", "Valley of the Titans", "The Titan Grotto",
+        "Deshar", "Path of Mourning", "The Spires of Deshar", "The Dreadnought",
+        "Dreadnought Vanguard", "Trial of the Sekhemas", "Lightless Passage"}
+KNOWN.update(ACT2)
+
+
 def zone_line(line):
     m = EVENT.match(line.strip())
     if not m:
@@ -26,7 +34,7 @@ def zone_line(line):
     code, name = m.groups()
     if name:
         return name if name in KNOWN else "?"
-    return ZONES.get(code, code if re.fullmatch(r"G1_[a-zA-Z0-9_]{1,20}", code) else "?")
+    return ZONES.get(code, code if re.fullmatch(r"G[12]_[a-zA-Z0-9_]{1,20}", code) else "?")
 
 
 def latest_zone(data, start, end):
@@ -120,8 +128,23 @@ class Journal:
         self.switch_profile(key)
         return key
 
+    @property
+    def act_items(self):
+        return [q for q in self.items if q["act"] == self.quest["act"]]
+
+    @property
+    def act_ids(self):
+        return {q["id"] for q in self.act_items}
+
+    def act_index(self, act):
+        indices = [i for i, q in enumerate(self.items) if q["act"] == act]
+        for i in indices:
+            if self.ids[i] in self.active:
+                return i
+        return next((i for i in indices if self.ids[i] not in self.done), indices[0])
+
     def pending(self):
-        return self.active if self.only_active else set(self.ids) - self.done
+        return self.act_ids & self.active if self.only_active else self.act_ids - self.done
 
     def next_index(self, step=1):
         pending = self.pending()

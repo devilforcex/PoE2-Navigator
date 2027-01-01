@@ -53,7 +53,7 @@ def answers(c):
     yield (t("Как да обновя журнала с F6?", "How do I refresh the journal with F6?"),
            t("Избери „Следващ F6 · журнал“, отвори английския списък и скрий личните данни. F6 чете целия прозорец веднъж. Ако виждаш всички активни задачи, избери „Само разпознатите като активни“. Провери за пропуски преди запис.",
              "Choose Next F6 · journal, open the English list and hide private content. F6 reads the full window once. If all active tasks are visible, choose Use only recognized titles as active. Check for omissions before saving."))
-    for item in c.j.items:
+    for item in c.j.act_items:
         if item["id"] != q["id"]:
             yield item["title"], item["area"] + "\n" + item[c.lang]
 

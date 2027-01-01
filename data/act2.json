@@ -1,0 +1,361 @@
+[
+  {
+    "id": "a2_pass",
+    "act": 2,
+    "title": "Earning Passage",
+    "area": "Vastiri Outskirts",
+    "targets": {
+      "*": [
+        "Rathbreaker",
+        "The Ardura Caravan"
+      ]
+    },
+    "bg": "Победи Rathbreaker и се върни при кервана. Говори със Sekhema Asala.",
+    "en": "Defeat Rathbreaker and return to the caravan. Speak with Sekhema Asala.",
+    "boss": null,
+    "kind": "quest"
+  },
+  {
+    "id": "a2_trail",
+    "act": 2,
+    "title": "The Trail of Corruption",
+    "area": "The Ardura Caravan",
+    "targets": {
+      "*": [
+        "Desert Map",
+        "Mawdun Quarry"
+      ],
+      "Mawdun Quarry": [
+        "Mawdun Mine"
+      ],
+      "Mawdun Mine": [
+        "Rudja"
+      ],
+      "Traitor's Passage": [
+        "The Halani Gates"
+      ],
+      "The Halani Gates": [
+        "Jamanra"
+      ],
+      "Deshar": [
+        "Path of Mourning"
+      ],
+      "Path of Mourning": [
+        "The Spires of Deshar"
+      ],
+      "The Spires of Deshar": [
+        "Tor Gul"
+      ],
+      "The Dreadnought": [
+        "Dreadnought Vanguard"
+      ],
+      "Dreadnought Vanguard": [
+        "Jamanra"
+      ]
+    },
+    "bg": "Избери Mawdun Quarry на Desert Map. През Mawdun Mine стигни до Rudja. После потърси Traitor's Passage.",
+    "en": "Choose Mawdun Quarry on the Desert Map. Find Rudja in Mawdun Mine, then seek Traitor's Passage.",
+    "boss": null,
+    "kind": "quest",
+    "guidance": {
+      "Mawdun Quarry": {
+        "bg": "Намери входа към мината.",
+        "en": "Find the mine entrance."
+      },
+      "Mawdun Mine": {
+        "bg": "Победи Rudja и се върни в кервана.",
+        "en": "Defeat Rudja and return to the caravan."
+      },
+      "Traitor's Passage": {
+        "bg": "Продължи към портите.",
+        "en": "Continue to the gates."
+      },
+      "The Halani Gates": {
+        "bg": "След срещата с Jamanra провери трите задачи за Horn of the Vastiri.",
+        "en": "After facing Jamanra, check the three quests for the Horn of the Vastiri."
+      },
+      "Deshar": {
+        "bg": "Следвай пътя към кулите.",
+        "en": "Follow the path towards the spires."
+      },
+      "Path of Mourning": {
+        "bg": "Влез в кулите.",
+        "en": "Enter the spires."
+      },
+      "The Spires of Deshar": {
+        "bg": "Победи Tor Gul и се върни в кервана.",
+        "en": "Defeat Tor Gul and return to the caravan."
+      },
+      "The Dreadnought": {
+        "bg": "Продължи към авангарда.",
+        "en": "Advance to the vanguard."
+      },
+      "Dreadnought Vanguard": {
+        "bg": "Победи Jamanra the Abomination.",
+        "en": "Defeat Jamanra the Abomination."
+      }
+    }
+  },
+  {
+    "id": "a2_water",
+    "act": 2,
+    "title": "The City of Seven Waters",
+    "area": "Keth",
+    "targets": {
+      "*": [
+        "The Lost City",
+        "Buried Shrines",
+        "Azarian"
+      ]
+    },
+    "bg": "През The Lost City влез в Buried Shrines. Победи Azarian и занеси Essence of Water на Zarka.",
+    "en": "Cross The Lost City to Buried Shrines. Defeat Azarian and bring the Essence of Water to Zarka.",
+    "boss": null,
+    "kind": "quest"
+  },
+  {
+    "id": "a2_ivory",
+    "act": 2,
+    "title": "A Theft of Ivory",
+    "area": "Mastodon Badlands",
+    "targets": {
+      "*": [
+        "The Bone Pits",
+        "Iktab",
+        "Ekbab"
+      ]
+    },
+    "bg": "В The Bone Pits победи Iktab и Ekbab и вземи бивните.",
+    "en": "Defeat Iktab and Ekbab in The Bone Pits and collect the tusks.",
+    "boss": null,
+    "kind": "quest"
+  },
+  {
+    "id": "a2_stone",
+    "act": 2,
+    "title": "A Crown of Stone",
+    "area": "Valley of the Titans",
+    "targets": {
+      "*": [
+        "The Titan Grotto",
+        "Zalmarath"
+      ]
+    },
+    "bg": "Активирай трите печата. В The Titan Grotto победи Zalmarath и вземи Flame Ruby.",
+    "en": "Activate three seals. Defeat Zalmarath in The Titan Grotto and collect the Flame Ruby.",
+    "boss": null,
+    "kind": "quest"
+  },
+  {
+    "id": "a2_power",
+    "act": 2,
+    "title": "Ascent to Power",
+    "area": "Traitor's Passage",
+    "targets": {
+      "*": [
+        "Balbala",
+        "Trial of the Sekhemas"
+      ]
+    },
+    "bg": "Победи Balbala и използвай Barya за Trial of the Sekhemas.",
+    "en": "Defeat Balbala and use the Barya for the Trial of the Sekhemas.",
+    "boss": null,
+    "kind": "bonus"
+  },
+  {
+    "id": "a2_vows",
+    "act": 2,
+    "title": "Ancient Vows",
+    "area": "Valley of the Titans",
+    "targets": {
+      "*": [
+        "Waypoint"
+      ]
+    },
+    "bg": "Събери реликвите на Kabala от Keth и Sun от The Bone Pits. Постави ги на олтара в долината.",
+    "en": "Collect the Kabala relic in Keth and the Sun relic in The Bone Pits. Place both at the valley altar.",
+    "boss": null,
+    "kind": "bonus"
+  },
+  {
+    "id": "a2_letter",
+    "act": 2,
+    "title": "Tradition's Toll",
+    "area": "Deshar",
+    "targets": {
+      "*": [
+        "Shambrin"
+      ]
+    },
+    "bg": "Намери Final Letter в Deshar и го занеси на Shambrin.",
+    "en": "Find the Final Letter in Deshar and take it to Shambrin.",
+    "boss": null,
+    "kind": "bonus"
+  },
+  {
+    "id": "a2_well",
+    "act": 2,
+    "title": "The Well of Souls",
+    "area": "Mastodon Badlands",
+    "targets": {
+      "*": [
+        "Lightless Passage",
+        "The Well of Souls"
+      ]
+    },
+    "bg": "Потърси Lightless Passage и продължи към The Well of Souls.",
+    "en": "Find Lightless Passage and continue to The Well of Souls.",
+    "boss": null,
+    "kind": "bonus"
+  },
+  {
+    "id": "a2_the_forgotten_prisoner",
+    "act": 2,
+    "title": "The Forgotten Prisoner",
+    "area": "Act 2",
+    "targets": {
+      "*": [
+        "The Forgotten Prisoner"
+      ]
+    },
+    "bg": "Само ако задачата е в журнала. Провери текущата цел там. Няма потвърден маршрут.",
+    "en": "Only if listed in your journal. Check the current objective there. No verified route.",
+    "boss": null,
+    "kind": "event"
+  },
+  {
+    "id": "a2_back_in_the_bottle",
+    "act": 2,
+    "title": "Back in the Bottle",
+    "area": "Act 2",
+    "targets": {
+      "*": [
+        "Back in the Bottle"
+      ]
+    },
+    "bg": "Само ако задачата е в журнала. Провери текущата цел там. Няма потвърден маршрут.",
+    "en": "Only if listed in your journal. Check the current objective there. No verified route.",
+    "boss": null,
+    "kind": "event"
+  },
+  {
+    "id": "a2_the_trial_of_time",
+    "act": 2,
+    "title": "The Trial of Time",
+    "area": "Act 2",
+    "targets": {
+      "*": [
+        "The Trial of Time"
+      ]
+    },
+    "bg": "Само ако задачата е в журнала. Провери текущата цел там. Няма потвърден маршрут.",
+    "en": "Only if listed in your journal. Check the current objective there. No verified route.",
+    "boss": null,
+    "kind": "event"
+  },
+  {
+    "id": "a2_ancient_beacons",
+    "act": 2,
+    "title": "Ancient Beacons",
+    "area": "Act 2",
+    "targets": {
+      "*": [
+        "Ancient Beacons"
+      ]
+    },
+    "bg": "Само ако задачата е в журнала. Провери текущата цел там. Няма потвърден маршрут.",
+    "en": "Only if listed in your journal. Check the current objective there. No verified route.",
+    "boss": null,
+    "kind": "event"
+  },
+  {
+    "id": "a2_the_runeseeker",
+    "act": 2,
+    "title": "The Runeseeker",
+    "area": "Act 2",
+    "targets": {
+      "*": [
+        "The Runeseeker"
+      ]
+    },
+    "bg": "Само ако задачата е в журнала. Провери текущата цел там. Няма потвърден маршрут.",
+    "en": "Only if listed in your journal. Check the current objective there. No verified route.",
+    "boss": null,
+    "kind": "event"
+  },
+  {
+    "id": "a2_desert_omens",
+    "act": 2,
+    "title": "Desert Omens",
+    "area": "Act 2",
+    "targets": {
+      "*": [
+        "Desert Omens"
+      ]
+    },
+    "bg": "Само ако задачата е в журнала. Провери текущата цел там. Няма потвърден маршрут.",
+    "en": "Only if listed in your journal. Check the current objective there. No verified route.",
+    "boss": null,
+    "kind": "event"
+  },
+  {
+    "id": "a2_ash_and_bone",
+    "act": 2,
+    "title": "Ash and Bone",
+    "area": "Act 2",
+    "targets": {
+      "*": [
+        "Ash and Bone"
+      ]
+    },
+    "bg": "Само ако задачата е в журнала. Провери текущата цел там. Няма потвърден маршрут.",
+    "en": "Only if listed in your journal. Check the current objective there. No verified route.",
+    "boss": null,
+    "kind": "event"
+  },
+  {
+    "id": "a2_a_call_to_arms",
+    "act": 2,
+    "title": "A Call to Arms",
+    "area": "Act 2",
+    "targets": {
+      "*": [
+        "A Call to Arms"
+      ]
+    },
+    "bg": "Само ако задачата е в журнала. Провери текущата цел там. Няма потвърден маршрут.",
+    "en": "Only if listed in your journal. Check the current objective there. No verified route.",
+    "boss": null,
+    "kind": "event"
+  },
+  {
+    "id": "a2_taming_the_serpents",
+    "act": 2,
+    "title": "Taming the Serpents",
+    "area": "Act 2",
+    "targets": {
+      "*": [
+        "Taming the Serpents"
+      ]
+    },
+    "bg": "Само ако задачата е в журнала. Провери текущата цел там. Няма потвърден маршрут.",
+    "en": "Only if listed in your journal. Check the current objective there. No verified route.",
+    "boss": null,
+    "kind": "event"
+  },
+  {
+    "id": "a2_what_lies_sealed",
+    "act": 2,
+    "title": "What Lies Sealed",
+    "area": "Act 2",
+    "targets": {
+      "*": [
+        "What Lies Sealed"
+      ]
+    },
+    "bg": "Само ако задачата е в журнала. Провери текущата цел там. Няма потвърден маршрут.",
+    "en": "Only if listed in your journal. Check the current objective there. No verified route.",
+    "boss": null,
+    "kind": "event"
+  }
+]

@@ -60,3 +60,7 @@ Track missing and incorrect bearings separately. Reproduce each before changing 
 - Local character profiles, reversible progress changes, versioned backup/restore and PoB2 share-code import/export are implemented. See README for the supported public share links and provider limits.
 - Validate the HUD on Windows 11 with windowed/borderless PoE2, 100% and 150% scaling, all corners, opacity and compact mode. Verify click-through behavior and F6–F9 conflicts in game.
 - Future build assistance must distinguish imported labels from verified calculations. Do not infer completion, automate gameplay or access game memory.
+
+## Act 2 follow-up
+
+Verify named area mappings, remaining event routes and live F6 labels against the current game.

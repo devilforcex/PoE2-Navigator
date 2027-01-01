@@ -1,6 +1,6 @@
 # PoE2 Navigator · Windows 11 preview
 
-A small, click-through Act 1 journal for a centred Path of Exile 2 map. A single manual F6 press can give a temporary bearing to a **visible English label**. No continuous tracking, route planning, icon recognition or undiscovered-map data. Bulgarian and English instructions share the original English game names.
+A small, click-through journal for Acts 1 and 2 for a centred Path of Exile 2 map. A single manual F6 press can give a temporary bearing to a **visible English label**. No continuous tracking, route planning, icon recognition or undiscovered-map data. Bulgarian and English instructions share the original English game names.
 
 **This product isn't affiliated with or endorsed by Grinding Gear Games in any way.**
 
@@ -40,7 +40,7 @@ Right-click the tray icon and open **Journal · edit progress**. Set each known 
 
 Optional title lookup — choose **Next F6 · journal (full window)**, focus the game with the English quest list visible and press F6 once. This explicitly includes the full visible client area, including chat and any overlapping windows. Hide private content first. The next scan returns to normal map mode. Cancel the armed mode from the same menu.
 
-Recognized Act 1 titles appear first with a star. Verify their status against the game before saving. A star does not mean active or complete. Missing entries retain their status. Cancel discards edits. No account sync, background scans or quest inference from travel.
+Recognized titles in the selected act appear first with a star. Verify their status against the game before saving. A star does not mean active or complete. Missing entries retain their status. Cancel discards edits. No account sync, background scans or quest inference from travel.
 
 If the visible list contains all your active tasks, **Use only recognized
 titles as active** stages a replacement for the active list. It keeps done
@@ -101,7 +101,7 @@ This tool does not calculate the character's capped resistances.
 Open **Questions and answers** from the tray. The first entries describe
 the current quest, boss, logged area and F6 state when opened. Search for
 words such as `old quests`, `F6 arrow` or `Lost Lute` in any order.
-The remaining quest entries use the Act 1 catalogue. This is local keyword
+The remaining quest entries use the selected act catalogue. This is local keyword
 search. It does not submit queries, scan the screen or edit progress.
 Open it again after changing the selected target or quest.
 
@@ -137,7 +137,7 @@ The altar guide looks for Waypoint in town, Freythorn or Ritual Altar in Hunting
 ## Privacy and troubleshooting
 
 - Screen access occurs only after F6. One visible desktop crop (central map or explicitly selected full client for the journal) is passed in memory through OpenCV and Windows OCR over a local pipe. No network OCR, files or clipboard. A foreground title check is a guard, not identity verification. Other windows covering the client can be captured.
-- Optional read-only log polling every 2.5 seconds looks for named entries or generation codes. Only the latest known zone is shown. Unmapped Act 1 codes remain codes. Other acts can show '?'. The log may describe an earlier session. The monitor never triggers capture.
+- Optional read-only log polling every 2.5 seconds looks for named entries or generation codes. Only the latest known zone is shown. Unmapped Act 1 and 2 codes remain codes. Other acts can show '?'. The log may describe an earlier session. The monitor never triggers capture.
 - .runtime/journal.sqlite stores local profiles, progress, imported build XML, settings, log path and a refreshed quest catalogue. No game files are edited. Back this up with the app closed. Removing the project removes all local app state.
 - If the OCR test fails, check whether English OCR is already present in Windows. The installer does not add language packs. On a black frame, try borderless mode on a single display. If a key is reserved by another app, exit the conflicting app and restart. For diagnostics, run .\.venv\Scripts\python.exe -B main.py from the project directory.
 - Test with .\.venv\Scripts\python.exe -B -m unittest discover -s tests -v. A Python without Qt/OpenCV can run the standard-library and Windows OCR tests only. See PROJECT_MEMORY.md for evidence and limits.
@@ -148,9 +148,12 @@ Reviewed 2026-12-31. The journal includes 21 distinct quest names, grouping dupl
 
 - [GGG developer policy, overlay guidelines and API scope](https://www.pathofexile.com/developer/docs)
 - [GGG Terms of Use, section 7](https://www.pathofexile.com/legal/terms-of-use-and-privacy-policy)
+- [PoE2DB Act 2 quest catalogue](https://poe2db.tw/Act_2) and [campaign routes](https://pathofexile2.tools/campaign/act-2)
 - [PoE2DB Act 1, areas, rewards and quest identifiers](https://poe2db.tw/us/Act_1)
 - [Metaroad quest list](https://metaroad.gg/poe2/database/quests?c=Act+1) and [The Hunt Begins](https://metaroad.gg/poe2/database/quests/the-hunt-begins)
 - [Act 1 route and conditional encounters](https://guiapoe2.com/en/guias/campana-poe2-acto-1-misiones/)
 - [Ominous Altars](https://www.poe2wiki.net/wiki/Ominous_Altars) and [Freythorn walkthrough](https://allthings.how/path-of-exile-2-freythorn-king-in-the-mists/)
 
 Independent preview, no guarantee of game compatibility or official approval. Check current policies before use.
+
+Use tray > Act to select a chapter. With log monitoring enabled, an initial Act 2 zone can switch an Act 1 selection to Act 2. This does not complete quests. Journal review (including JSON), F7, counts and title matching are scoped to the current act. The active-only filter applies across acts. Act 2 includes nine guided entries and ten journal-only references. Raw generation codes cannot provide named-zone hints.
