@@ -845,6 +845,24 @@ class GuiTest(unittest.TestCase):
             c.select_target("Rathbreaker")
             self.assertEqual(c.message, "")
 
+    def test_tree_link_dialog(self):
+        from navigator.dialogs import TreeDialog
+        from PySide6.QtWidgets import QPlainTextEdit, QPushButton
+        url = "https://pathofexile2.com/game/passive-skill-tree/AAAABwoAAAXO9AAArTcAAjpP1-wAAjpPNGMAAjpPvEYAAA=="
+        for language in (0, 1):
+            dialog = TreeDialog(lambda bg, en: (bg, en)[language])
+            current, target, result = dialog.findChildren(QPlainTextEdit)
+            button = dialog.findChild(QPushButton)
+            current.setPlainText(url)
+            target.setPlainText(url)
+            button.click()
+            self.assertIn(("Съвпадат", "Identical")[language] + " · 5", result.toPlainText())
+            target.setPlainText("invalid")
+            self.assertEqual(result.toPlainText(), "")
+            button.click()
+            self.assertIn("PoE2", result.toPlainText())
+            dialog.close()
+
     def test_target_and_help(self):
         from navigator.ui import Controller
         c = Controller(":memory:")

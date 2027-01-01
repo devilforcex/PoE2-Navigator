@@ -173,3 +173,7 @@ In journal review, set an entry to Active and pick it under Show after saving to
 ## Local GGG character response
 
 Characters and profiles > GGG API character · local JSON opens an existing authorized Get Character response (UTF-8, up to 4 MiB). Select the response wrapper containing character, not a token, profile backup or list of characters. This preview reads only the selected file. It does not authenticate, fetch, upload, update a profile or mark quests. It shows reported equipment, skills, socket counts, socketed item types, rune modifiers, passive IDs, specialisations and quest bonuses when present. Socket counts do not indicate availability. The [reference](https://www.pathofexile.com/developer/docs/reference) describes inventory as PoE1 only. Live account access requires a registered client and account:characters authorization. Check [registration availability](https://www.pathofexile.com/developer/docs) before pursuing it.
+
+## Official passive links
+
+Use Characters and profiles > Compare passive trees. Paste an official https://pathofexile2.com/game/passive-skill-tree/ link and optionally a second target link. The local [version 7 decoder](https://www.pathofexile.com/developer/docs/reference) compares node IDs, weapon sets and overrides. Format version does not identify a balance patch. No network request, profile mutation, point cost or route inference.

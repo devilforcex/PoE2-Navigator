@@ -10,6 +10,41 @@ from .builds import MAX_INPUT
 from .hud import HudSettings
 
 
+class TreeDialog(QDialog):
+    def __init__(self, t):
+        super().__init__()
+        from .passive_links import review
+        self.setWindowTitle(t("Пасивни дървета", "Passive trees"))
+        self.resize(620, 550)
+        layout = QVBoxLayout(self)
+        layout.addWidget(QLabel(t("Официални линкове от pathofexile2.com · локален преглед без запис",
+                                  "Official pathofexile2.com links · local preview without saving")))
+        inputs = []
+        output = QPlainTextEdit()
+        output.setReadOnly(True)
+        for title in (t("Текущо дърво", "Current tree"), t("Целево дърво по избор", "Optional target tree")):
+            layout.addWidget(QLabel(title))
+            edit = QPlainTextEdit()
+            edit.setAccessibleName(title)
+            edit.setMaximumHeight(65)
+            edit.textChanged.connect(output.clear)
+            layout.addWidget(edit)
+            inputs.append(edit)
+
+        def display():
+            try:
+                body = review(*(edit.toPlainText() for edit in inputs), t)
+            except ValueError:
+                body = t("Провери линковете. Поддържа се само формат 7 за PoE2.",
+                         "Check the links. Only PoE2 format 7 is supported.")
+            output.setPlainText(body)
+
+        button = QPushButton(t("Преглед и сравнение", "Preview and compare"))
+        button.clicked.connect(display)
+        layout.addWidget(button)
+        layout.addWidget(output)
+
+
 class CompareDialog(QDialog):
     def __init__(self, t, stats=None):
         self.stats = stats

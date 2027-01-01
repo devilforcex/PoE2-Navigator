@@ -239,3 +239,7 @@ Only successful bearings arm the 7.5 second timer. Expiry removes the angle and 
 ## Official character response preview
 
 Reviewed GGG developer documentation, reference and terms. New application processing unavailable at review time. Implemented offline, read-only Get Character preview. Synthetic BG/EN tests cover optional fields, malformed nodes and item data. No live API access or real response verified.
+
+## Passive links
+
+Checked the GGG version 7 layout and official five-node example. Covered class mismatch, weapon sets, overrides, duplicate nodes, unsupported flags, host validation and truncated data. No personal tree tested.

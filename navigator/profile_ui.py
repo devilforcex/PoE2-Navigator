@@ -291,6 +291,12 @@ class ProfileActions:
             lines.extend(("", self.t("Завършени задачи: ", "Completed quests: ") + str(len(self.j.done))))
             CharacterDialog(self.t("Герой", "Character"), "\n".join(lines), self.t).exec()
 
+    def compare_trees(self):
+        from .dialogs import TreeDialog
+        if not (self.busy or self.reviewing or self.import_busy):
+            with self.modal():
+                TreeDialog(self.t).exec()
+
     def preview_character_json(self):
         from .character_json import preview
         if self.busy or self.reviewing or self.import_busy:
@@ -341,6 +347,8 @@ class ProfileActions:
         menu.addSeparator()
         action(menu, self.t("Импорт на PoB2 код / линк…", "Import PoB2 code / link…"), self.import_build).setEnabled(not self.import_busy)
         can_import = not (self.busy or self.reviewing or self.import_busy)
+        action(menu, self.t("Сравни пасивни дървета…", "Compare passive trees…"),
+               self.compare_trees).setEnabled(can_import)
         action(menu, self.t("Герой от GGG API · локален JSON…", "GGG API character · local JSON…"),
                self.preview_character_json).setEnabled(can_import)
         action(menu, self.t("Импорт на профил…", "Import profile…"), self.import_profile).setEnabled(can_import)
