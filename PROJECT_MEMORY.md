@@ -255,3 +255,7 @@ Added explicit update alongside new profile import, with one local build restore
 ## Equipment differences
 
 Checked itemId serialization in pinned PoB2 Classes/ItemsTab.lua. Compare bounded item lines as multisets, distinguish empty and absent slots, suppress ambiguous definitions. Tests cover repeated bonuses, conditional text, rune replacement, missing definitions and duplicate slots. Real snapshots remain unverified.
+
+## Session checkpoint after PR #33
+
+See ROADMAP.md for current priorities and outstanding live checks. Desktop reference f5ba717. Owner-only Sites revision d74d8a0 reached sign-in remotely. The matching clean local checkout rendered Act 1 and Act 2 with 24 and 19 entries, correct Earning Passage guidance and currency controls. No browser file import or authenticated deployment verified. Temporary local server stopped.

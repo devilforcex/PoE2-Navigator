@@ -1,86 +1,74 @@
-# Roadmap
+# PoE2 Navigator roadmap
 
-## 0.1.1 • Stabilize F6 before Dashboard work
+## Resume here
 
-Reported in play — F6 gave no bearing or an incorrect one. The cause is open.
-Track missing and incorrect bearings separately. Reproduce each before changing matching rules.
+**Current priority: NAV-01.** The player reached Act 2. A missing F6 arrow was reported during Earning Passage. The tracker objective and visible map labels were different. The local fix has passed tests. Interactive acceptance remains open. If a live check is unavailable, work on DATA-01 or WEB-02 and keep the live check open.
 
-1. **Diagnose.** Show the selected quest, zone, expected labels and outcome in BG/EN.
-   Distinguish focus, capture failure, OCR timeout, absent label, ambiguous match and target at centre.
-   Keep diagnostics local and ephemeral. Never save frames, raw OCR or log lines.
-2. **Check direction.** Use synthetic labels at eight bearings and compare the drawn arrow
-   with the expected direction. Cover crop edges, the 2.8% centre exclusion, duplicate text,
-   clutter, split words and multiple DPI settings. Check the nearest-label rule against
-   quest intent. Prefer a neutral compass with a reason when the target is ambiguous.
-3. **Check timing.** Replace the mocked test's fixed 420 ms wait with a bounded wait
-   for completion. Exercise rapid presses, focus loss, F7/F9, zone and altar changes
-   during capture and OCR, expiry and shutdown. Ignore stale results and preserve visibility.
-4. **Measure before optimizing.** Compare capture, preprocessing, OCR and UI latency
-   on the same fixtures before and after each change. Record median, p95, misses and
-   wrong bearings. Check UI responsiveness during log rotation and slow OCR.
-   Preserve one ephemeral frame per accepted manual F6 and opt-in zone-only log reads.
+Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMORY.md](PROJECT_MEMORY.md) and usage in [README.md](README.md). Desktop changes through PR #33 are on a stack of development branches. A passing check does not imply a merge or a running update.
 
-### QA and troubleshooting
+## How to maintain this list
 
-- Require 20 consecutive mocked F6 passes, full Windows tests and CI. Verify both UI
-  languages, F6–F9 conflicts, reversible progress and no arrow for absent targets.
-- On Windows 11 check a centred Tab map in town and Freythorn, altar counts 0 and 3,
-  windowed and borderless modes, 100% and 150% scaling. Record expected vs actual
-  direction and outcome without game captures. Recheck deliberately panned maps as
-  an unsupported case. Keep interactive acceptance open until verified.
-- Add BG/EN help for missing and incorrect arrows, map centring, visible English
-  labels, hotkey conflicts and the difference between a bearing and a walkable route.
-- After acceptance, prioritize local character profiles, Dashboard, gear, sockets,
-  gems and passive recommendations. Keep optional API sync independent of navigation.
+- Give each new task a permanent ID, priority, outcome and verification step before starting it. Append new scope to Planned.
+- Move the row to Current when work starts. Record Failed with the actual symptom and a retry condition. Record Blocked with the dependency and a way to resume.
+- Move to Done only when evidence covers that row. Track live acceptance separately from implementation. Preserve earlier failures in the attempt log and link the follow-up ID.
+- Update this file and the project memory after each task, including new issues, tests actually run and outstanding checks. Keep the resume paragraph current. Never record private game data.
 
-## Preview 0.1
-- Act 1 journal, BG/EN guidance, local progress, tray controls and quick boss notes.
-- Optional zone event tail and F6 one-frame English text recognition.
-- Ranger reference stored independently in data/ranger.json.
+## Current
 
-## Interactive acceptance
-- With Navigator closed, run `python -B -m tests.windows_smoke` from the
-  project environment on Windows. The check briefly registers F6–F9 and
-  displays the HUD in each corner using a temporary database. Repeat in
-  a separate shell with `QT_SCALE_FACTOR=1.5` for simulated scaling.
-- Check non-interception of clicks, focus changes, scaling, hotkey conflicts and shutdown on Windows 11.
-- Compare detected bearings against visible centred map labels in town and Freythorn. Confirm absence of direction for missing targets. Do not collect gameplay frames.
-- Validate encounter variants and unresolved area codes against player-observed labels. Check language fallback and high DPI.
+| ID | Priority | Work | Evidence still needed |
+| --- | --- | --- | --- |
+| NAV-01 | P0 | Verify missing arrow fix in Act 2. Select Checkpoint as a landmark only. | Manual F6 with a visible isolated label on a centred Tab map. Compare expected and actual direction. Repeat without that label and confirm the explicit neutral reason. |
+| NAV-02 | P0 | Verify incorrect bearings independently. | Test town and Freythorn at 0 and 3 altars, duplicate labels, focus loss and panned map limitations. Reproduce mismatches before changing matching rules. |
+| QA-01 | P0 | Validate the running Windows HUD and tray restart. | Complete the Windows checklist below and confirm one instance after restart. |
 
-## Later
-- Add further act catalogues with stable unique IDs. Extend grouping by act, zone aliases and source notes before release.
-- Build Assistant preview checks explicit Ranger level and active Lightning Arrow
-  groups against a local reference. Extend to passive and equipment context.
-- Item Comparison preview accepts two manually provided English descriptions.
-  PoB2 comparison checks saved requirements and weak elemental resistances. Validate additional socket formats and conditional modifiers against manually supplied text.
-- Consider a user-selectable shortcut set. Recheck GGG policy before every integration.
+## Failed attempts and unresolved observations
 
-## HUD and profiles preview
+| ID | Observed result | Disposition |
+| --- | --- | --- |
+| F-01 | Live F6 produced no arrow during Earning Passage. Neither configured later-stage label was visible. | Offline Checkpoint recognition succeeded. Retest under NAV-01. A landmark does not locate enemies. |
+| F-02 | Player reported wrong direction. A synthetic case joined words from separate OCR lines. | Regression fixed in #21. The original live cause remains unconfirmed under NAV-02. |
+| F-03 | Old quests appeared after entering Act 2. | Act selection and filters fixed in #17, #22 and #23. Verify live under JRN-01. |
 
-- Local character profiles, reversible progress changes, versioned backup/restore and PoB2 share-code import/export are implemented. See README for the supported public share links and provider limits.
-- Validate the HUD on Windows 11 with windowed/borderless PoE2, 100% and 150% scaling, all corners, opacity and compact mode. Verify click-through behavior and F6–F9 conflicts in game.
-- Future build assistance must distinguish imported labels from verified calculations. Do not infer completion, automate gameplay or access game memory.
+## Blocked
 
-## Act 2 follow-up
+| ID | Dependency | Resume when |
+| --- | --- | --- |
+| API-01 | GGG reported new registrations unavailable at last review. No approved client verified. | Recheck developer docs, terms and approval. Use OAuth with account:characters only after approval. Keep sync independent of navigation. |
+| API-02 | Automatic hourly exchange ingestion needs a compliant application identity and request path. | Confirm public API requirements, rate limits and allowed deployment architecture. Test completed hourly data and backoff. Keep local import available. |
+| WEB-01 | Hosted browser validation reached private sign-in. | Verify the authenticated deployment with owner access. Keep the site private. Local browser verification is recorded separately. |
 
-Validate 21 mapped area codes and event prompts in game. Resolve The Forgotten Prisoner and Back in the Bottle before enabling map targets.
+## Planned
 
-## Ranger routes
+| ID | Priority | Next deliverable and acceptance |
+| --- | --- | --- |
+| JRN-01 | P0 | Validate manual full-window journal recognition in both acts. Check shared titles, partial lists, active-only filtering, explicit selection, cancellation and undo across restart. Never mark completion from travel. |
+| ACT-01 | P1 | Validate the 21 Act 2 area codes, eight event prompts and encounter variants against observed English labels. Resolve The Forgotten Prisoner and Back in the Bottle before adding bearings. |
+| DATA-01 | P1 | Handle nullable optional fields in official character JSON. Verify absent, null, malformed and complete payloads. Validate against an authorized real export when available. |
+| GEAR-01 | P1 | Compare two real PoB2 snapshots. Check same-name changes, conditional modifiers, extra socket formats, rune occupancy, skill groups, stat deltas, requirements and independent build undo. Distinguish imported values from calculations. |
+| TREE-01 | P1 | Verify Ranger links and patch compatibility against real allocations. Check Precision Salvo, Primal Sundering and Escape Velocity. Resolve weapon-specific sets before expanding recommendations. |
+| WEB-02 | P1 | Exercise browser file import with synthetic hourly reports, duplicate rejection, league filters, clearing and narrow layouts. Validate an actual authorized report separately. |
+| WEB-03 | P1 | Verify desktop to dashboard JSON round trip including Act 2 selection, build and progress. Check that profile files stay local. |
+| REL-01 | P1 | Review the stacked PRs, CI and release readiness. Document the tested revision and unresolved acceptance checks before release. |
+| ACT-02 | P2 | Add subsequent campaign acts with stable IDs, bilingual steps, verified aliases, source notes and isolated progress. |
+| HUD-01 | P2 | Evaluate configurable hotkeys with conflict detection, rollback and restart tests. |
+| PERF-01 | P2 | Compare preparation, OCR, capture and UI latency on identical fixtures before and after performance changes. Measure median, p95, misses and wrong bearings. Check responsiveness during slow OCR and log rotation. |
 
-Three reference paths are available for Lightning Arrow. Validate in-game node labels and separately allocated weapon sets before extending coverage.
+## Done
 
-## Repeatable F6 check
+| ID | Verified scope | Evidence |
+| --- | --- | --- |
+| D-01 | Act 1 catalogue, BG/EN overlay, local profiles, opt-in zone events, progress undo, one-frame manual OCR and profile exchange | README and project memory, #1–16 |
+| D-02 | Act 2 catalogue with 19 entries, zone mapping, manual and automatic act selection | #17, #18, #22, #25 |
+| D-03 | Journal review, additive staging, cross-act guards, selection and contextual Q&A | #23, #26, #27 |
+| D-04 | Line-aware OCR, neutral outcomes, expiry, help and idle restart | #21, #25, #28 |
+| D-05 | Synthetic eight-bearing checks, crop edges, centre threshold, duplicate labels and timing tests. Four-quadrant benchmark passed 20/20 per scale | #24 and project memory |
+| D-06 | PoB2 review, equipment comparison, weak resistances, sockets, build updates and independent undo | #19, #32, #33. 80 local tests and CI passed at #33 |
+| D-07 | Local GGG character response preview and official v7 tree comparison with guarded route suggestions | #20, #29–31 |
+| D-08 | Owner-only Sites dashboard and local hourly exchange viewer | Sites revision d74d8a0. Synthetic Node checks passed. Local browser confirmed Act 1/2 counts, Earning Passage guidance and currency controls. |
 
-Run python -B -m tests.benchmark_f6 in the project environment with QT_SCALE_FACTOR set to 1 and 1.5 in separate processes. Check 20 consecutive results per scale. The synthetic four-quadrant check passed at both scales. Live acceptance remains open.
+## Windows acceptance checklist
 
-## Account integration
-
-Local Get Character JSON preview available. Verify with a consented real response. Recheck GGG registration and client approval before adding OAuth or any account requests.
-
-Official PoE2 v7 tree comparison is available locally. Verify real links and patch compatibility before suggesting allocations from link differences.
-
-Official v7 route hints now require explicit matching patch selection. Validate real character links before expanding to additional classes.
-
-PoB2 import now supports explicit update with a one-step build restore. Validate real snapshot differences, including same-name equipment modifier changes.
-
-Same-name equipment comparison now includes numeric, socket and rune lines from synthetic snapshots. Real variant-specific modifiers still require validation.
+- [ ] With Navigator closed, run the project environment command `python -B -m tests.windows_smoke` on Windows 11. Repeat in a separate shell with `QT_SCALE_FACTOR=1.5`. It temporarily registers F6–F9.
+- [ ] Check windowed and borderless modes at 100% and 150%, all corners, compact mode, opacity, click-through, language fallback, focus, hotkey conflicts and shutdown.
+- [ ] Verify manual F6 in both languages. Log expected vs actual direction and reason only. No frames, raw OCR, log lines or account data. Check absent targets, close-to-centre labels, rapid presses, F7/F9 and zone changes.
+- [ ] Before release rerun `python -B -m unittest discover -s tests` and `python -B -m tests.benchmark_f6` at both scales. Require 20 consecutive synthetic passes per scale and passing CI. Keep live evidence separate.

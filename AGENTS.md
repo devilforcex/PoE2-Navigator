@@ -6,3 +6,5 @@
 - Work on a branch. Review changes, run the tests, check CI, and use a pull request. Never publish personal paths, log lines, frames, databases, secrets or account data.
 - Before changing integrations, check https://www.pathofexile.com/developer/docs and the Terms of Use. No input generation, continuous screen reads, clipboard monitoring, game memory access, injection, network inspection, asset extraction or modifications to the game. Keep F6 manual, one frame maximum, local and ephemeral. Limit log access to opt-in read-only zone events.
 - Preserve reversible progress changes. Do not infer completion from entering an area. Validate both languages and absent targets. Record tests actually run and any unverified claims.
+
+- Maintain ROADMAP.md as the living task register. Add new work with stable IDs, update Current, Planned, Failed, Blocked and Done after each task, preserve failure history and keep the resume paragraph synchronized with verified evidence.
