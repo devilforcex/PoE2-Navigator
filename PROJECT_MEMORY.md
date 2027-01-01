@@ -273,3 +273,7 @@ Local browser checks of Sites revision d74d8a0 used synthetic data only. Verifie
 Hold release. At review PRs #1 through #36 were open and mergeable, each with a successful check. Verified contiguous base/head OIDs and ancestry from origin/main through cc5f916. Independent startup review found the README clone branch 135220a lacked Act 2. Updated preview installation instructions and added a source/catalogue fingerprint excluding runtime data. No merge or release performed.
 
 Baseline cc5f916 passed 81 tests per scale. Synthetic F6 total median/p95 ms: 1017/1285 at 1x and 1057/1314 at 1.5x. Preview 2a7cbd97f7 passed 82 tests per scale, 979/1126 and 1019/1081 respectively. Each run passed 20/20. These are offscreen samples. Fresh install, actual restart, Windows hotkey smoke and manual live bearings remain unverified. Running Navigator was left untouched.
+
+## REL-03 consolidation
+
+User requested consolidation on main and deletion of superseded branches. Verified 37 remote development tips reachable from 0558c05 with 40 commits beyond the original main. PR #37 CI passed. Preserve history by fast-forward and remove only verified merged refs. Live acceptance remains separate.
