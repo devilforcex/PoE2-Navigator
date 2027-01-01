@@ -13,3 +13,4 @@ Client.txt
 *.zip
 build/
 dist/
+navigator-profile*.json

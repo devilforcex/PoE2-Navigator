@@ -263,3 +263,7 @@ See ROADMAP.md for current priorities and outstanding live checks. Desktop refer
 ## DATA-01a
 
 Optional fields now accept null or absence. An explicit empty socket list shows zero while an unknown count stays omitted. An independent reviewer checked the GGG schema. 81 tests passed locally. DATA-01 remains open for an authorized real export. Live HUD check deferred while Navigator owns the hotkeys.
+
+## WEB-02 and WEB-03
+
+Local browser checks of Sites revision d74d8a0 used synthetic data only. Verified two hourly files, two leagues, duplicate-hour retention, no-match filter and clear. Document width matched scroll width at 383 and 416 CSS pixels. Desktop-generated profile imported into the browser. The JSON preview text passed desktop validation and matched the original after reimport in memory. No download or authenticated hosted session tested. Git now ignores default profile exports.

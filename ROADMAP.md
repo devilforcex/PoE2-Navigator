@@ -2,7 +2,7 @@
 
 ## Resume here
 
-**Current priority: NAV-01.** The player reached Act 2. A missing F6 arrow was reported during Earning Passage. The tracker objective and visible map labels were different. The local fix has passed tests. Interactive acceptance remains open. If a live check is unavailable, work on DATA-01 or WEB-02 and keep the live check open.
+**Current priority: NAV-01.** The player reached Act 2. A missing F6 arrow was reported during Earning Passage. The tracker objective and visible map labels were different. The local fix has passed tests. Interactive acceptance remains open. If a live check is unavailable, review REL-01 and keep the live check open.
 
 Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMORY.md](PROJECT_MEMORY.md) and usage in [README.md](README.md). Desktop changes through PR #33 are on a stack of development branches. A passing check does not imply a merge or a running update.
 
@@ -46,8 +46,7 @@ Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMO
 | ACT-01 | P1 | Validate the 21 Act 2 area codes, eight event prompts and encounter variants against observed English labels. Resolve The Forgotten Prisoner and Back in the Bottle before adding bearings. |
 | GEAR-01 | P1 | Compare two real PoB2 snapshots. Check same-name changes, conditional modifiers, extra socket formats, rune occupancy, skill groups, stat deltas, requirements and independent build undo. Distinguish imported values from calculations. |
 | TREE-01 | P1 | Verify Ranger links and patch compatibility against real allocations. Check Precision Salvo, Primal Sundering and Escape Velocity. Resolve weapon-specific sets before expanding recommendations. |
-| WEB-02 | P1 | Exercise browser file import with synthetic hourly reports, duplicate rejection, league filters, clearing and narrow layouts. Validate an actual authorized report separately. |
-| WEB-03 | P1 | Verify desktop to dashboard JSON round trip including Act 2 selection, build and progress. Check that profile files stay local. |
+| WEB-02b | P1 | Validate an authorized real hourly report separately from the synthetic WEB-02 checks. |
 | REL-01 | P1 | Review the stacked PRs, CI and release readiness. Document the tested revision and unresolved acceptance checks before release. |
 | ACT-02 | P2 | Add subsequent campaign acts with stable IDs, bilingual steps, verified aliases, source notes and isolated progress. |
 | HUD-01 | P2 | Evaluate configurable hotkeys with conflict detection, rollback and restart tests. |
@@ -57,6 +56,8 @@ Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMO
 
 | ID | Verified scope | Evidence |
 | --- | --- | --- |
+| WEB-02 | Local browser check of the published build with synthetic hourly files | Two leagues and hours, duplicate rejection preserving results, search, clearing and narrow viewport widths passed |
+| WEB-03 | Desktop to local dashboard and back via JSON preview | Synthetic Act 2 character, Act 1 progress, altar count, filter and build survived reimport. Default profile export filenames ignored by Git. |
 | DATA-01a | Nullable character fields and no-character response | Independent review against GGG reference and 81 local tests including BG/EN partial, null, malformed and complete synthetic data |
 | D-01 | Act 1 catalogue, BG/EN overlay, local profiles, opt-in zone events, progress undo, one-frame manual OCR and profile exchange | README and project memory, #1–16 |
 | D-02 | Act 2 catalogue with 19 entries, zone mapping, manual and automatic act selection | #17, #18, #22, #25 |
