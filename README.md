@@ -161,3 +161,5 @@ Use tray > Act to select a chapter. With log monitoring enabled, an initial Act 
 Item comparison checks explicit Requirements blocks and inline Requires: Level 21, 40 Dex entries against the selected PoB2 snapshot. It highlights changes to a lowest elemental resistance when all three are known. Missing item bonuses remain unknown. No post-swap totals or equip eligibility are inferred.
 
 For a Lightning Arrow Ranger, the character view can suggest the next node toward Primal Sundering (elemental attacks) or Escape Velocity (evasion and movement) alongside Precision Salvo. Only continuous prefixes from the recorded anchors are considered. Counts describe nodes remaining along that route, not available points or a shortest path. Check the current tree before spending.
+
+Map and journal recognition respect Windows OCR line boundaries. A shorter alias within the same matched label does not create a second target. Separate matches still suppress the arrow.

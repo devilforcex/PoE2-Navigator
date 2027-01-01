@@ -27,10 +27,12 @@ $stream.Seek(0)
 $decoder = Wait-Result ([Windows.Graphics.Imaging.BitmapDecoder]::CreateAsync($stream)) ([Windows.Graphics.Imaging.BitmapDecoder])
 $bitmap = Wait-Result ($decoder.GetSoftwareBitmapAsync()) ([Windows.Graphics.Imaging.SoftwareBitmap])
 $result = Wait-Result ($engine.RecognizeAsync($bitmap)) ([Windows.Media.Ocr.OcrResult])
+$lineId = 0
 $words = @(foreach ($line in $result.Lines) {
+    $lineId++
     foreach ($word in $line.Words) {
         $r = $word.BoundingRect
-        [PSCustomObject]@{text=$word.Text;x=$r.X;y=$r.Y;w=$r.Width;h=$r.Height}
+        [PSCustomObject]@{line=$lineId;text=$word.Text;x=$r.X;y=$r.Y;w=$r.Width;h=$r.Height}
     }
 })
 [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)

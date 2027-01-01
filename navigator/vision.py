@@ -23,57 +23,55 @@ def clean(label):
     return re.sub("[^a-z0-9]", "", label.lower())
 
 
-def locate(words, width, height, labels):
-    """Match adjacent whole words in a single row. Never guess a missing label."""
+def label_spans(words, labels, *, journal=False):
+    """Yield the longest whole label per start, excluding contained aliases."""
     wanted = {clean(label): label for label in labels if clean(label)}
-    found = []
+    limit, gap, tolerance = (10, 2, .6) if journal else (7, 1.65, .55)
+    covered = -1
     for i, first in enumerate(words):
+        if not clean(first["text"]):
+            continue
         phrase = ""
-        right = x = first["x"]
+        right = first["x"]
         y = first["y"] + first["h"] / 2
-        for word in words[i:i+7]:
-            size = max(first["h"], word["h"])
-            if abs(word["y"] + word["h"]/2 - y) > size * .55:
+        match = None
+        for j in range(i, min(i + limit, len(words))):
+            word = words[j]
+            if word.get("line") != first.get("line"):
                 break
-            if not -size * .35 <= word["x"] - right <= size * 1.65:
+            size = max(first["h"], word["h"])
+            if abs(word["y"] + word["h"] / 2 - y) > size * tolerance:
+                break
+            if not -size * .35 <= word["x"] - right <= size * gap:
                 break
             right = word["x"] + word["w"]
-            phrase += clean(word["text"])
-            if phrase not in wanted:
+            token = clean(word["text"])
+            if not token:
                 continue
-            cx = (x + right)/2
-            dx, dy = cx - width/2, y - height/2
-            distance = math.hypot(dx, dy)
-            # Keep the longest alias starting at this word (e.g. Beira).
-            match = (i, distance, wanted[phrase], math.degrees(math.atan2(dy, dx)))
-            if found and found[-1][0] == i:
-                found[-1] = match
-            else:
-                found.append(match)
-    if len(found) > 1:
+            phrase += token
+            if phrase in wanted and j > covered:
+                match = (j, wanted[phrase], (first["x"] + right) / 2, y)
+        if match:
+            covered, label, cx, cy = match
+            yield label, cx, cy
+
+
+def locate(words, width, height, labels):
+    matches = label_spans(words, labels)
+    first = next(matches, None)
+    if first is None:
+        return None
+    if next(matches, None):
         return "ambiguous"
-    if found:
-        _, distance, label, angle = found[0]
-        if distance < height * .028:
-            return "centre"
-        return label, angle
+    label, x, y = first
+    dx, dy = x - width / 2, y - height / 2
+    if math.hypot(dx, dy) < height * .028:
+        return "centre"
+    return label, math.degrees(math.atan2(dy, dx))
 
 
 def visible_titles(words, labels):
-    wanted = {clean(label): label for label in labels}
-    found = set()
-    for i, first in enumerate(words):
-        text = ""
-        right = first["x"]
-        for word in words[i:i+10]:
-            size = max(first["h"], word["h"])
-            if abs(word["y"] - first["y"]) > .6*size or not -.35*size <= word["x"]-right <= 2*size:
-                break
-            text += clean(word["text"])
-            right = word["x"] + word["w"]
-            if text in wanted:
-                found.add(wanted[text])
-    return found
+    return {label for label, _, _ in label_spans(words, labels, journal=True)}
 
 
 def analyse(frame, labels, *, journal=False):

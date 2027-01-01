@@ -141,10 +141,38 @@ class CoreTest(unittest.TestCase):
 
     def test_ocr(self):
         words = read_words(fixture())
+        self.assertTrue(all(isinstance(word["line"], int) for word in words))
         label, angle = locate(words, 900, 520, ["Ritual Altar"])
         self.assertEqual(label, "Ritual Altar")
         self.assertTrue(-180 < angle < -90)
+        for target, low in [("Mawdun Mine", -90), ("The Lost City", 90), ("The Bone Pits", 0)]:
+            label, angle = locate(words, 900, 520, [target])
+            self.assertEqual(label, target)
+            self.assertTrue(low < angle < low + 90)
+        self.assertEqual(locate(words, 900, 520, ["Mawdun Mine", "The Bone Pits"]), "ambiguous")
         self.assertIsNone(locate(words, 900, 520, ["The King in the Mists"]))
+
+    def test_ocr_line_boundaries(self):
+        from navigator.vision import visible_titles
+        def word(text, x, line):
+            return dict(text=text, x=x, y=245, w=40, h=10, line=line)
+        labels = ["Mawdun Mine"]
+        pair = [word("Mawdun", 610, 0), word("Mine", 660, 1)]
+        self.assertIsNone(locate(pair, 900, 500, labels))
+        self.assertFalse(visible_titles(pair, labels))
+        pair[1]["line"] = 0
+        self.assertEqual(locate(pair, 900, 500, labels), ("Mawdun Mine", 0))
+        self.assertEqual(visible_titles(pair, labels), set(labels))
+
+    def test_single_label_with_symbols_and_aliases(self):
+        def word(text, x):
+            return dict(text=text, x=x, y=245, w=40, h=10)
+        words = [word("*", 560), word("The", 610), word("Lost", 660),
+                 word("City", 710), word("!", 760)]
+        labels = ["The Lost City", "Lost City"]
+        self.assertEqual(locate(words, 900, 500, labels), ("The Lost City", 0))
+        self.assertEqual(locate(words + [word("Lost", 50), word("City", 100)],
+                                900, 500, labels), "ambiguous")
 
     def test_uncertain_targets(self):
         words = [dict(x=x,y=245,w=40,h=10,text="Finn") for x in (20, 630)]

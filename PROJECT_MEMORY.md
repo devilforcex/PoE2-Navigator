@@ -192,3 +192,7 @@ Compare uses saved PoB2 level, attributes and weakest elemental resistances. Loc
 ## Alternative Ranger paths
 
 Checked the pinned PoB2 TreeData source above for versions 0_4, 0_5 and 1_0. Confirmed direct links and bonuses along 63888 → 26068 → 37389 → 28061 → 35878 → 50884 and 35901 → 62464 → 17854. Synthetic tests cover each prefix, gaps, full paths and unsupported trees. No live allocation or optimality claims.
+
+## OCR line boundaries
+
+Reproduced a false east bearing from adjacent Mawdun and Mine tokens on different OCR lines. Retained line IDs in memory and shared the row matcher with journal review. A generated Windows OCR fixture checks all four quadrants, ambiguity and absence. This does not verify in-game alignment.
