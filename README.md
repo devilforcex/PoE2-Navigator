@@ -163,3 +163,5 @@ Item comparison checks explicit Requirements blocks and inline Requires: Level 2
 For a Lightning Arrow Ranger, the character view can suggest the next node toward Primal Sundering (elemental attacks) or Escape Velocity (evasion and movement) alongside Precision Salvo. Only continuous prefixes from the recorded anchors are considered. Counts describe nodes remaining along that route, not available points or a shortest path. Check the current tree before spending.
 
 Map and journal recognition respect Windows OCR line boundaries. A shorter alias within the same matched label does not create a second target. Separate matches still suppress the arrow.
+
+Hover over the tray icon for the running version. Choose Restart Navigator to reload local changes when idle. A restart closes the overlay and releases hotkeys and the instance lock before starting the same interpreter. Pending one-shot scans are discarded. Older versions require Quit followed by Start.cmd.

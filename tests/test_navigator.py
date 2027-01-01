@@ -260,6 +260,46 @@ class GuiTest(unittest.TestCase):
             window.assert_not_called()
         self.assertIn("F6", c.status())
 
+    def test_restart_releases_lock_before_launch(self):
+        import main
+        with patch.object(main, "QApplication") as app, patch.object(main, "QLockFile") as lock, \
+                patch.object(main, "QSystemTrayIcon") as tray, patch.object(main, "Controller") as controller, \
+                patch.object(main, "QProcess") as process, patch.object(main, "QMessageBox") as message:
+            app.return_value.exec.return_value = 0
+            tray.isSystemTrayAvailable.return_value = True
+            controller.return_value.restart_requested = False
+            self.assertEqual(main.main(), 0)
+            process.startDetached.assert_not_called()
+            controller.return_value.restart_requested = True
+
+            def launch(exe, args, folder):
+                lock.return_value.unlock.assert_called_once()
+                self.assertEqual(exe, main.sys.executable)
+                self.assertEqual(args, ["-B", "-E", "-s", str(ROOT / "main.py")])
+                self.assertEqual(folder, str(ROOT))
+                return False, 0
+
+            process.startDetached.side_effect = launch
+            self.assertEqual(main.main(), 1)
+            message.warning.assert_called_once()
+
+    def test_restart_requires_idle_controller(self):
+        from navigator.ui import Controller
+        c = Controller(":memory:")
+        self.addCleanup(c.close)
+        self.assertIn("0.1.1", c.tray.toolTip())
+        with patch("navigator.ui.QApplication.quit") as quit_app:
+            for flag in ("busy", "reviewing", "import_busy"):
+                setattr(c, flag, True)
+                c.restart()
+                setattr(c, flag, False)
+            quit_app.assert_not_called()
+            self.assertFalse(c.restart_requested)
+            c.restart()
+            c.restart()
+            quit_app.assert_called_once()
+            self.assertTrue(c.restart_requested)
+
     def test_act_startup(self):
         from navigator.ui import Controller
         c = Controller(":memory:")

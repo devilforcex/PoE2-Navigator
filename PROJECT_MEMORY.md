@@ -215,3 +215,7 @@ The original single-target synthetic run passed 20/20 (total median 1021.12 ms, 
 | 1.5 | 0.71 / 0.96 | 45.44 / 61.20 | 818.78 / 896.85 | 30.71 / 30.96 | 1003.03 / 1066.45 |
 
 All 62 tests also passed with QT_SCALE_FACTOR=1.5. Offscreen Qt and scaled synthetic frames exclude game capture and physical display latency. No speedup claim or live acceptance.
+
+## Tray restart
+
+Added a manual restart and preview version tooltip. Mock tests check busy guards, repeat requests, normal quit, lock release, launch arguments and failure messaging. Running game and older Navigator left untouched. Live restart remains unverified.

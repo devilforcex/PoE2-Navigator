@@ -218,6 +218,7 @@ class Controller(QObject, ProfileActions):
         self.boss = self.busy = False
         self.target = None
         self.scan_window = None
+        self.restart_requested = False
         self.closed = False
         self.journal_scan = False
         self.reviewing = False
@@ -236,7 +237,7 @@ class Controller(QObject, ProfileActions):
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.poll)
         self.tray = QSystemTrayIcon(icon(), self)
-        self.tray.setToolTip("PoE2 Navigator")
+        self.tray.setToolTip("PoE2 Navigator · 0.1.1-preview.1")
         self.menu = QMenu()
         self.menu.aboutToShow.connect(self.populate)
         self.tray.setContextMenu(self.menu)
@@ -725,7 +726,17 @@ class Controller(QObject, ProfileActions):
         add(menu, "English" if self.lang == "bg" else "Български", self.language)
         add(menu, t("Избери Client.txt…", "Select Client.txt…"), self.set_log)
         add(menu, t("Спри лога", "Disable log") if self.tail else t("Включи лога", "Enable log"), self.toggle_log)
+        add(menu, t("Рестартирай Navigator", "Restart Navigator"), self.restart).setEnabled(self.can_restart())
         add(menu, t("Изход", "Quit"), QApplication.quit)
+
+    def can_restart(self):
+        return not (self.closed or self.busy or self.reviewing or self.import_busy or self.restart_requested
+                    or QApplication.activeModalWidget())
+
+    def restart(self):
+        if self.can_restart():
+            self.restart_requested = True
+            QApplication.quit()
 
     def toggle_complete(self):
         if not self.preview and not self.j.pending():
