@@ -22,6 +22,7 @@ Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMO
 | JRN-01 | P0 | Validate manual journal recognition in both acts. Synthetic Windows OCR passed for all 39 unique titles. | Check live shared titles, partial lists, active-only filtering, explicit selection, cancellation and undo across restart. Never mark completion from travel. |
 | NAV-01 | P0 | Verify missing arrow fix in Act 2. Select Checkpoint as a landmark only. | Manual F6 with a visible isolated label on a centred Tab map. Compare expected and actual direction. Repeat without that label and confirm the explicit neutral reason. |
 | NAV-02 | P0 | Verify incorrect bearings independently. | Test town and Freythorn at 0 and 3 altars, duplicate labels, focus loss and panned map limitations. Reproduce mismatches before changing matching rules. |
+| REL-02 | P0 | Exercise install.py in a clean Windows runner and check the fresh HUD, fingerprint and single-instance lock. | Confirm CI, interactive Install.cmd launch, real tray restart and hotkey release. Recheck PRs before merging. |
 | QA-01 | P0 | Validate the running Windows HUD and tray restart. | Complete the Windows checklist below and confirm one instance after restart. |
 
 ## Failed attempts and unresolved observations
@@ -49,7 +50,6 @@ Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMO
 | GEAR-01 | P1 | Compare two real PoB2 snapshots. Check same-name changes, conditional modifiers, extra socket formats, rune occupancy, skill groups, stat deltas, requirements and independent build undo. Distinguish imported values from calculations. |
 | TREE-01 | P1 | Verify Ranger links and patch compatibility against real allocations. Check Precision Salvo, Primal Sundering and Escape Velocity. Resolve weapon-specific sets before expanding recommendations. |
 | WEB-02b | P1 | Validate an authorized real hourly report separately from the synthetic WEB-02 checks. |
-| REL-02 | P0 | Verify fresh installation and launch in a separate clean Windows environment. Check the preview fingerprint, single-instance lock, real restart and hotkey release. Recheck the PR stack before any merge. |
 | ACT-02 | P2 | Add subsequent campaign acts with stable IDs, bilingual steps, verified aliases, source notes and isolated progress. |
 | HUD-01 | P2 | Evaluate configurable hotkeys with conflict detection, rollback and restart tests. |
 | PERF-01 | P2 | Compare preparation, OCR, capture and UI latency on identical fixtures before and after performance changes. Measure median, p95, misses and wrong bearings. Check responsiveness during slow OCR and log rotation. |
