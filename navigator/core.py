@@ -136,12 +136,20 @@ class Journal:
         return key
 
     @property
+    def auto_act(self):
+        return self.get(f"auto_act:{self.profile_id}", "1") == "1"
+
+    @property
     def act_items(self):
         return [q for q in self.items if q["act"] == self.quest["act"]]
 
     @property
     def act_ids(self):
         return {q["id"] for q in self.act_items}
+
+    @auto_act.setter
+    def auto_act(self, enabled):
+        self.put(f"auto_act:{self.profile_id}", int(enabled))
 
     def act_index(self, act):
         indices = [i for i, q in enumerate(self.items) if q["act"] == act]

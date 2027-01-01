@@ -210,6 +210,7 @@ class Controller(QObject, ProfileActions):
         self.lang = self.j.get("lang", "bg")
         self.tail = None
         self.polling = None
+        self.deferred_act = None
         self.zone = ""
         self.screen = self.j.get("screen")
         self.hud = HudSettings.load(self.j.get("hud"), legacy_right=self.j.get("right") == "1")
@@ -271,6 +272,7 @@ class Controller(QObject, ProfileActions):
     def load_log(self):
         self.target = None
         self.timer.stop()
+        self.deferred_act = None
         self.tail = None
         self.zone = ""
         self.clear()
@@ -292,18 +294,40 @@ class Controller(QObject, ProfileActions):
             return
         if self.tail is not tail:
             self.poll()
-        elif self.zone != zone:
-            self.target = None
-            if (not self.zone and not self.reviewing and not self.busy
-                    and (zone in ACT2 or (zone or "").startswith("G2_"))
-                    and self.j.quest["act"] == 1):
-                self.j.select(self.j.act_index(2))
-                self.preview = self.boss = False
+            return
+        changed = self.zone != zone
+        if changed:
             self.zone = zone
+            self.target = None
             self.clear()
+        if changed or self.deferred_act == self.j.profile_id:
+            self.follow_act()
+
+    def follow_act(self):
+        self.deferred_act = None
+        if (self.j.quest["act"] != 1 or not self.j.auto_act
+                or not (self.zone in ACT2 or (self.zone or "").startswith("G2_"))):
+            return
+        if self.reviewing or self.busy or self.journal_scan:
+            self.deferred_act = self.j.profile_id
+            return
+        self.j.select(self.j.act_index(2))
+        self.target = None
+        self.preview = self.boss = False
+        self.clear()
+
+    def set_act(self, act):
+        self.deferred_act = None
+        self.j.auto_act = act is None
+        if act is None:
+            self.follow_act()
+        elif self.j.quest["act"] != act:
+            self.choose(self.j.act_index(act))
 
     def display_title(self):
         if not self.preview and not self.j.pending():
+            if self.j.only_active and self.j.act_ids - self.j.done:
+                return self.t("Няма активни в този акт", "No active quests in this act")
             return self.t("Няма задачи за показване", "No matching quests")
         quest = self.j.quest
         return ("✓ " if quest["id"] in self.j.done else "") + quest["title"]
@@ -665,10 +689,13 @@ class Controller(QObject, ProfileActions):
         qa.setEnabled(not self.busy and not self.reviewing)
         qa.triggered.connect(self.questions)
         acts = menu.addMenu(t("Акт", "Act"))
+        auto = self.j.auto_act
+        add(acts, ("✓ " if auto else "") + t("Автоматично към Акт 2", "Auto-advance to Act 2"),
+            lambda: self.set_act(None))
         for act in sorted({q["act"] for q in self.j.items}):
             current = self.j.quest["act"] == act
-            add(acts, ("✓ " if current else "") + t("Акт ", "Act ") + str(act),
-                lambda act=act: self.choose(self.j.act_index(act))).setEnabled(not current)
+            mark = ("› " if auto else "✓ ") if current else ""
+            add(acts, mark + t("Акт ", "Act ") + str(act), lambda act=act: self.set_act(act))
         groups = {}
         for i, q in enumerate(self.j.items):
             if q["act"] != self.j.quest["act"]:

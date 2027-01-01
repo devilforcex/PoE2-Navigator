@@ -196,3 +196,7 @@ Checked the pinned PoB2 TreeData source above for versions 0_4, 0_5 and 1_0. Con
 ## OCR line boundaries
 
 Reproduced a false east bearing from adjacent Mawdun and Mine tokens on different OCR lines. Retained line IDs in memory and shared the row matcher with journal review. A generated Windows OCR fixture checks all four quadrants, ambiguity and absence. This does not verify in-game alignment.
+
+## Act transitions
+
+Auto-advance now handles a later Act 2 event and defers during journal work. Manual mode persists per local profile. Synthetic tests cover repeated events, switching profiles, restart, travel back and an empty active filter. Live travel remains unverified.

@@ -111,6 +111,7 @@ class ProfileActions:
     def change_profile(self, key):
         if key == self.j.profile_id:
             return
+        self.deferred_act = None
         self.j.switch_profile(key)
         self.count = int(self.j.get("altars", "0"))
         self.boss = self.preview = self.journal_scan = False

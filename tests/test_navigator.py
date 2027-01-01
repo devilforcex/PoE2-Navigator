@@ -79,6 +79,17 @@ class CoreTest(unittest.TestCase):
                 self.assertTrue(q["boss"]["en"] and q["boss"]["bg"])
         self.assertEqual(len({(q["act"], q["title"]) for q in j.items}), 43)
 
+    def test_manual_act_reopen(self):
+        file = self.path / "manual.sqlite"
+        j = Journal(file)
+        j.auto_act = False
+        j.select(j.act_index(2))
+        j.close()
+        reopened = Journal(file)
+        self.addCleanup(reopened.close)
+        self.assertFalse(reopened.auto_act)
+        self.assertEqual(reopened.quest["act"], 2)
+
     def test_act_progress(self):
         j = Journal(self.path / "acts.sqlite")
         self.addCleanup(j.close)
@@ -257,10 +268,48 @@ class GuiTest(unittest.TestCase):
         c.apply_zone(c.tail, "G2_1")
         self.assertEqual(c.j.quest["id"], "a2_pass")
         self.assertFalse(c.j.done)
-        c.choose(c.j.act_index(1))
+        c.set_act(1)
         c.polling = c.tail
         c.apply_zone(c.tail, "Keth")
         self.assertEqual(c.j.quest["act"], 1)
+
+    def test_act_transition_and_profile_override(self):
+        from navigator.ui import Controller
+        c = Controller(":memory:")
+        self.addCleanup(c.close)
+        c.tail = object()
+
+        def enter(zone):
+            c.polling = c.tail
+            c.apply_zone(c.tail, zone)
+
+        c.j.save_progress({"lute"}, {"altars"}, True)
+        enter("Clearfell")
+        c.reviewing = True
+        enter("Vastiri Outskirts")
+        self.assertEqual(c.j.quest["act"], 1)
+        c.reviewing = False
+        enter("Vastiri Outskirts")
+        self.assertEqual(c.j.quest["act"], 2)
+        self.assertFalse(c.j.pending())
+        c.lang = "en"
+        self.assertEqual(c.display_title(), "No active quests in this act")
+        self.assertEqual(c.j.done, {"lute"})
+        self.assertEqual(c.j.active, {"altars"})
+        enter("Clearfell")
+        self.assertEqual(c.j.quest["act"], 2)
+        c.set_act(1)
+        enter("Keth")
+        self.assertEqual(c.j.pending(), {"altars"})
+        original = c.j.profile_id
+        c.change_profile(c.j.profiles.create("Second"))
+        self.assertTrue(c.j.auto_act)
+        enter("Keth")
+        self.assertEqual(c.j.quest["act"], 1)
+        c.change_profile(original)
+        self.assertFalse(c.j.auto_act)
+        c.set_act(None)
+        self.assertEqual(c.j.quest["act"], 2)
 
     def test_zone_worker_switch(self):
         from navigator.ui import Controller
