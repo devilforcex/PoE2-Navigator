@@ -82,3 +82,5 @@ Official PoE2 v7 tree comparison is available locally. Verify real links and pat
 Official v7 route hints now require explicit matching patch selection. Validate real character links before expanding to additional classes.
 
 PoB2 import now supports explicit update with a one-step build restore. Validate real snapshot differences, including same-name equipment modifier changes.
+
+Same-name equipment comparison now includes numeric, socket and rune lines from synthetic snapshots. Real variant-specific modifiers still require validation.

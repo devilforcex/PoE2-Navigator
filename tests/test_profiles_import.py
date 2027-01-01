@@ -20,6 +20,39 @@ XML = '<PathOfBuilding2><Build className="Ranger" ascendClassName="Deadeye" leve
 
 
 class BuildTest(unittest.TestCase):
+    def test_same_name_and_empty_slots(self):
+        from navigator.builds import build_changes
+        xml = """<PathOfBuilding2><Build className="Ranger"/>
+        <Items activeItemSet="1"><Item id="2">Rarity: RARE
+        Test Bow
+        Unique ID: 12345
+        Sockets: S
+        Rune: None
+        +15 to Dexterity
+        +15 to Dexterity
+        +8% to Cold Resistance while moving</Item>
+        <ItemSet id="1"><Slot name="Weapon 1" itemId="2"/></ItemSet></Items>
+        </PathOfBuilding2>"""
+        def diff(new, old=xml):
+            return "\n".join(build_changes(parse_build(old), parse_build(new), lambda bg, en: en))
+
+        updated = xml.replace("12345", "999").replace("None", "Lesser Iron Rune").replace(
+            "+15", "+20", 1).replace("+8%", "+9%")
+        changes = diff(updated)
+        for expected in ("Weapon 1 · Test Bow", "− +15 to Dexterity", "+ +20 to Dexterity",
+                         "− Rune: None", "+ Rune: Lesser Iron Rune",
+                         "+ +9% to Cold Resistance while moving"):
+            self.assertIn(expected, changes)
+        self.assertNotIn("Unique ID", changes)
+        self.assertEqual(changes.count("− +15"), 1)
+        empty = xml.replace('itemId="2"', 'itemId="0"')
+        self.assertIn("Test Bow → —", diff(empty))
+        self.assertIn("— → Test Bow", diff(xml, empty))
+        self.assertIn("missing from one import", diff(XML))
+        self.assertIn("ambiguous data", diff(xml.replace('itemId="2"', 'itemId="7"')))
+        self.assertIn("ambiguous data", diff(xml.replace("</ItemSet>", '<Slot name="Weapon 1" itemId="2"/></ItemSet>')))
+        self.assertNotIn("Test Bow", diff(xml.replace("12345", "88888")))
+
     def test_build_history(self):
         from navigator.core import ROOT
         with tempfile.TemporaryDirectory(dir=ROOT) as folder:

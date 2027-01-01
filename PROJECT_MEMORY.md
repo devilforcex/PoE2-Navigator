@@ -251,3 +251,7 @@ Checked Ranger integerId 2 in pinned PoB2 TreeData for 0_5 and 1_0 and the class
 ## Build progress
 
 Added explicit update alongside new profile import, with one local build restore slot independent of journal undo. BG/EN offscreen tests cover initial assignment and cancel. Synthetic tests cover reopen, duplicate update, separate journal undo, deletion, stats, equipment names and passive changes.
+
+## Equipment differences
+
+Checked itemId serialization in pinned PoB2 Classes/ItemsTab.lua. Compare bounded item lines as multisets, distinguish empty and absent slots, suppress ambiguous definitions. Tests cover repeated bonuses, conditional text, rune replacement, missing definitions and duplicate slots. Real snapshots remain unverified.

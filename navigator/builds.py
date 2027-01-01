@@ -1,6 +1,7 @@
 """Local, bounded PoE2 build import. No game access or build calculations."""
 import base64
 import binascii
+from collections import Counter
 from dataclasses import dataclass
 import re
 import xml.etree.ElementTree as ET
@@ -110,9 +111,11 @@ class Build:
         items = selected(item_section, "ItemSet", "activeItemSet")
         equipment = []
         sockets = {}
+        details = {}
         if items is not None:
             names = {}
             slot_data = {}
+            modifiers = {}
             # PoB normally stores item definitions beside the item sets.
             for item in list(item_section.findall("Item")) + list(items.findall("Item")):
                 lines = [line.strip() for line in (item.text or "").splitlines() if line.strip()]
@@ -120,19 +123,61 @@ class Build:
                     lines = lines[1:]
                 if lines and item.get("id"):
                     key = item.get("id")
+                    modifiers[key] = None if key in names else item_lines(lines[1:])
                     slot_data[key] = () if key in names else rune_slots(lines)
                     names[key] = lines[0][:120]
             for slot in items.findall("Slot"):
                 key, label = slot.get("itemId"), slot.get("name", "")[:60]
+                if label and (len(details) < 30 or label in details):
+                    if label in details or not key or len(slot.get("name", "")) > 60:
+                        details[label] = None
+                    elif key == "0" and key not in names:
+                        details[label] = ("—", ())
+                    elif modifiers.get(key) is not None:
+                        details[label] = (names[key], modifiers[key])
+                    else:
+                        details[label] = None
                 if key in names:
                     equipment.append((label, names[key]))
                     sockets[label] = () if label in sockets else slot_data[key]
 
         tree = passive_snapshot(root.find("Tree"))
         return {"skills": groups, "gem_levels": levels, "truncated": truncated,
-                "equipment": equipment[:30], "sockets": sockets,
+                "equipment": equipment[:30], "sockets": sockets, "item_details": details,
                 "tree_nodes": len(tree["nodes"]) if tree else None,
                 "tree": tree, "stats": player_stats(root.find("Build"))}
+
+
+def item_lines(lines):
+    """Keep bounded literal English item lines, including any conditions."""
+    if len(lines) > 160 or any(len(line) > 300 for line in lines):
+        return None
+    return tuple(line for line in lines if line.startswith(("Rune:", "Sockets:")) or
+                 (any(c.isdigit() for c in line) and not line.startswith(
+                     ("Unique ID:", "Item Level:", "LevelReq:", "Variant:", "Selected Variant:"))))
+
+
+def gear_changes(a, b, t):
+    old, new = a["item_details"], b["item_details"]
+    for slot in sorted(old.keys() | new.keys()):
+        if slot not in old or slot not in new:
+            yield slot + t(" · липсва в единия импорт", " · missing from one import")
+            continue
+        if old[slot] is None or new[slot] is None:
+            yield slot + t(" · нееднозначни данни", " · ambiguous data")
+            continue
+        before, left = old[slot]
+        after, right = new[slot]
+        removed = list((Counter(left) - Counter(right)).elements())
+        added = list((Counter(right) - Counter(left)).elements())
+        if before == after and not (removed or added):
+            continue
+        yield f"{slot} · {before}" + (f" → {after}" if before != after else "")
+        for marker, lines in (("−", removed), ("+", added)):
+            for line in lines[:12]:
+                yield f"  {marker} {line}"
+            if len(lines) > 12:
+                yield f"  … ({len(lines) - 12})"
 
 
 def build_changes(previous, current, t):
@@ -160,12 +205,11 @@ def build_changes(previous, current, t):
                 result.append(f"{heading} ({len(nodes)}) · " + ", ".join(map(str, sorted(nodes))))
     else:
         result.append(t("Дърветата не могат да се сравнят надеждно.", "Trees cannot be compared reliably."))
-    old, new = dict(a["equipment"]), dict(b["equipment"])
-    for slot in sorted(old.keys() & new.keys()):
-        if old[slot] != new[slot]:
-            result.append(f"{slot} · {old[slot]} → {new[slot]}")
-        if a["sockets"].get(slot) != b["sockets"].get(slot):
-            result.append(slot + t(" · провери променените сокети", " · check changed sockets"))
+    gear = list(gear_changes(a, b, t))
+    if gear:
+        result.append(t("Редове от предметите · − преди, + сега",
+                        "Item text · − before, + now"))
+        result.extend(gear)
     if not (a["truncated"] or b["truncated"]):
         def groups(view):
             return {" + ".join(name + (" " + level if level else "") for name, level in zip(names, levels))
