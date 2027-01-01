@@ -17,6 +17,7 @@ Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMO
 
 | ID | Priority | Work | Evidence still needed |
 | --- | --- | --- | --- |
+| ACT-01 | P1 | Cross-check Act 2 area names and eight event prompts against [PoE2DB](https://poe2db.tw/Act_2). | Verify all 21 code mappings and encounter variants in English in game. Keep The Forgotten Prisoner and Back in the Bottle neutral pending actual objectives. |
 | DATA-01 | P1 | Validate the character response viewer with an authorized real export. | Nullable field implementation and synthetic checks passed (DATA-01a). Confirm real optional fields and socket formats without saving account data. |
 | JRN-01 | P0 | Validate manual journal recognition in both acts. Synthetic Windows OCR passed for all 39 unique titles. | Check live shared titles, partial lists, active-only filtering, explicit selection, cancellation and undo across restart. Never mark completion from travel. |
 | NAV-01 | P0 | Verify missing arrow fix in Act 2. Select Checkpoint as a landmark only. | Manual F6 with a visible isolated label on a centred Tab map. Compare expected and actual direction. Repeat without that label and confirm the explicit neutral reason. |

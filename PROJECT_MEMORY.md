@@ -283,3 +283,13 @@ User requested consolidation on main and deletion of superseded branches. Verifi
 Run the project Python with `-B -m tests.journal_ocr` on native Windows Qt with English OCR. This opt-in test renders synthetic text in memory without capturing desktop pixels. Offscreen Qt rendered missing glyphs here, so the test checks the platform first.
 
 At 1280x720 Windows returned Vimat Lies Sealed instead of What Lies Sealed. Global thresholding failed four frames and removing the contrast adjustment failed two. A journal-only whole-phrase alias corrected the one baseline failure without relaxing map matching. All 14 frames passed at 1280x720 and 1920x1080 combined, including blank and mixed-act lists. The independent main-based branch passed 83 tests at each of 100% and 150%. Real game typography and live journal review remain unverified.
+
+## ACT-01 source and regression check
+
+The [Act 2 index](https://poe2db.tw/Act_2) lists all 18 distinct names used by the 21 configured area codes. Three Halani Gates entries and two Deshar entries do not prove the suffixes. Confirm codes with paired opt-in zone events before changing aliases.
+
+The eight extra prompts agree in scope with the index. The Trial of Time uses the Confluence, Ancient Beacons involves nearby monsters and The Runeseeker involves Runestones. Desert Omens and Ash and Bone depend on the journal's area list. A Call to Arms and Taming the Serpents point to Varric at the caravan. What Lies Sealed asks for a summon. Objective wording alone cannot establish visible map labels.
+
+[The Forgotten Prisoner](https://poe2db.tw/The_Forgotten_Prisoner) (KillTheTraitor) and [Back in the Bottle](https://poe2db.tw/Back_in_the_Bottle) (DjinnHunter) have no actionable steps in the checked entries. Keep both neutral until the journal and a matching visible label establish a target.
+
+84 tests passed at each of 100% and 150% offscreen after correcting a test literal damaged by shell encoding. New cases cover the five variant codes and both neutral quests after a manual landmark in both languages. These are synthetic inputs. Live NAV and ACT checks remain open.
