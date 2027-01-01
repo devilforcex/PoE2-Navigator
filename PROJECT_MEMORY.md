@@ -1,5 +1,15 @@
 # Project memory
 
+### Returning dashboard changes to an existing profile
+
+Added explicit review of JSON quest statuses and active-only filtering.
+The dialog shows the source and destination, lists changes first and
+preserves the current character's build, altar count and identity. The
+empty HUD state disables edits to a hidden selection. 51 local Windows
+tests passed, including BG/EN review, save, cancel, undo and invalid JSON.
+The live profile was not altered. Restart the running desktop instance
+to pick up the new commands.
+
 ### Review visible titles as an active list
 
 Explicit staging only. No status is inferred on scan. A user can select

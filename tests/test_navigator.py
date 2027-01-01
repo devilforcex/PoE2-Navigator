@@ -239,6 +239,8 @@ class GuiTest(unittest.TestCase):
         for c.lang, title in (("bg", "Няма задачи за показване"), ("en", "No matching quests")):
             c.choose(c.j.index)
             self.assertEqual(c.display_title(), title)
+            c.toggle_complete()
+            self.assertEqual(c.j.done, set(c.j.ids))
             with patch.object(windows, "game_window") as focus:
                 c.handle(6)
                 focus.assert_not_called()
@@ -337,6 +339,52 @@ class GuiTest(unittest.TestCase):
             review.assert_called_once_with({"The Lost Lute"})
             self.assertFalse(c.journal_scan)
             self.assertFalse(c.j.done)
+
+    def test_review_profile_json(self):
+        import json
+        from navigator.ui import Controller, QDialog, QTableWidget, QCheckBox
+        from navigator.profiles import profile_document
+        c = Controller(":memory:")
+        self.addCleanup(c.close)
+        c.j.save_progress({"miller"}, {"altars"}, True)
+        c.set_count(2)
+        initial = c.j.profiles.get(c.j.profile_id)
+        backup = profile_document(initial, set(c.j.ids))
+        backup["name"] = "Incoming"
+        backup["build"] = {"xml": '<PathOfBuilding2><Build className="Ranger"/></PathOfBuilding2>'}
+        backup["progress"].update(done=["miller", "altars"], active=["lute"], altars=3)
+
+        def edit(dialog):
+            table = dialog.findChild(QTableWidget)
+            self.assertEqual(table.columnCount(), 3)
+            self.assertTrue(dialog.findChild(QCheckBox).isChecked())
+            self.assertEqual({table.item(i, 0).text() for i in range(2)}, {"Ominous Altars", "The Lost Lute"})
+            for i in range(2):
+                self.assertNotEqual(table.item(i, 2).text(), table.cellWidget(i, 1).currentText())
+            return save
+
+        with tempfile.TemporaryDirectory(dir=ROOT) as folder:
+            path = Path(folder) / "profile.json"
+            path.write_text(json.dumps(backup), encoding="utf-8")
+            with patch("navigator.profile_ui.QFileDialog.getOpenFileName", return_value=(str(path), "")), \
+                    patch.object(QDialog, "exec", edit):
+                for c.lang in ("bg", "en"):
+                    for save in (False, True):
+                        c.import_profile(journal_only=True)
+                        self.assertFalse(c.panel.isVisible())
+                        self.assertEqual(c.count, 2)
+                        self.assertEqual(len(c.j.profiles.list()), 1)
+                        if save:
+                            self.assertEqual(c.j.pending(), {"lute"})
+                            self.assertEqual(c.j.quest["id"], "lute")
+                            self.assertEqual(c.j.done, {"miller", "altars"})
+                            c.undo_progress()
+                        self.assertEqual(initial, c.j.profiles.get(c.j.profile_id))
+                path.write_text("invalid", encoding="utf-8")
+                with patch.object(c, "problem") as error:
+                    c.import_profile(journal_only=True)
+                    error.assert_called_once()
+                    self.assertEqual(initial, c.j.profiles.get(c.j.profile_id))
 
     def test_review_visible_selection(self):
         from navigator.ui import Controller, QDialog, QPushButton, QCheckBox

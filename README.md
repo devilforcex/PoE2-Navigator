@@ -9,7 +9,7 @@ A small, click-through Act 1 journal for a centred Path of Exile 2 map. A single
 1. Use Windows 11 x64, an existing standard CPython 3.13 x64 with venv and pip, Windows PowerShell 5.1 and Windows English OCR. No administrator access needed. The launcher checks D:\Python\Python313\python.exe first, then python.exe on PATH. It does not install Python, Windows features or system runtimes.
 2. Place the contents of this branch directly in D:\Vault\PoE2-Navigator. Install.cmd and README.md must be at that level. In an empty folder, a checkout from PowerShell also works:
    
-       git clone --branch feature/visible-quest-selection --single-branch https://github.com/devilforcex/PoE2-Navigator.git D:\Vault\PoE2-Navigator
+       git clone --branch feature/review-profile-progress --single-branch https://github.com/devilforcex/PoE2-Navigator.git D:\Vault\PoE2-Navigator
 
 3. Double-click Install.cmd. The installer refuses other destinations. It creates .venv and .runtime/tmp, downloads hash-checked Windows wheels from PyPI, runs tests, and starts the program on success. PySide6-Essentials supplies QtCore, QtGui, QtTest and QtWidgets. No global installation, registry edit, startup task or PATH change. Close the app before reinstalling. The launcher opens Start.cmd for subsequent use.
 4. Choose whether to monitor Client.txt. The default Steam location is on D:. Right-click the compass in the notification area to select a different Client.txt or disable monitoring. Only area events are used. With logging disabled or unavailable, the journal remains usable.
@@ -27,6 +27,14 @@ A small, click-through Act 1 journal for a centred Path of Exile 2 map. A single
 These are global, non-repeating Windows hotkeys while the app runs. Conflicts are reported at startup. F7 and F8 show a hidden panel. F9 does not release the hotkeys. Use the notification area to quit.
 
 ## Review quest progress
+
+To bring dashboard edits back to an existing character, choose **Characters
+and profiles → Review quests from JSON**. Check both character names, the
+changed rows at the top and the active-only checkbox. Saving replaces all
+quest statuses and the filter on the current character. It keeps the local
+name, build and altar count. Cancel discards the draft. Undo restores the
+previous saved progress. Use **Import profile** to create a separate character
+with the entire backup instead.
 
 Right-click the tray icon and open **Journal · edit progress**. Set each known state to Active or Done. Leave uncertain entries Unknown. Save to persist locally. Enable **active only** to limit Next and Previous to your active entries. Without that filter unknown entries are included. Direct quest selection still allows review. **Undo last progress change** restores the previous quest statuses and filter for the current profile without changing the altar count.
 

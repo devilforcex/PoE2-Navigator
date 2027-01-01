@@ -157,7 +157,9 @@ class ProfileActions:
                 except ValueError as exc:
                     self.problem(exc)
 
-    def import_profile(self):
+    def import_profile(self, *, journal_only=False):
+        if self.reviewing or self.busy or self.import_busy:
+            return
         with self.modal():
             path, _ = QFileDialog.getOpenFileName(None, self.t("Импорт на профил", "Import profile"),
                 "", "JSON (*.json)", options=QFileDialog.Option.DontUseNativeDialog)
@@ -169,12 +171,16 @@ class ProfileActions:
                 if len(raw) > MAX_BACKUP:
                     raise ValueError("Profile backup is too large.")
                 doc = read_document(raw.decode("utf-8-sig"), set(self.j.ids))
-                name = self.ask_name(doc["name"])
-                if name:
-                    key = self.j.profiles.create(name, doc["progress"], doc["xml"], doc["source"])
-                    self.change_profile(key)
+                if not journal_only:
+                    name = self.ask_name(doc["name"])
+                    if name:
+                        key = self.j.profiles.create(name, doc["progress"], doc["xml"], doc["source"])
+                        self.change_profile(key)
             except (OSError, UnicodeError, ValueError, RecursionError) as exc:
                 self.problem(exc)
+                return
+        if journal_only and not self.closed:
+            self.review(incoming=doc)
 
     def export_profile(self):
         with self.modal():
@@ -307,6 +313,9 @@ class ProfileActions:
         delete.setEnabled(len(self.j.profiles.list()) > 1)
         menu.addSeparator()
         action(menu, self.t("Импорт на PoB2 код / линк…", "Import PoB2 code / link…"), self.import_build).setEnabled(not self.import_busy)
-        action(menu, self.t("Импорт на профил…", "Import profile…"), self.import_profile)
+        can_import = not (self.busy or self.reviewing or self.import_busy)
+        action(menu, self.t("Импорт на профил…", "Import profile…"), self.import_profile).setEnabled(can_import)
+        action(menu, self.t("Преглед на задачи от JSON…", "Review quests from JSON…"),
+               lambda: self.import_profile(journal_only=True)).setEnabled(can_import)
         action(menu, self.t("Експорт на профил…", "Export profile…"), self.export_profile)
         action(menu, self.t("Експорт на PoB2 код…", "Export PoB2 code…"), self.export_build)

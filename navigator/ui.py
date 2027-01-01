@@ -524,24 +524,44 @@ class Controller(QObject, ProfileActions):
         self.journal_scan = not self.journal_scan
         self.panel.show()
 
-    def review(self, found=None):
+    def review(self, found=None, *, incoming=None):
         self.clear()
         t, j = self.t, self.j
         dialog = QDialog()
         dialog.setWindowTitle(t("Журнал · Акт 1", "Journal · Act 1"))
         dialog.resize(535, 570)
         layout = QVBoxLayout(dialog)
+        draft = incoming["progress"] if incoming else None
+        done = set(draft["done"]) if draft else j.done
+        active = set(draft["active"]) if draft else j.active
+        changed = (done ^ j.done) | (active ^ j.active)
+        if incoming:
+            notice = QLabel(t("Архив", "Backup") + " · " + incoming["name"] + "\n" +
+                            t("Текущ герой", "Current character") + " · " + j.profile_name + "\n" +
+                            t("Променени задачи", "Changed quests") + f" · {len(changed)}")
+            notice.setTextFormat(Qt.TextFormat.PlainText)
+            notice.setWordWrap(True)
+            layout.addWidget(notice)
         if found is not None:
             layout.addWidget(QLabel(t("Разпознати заглавия", "Recognized titles") + f" · {len(found)}"))
         info = QLabel(t("Избери статуса на задачите. Звездата показва видим надпис. Само ти определяш кои задачи са завършени.",
                         "Set quest status manually. A star means the title was visible. Only you decide which quests are complete."))
+        if incoming:
+            info.setText(t("Провери разликите най-горе. Записът заменя статусите и филтъра за F7. Билдът и олтарите се запазват.",
+                           "Review changes at the top. Save replaces quest statuses and the F7 filter. Build and altar count stay unchanged."))
         info.setWordWrap(True)
         layout.addWidget(info)
-        rows = sorted(j.items, key=lambda q: q["title"] not in (found or set()))
-        table = QTableWidget(len(rows), 2)
-        table.setHorizontalHeaderLabels([t("Задача", "Quest"), t("Статус", "Status")])
+        rows = sorted(j.items, key=lambda q: q["id"] not in changed if incoming else q["title"] not in (found or set()))
+        headers = [t("Задача", "Quest"), t("Нов статус", "New status") if incoming else t("Статус", "Status")]
+        if incoming:
+            dialog.resize(680, 600)
+            headers.append(t("Сега", "Current"))
+        table = QTableWidget(len(rows), len(headers))
+        table.setHorizontalHeaderLabels(headers)
         table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         table.setColumnWidth(0, 300)
+        if incoming:
+            table.setColumnWidth(1, 150)
         table.horizontalHeader().setStretchLastSection(True)
         layout.addWidget(table)
         controls = {}
@@ -550,11 +570,14 @@ class Controller(QObject, ProfileActions):
             table.setItem(i, 0, QTableWidgetItem(("★ " if found and title in found else "") + title))
             box = QComboBox()
             box.addItems([t("Неуточнена", "Unknown"), t("Активна", "Active"), t("Завършена", "Done")])
-            box.setCurrentIndex(2 if key in j.done else int(key in j.active))
+            if incoming:
+                old = box.itemText(2 if key in j.done else int(key in j.active))
+                table.setItem(i, 2, QTableWidgetItem(old))
+            box.setCurrentIndex(2 if key in done else int(key in active))
             table.setCellWidget(i, 1, box)
             controls[key] = box
         only = QCheckBox(t("F7 и Предишен · само активните", "F7 and Previous · active only"))
-        only.setChecked(j.only_active)
+        only.setChecked(draft["only_active"] if draft else j.only_active)
         if found is not None:
             matched = {q["id"] for q in rows if q["title"] in found}
             use_visible = QPushButton(t("Само разпознатите като активни", "Use only recognized titles as active"))
@@ -589,6 +612,7 @@ class Controller(QObject, ProfileActions):
         buttons.accepted.connect(dialog.accept)
         buttons.rejected.connect(dialog.reject)
         layout.addWidget(buttons)
+        visible = self.panel.isVisible()
         self.reviewing = True
         self.panel.hide()
         try:
@@ -598,10 +622,12 @@ class Controller(QObject, ProfileActions):
                 j.save_progress(done, active, only.isChecked())
                 if j.quest["id"] not in j.pending():
                     self.choose(j.next_index())
+                self.preview = False
         finally:
             self.reviewing = False
             if not self.closed:
-                self.panel.show()
+                self.panel.setVisible(visible)
+                self.panel.update()
 
     def populate(self):
         t, menu = self.t, self.menu
@@ -609,6 +635,7 @@ class Controller(QObject, ProfileActions):
         def add(m, text, callback):
             action = m.addAction(text)
             action.triggered.connect(lambda checked=False: callback())
+            return action
         add(menu, t("Покажи / скрий", "Show / hide") + "    F9", lambda: self.handle(9))
         add(menu, t("Журнал · редактирай прогреса", "Journal · edit progress"), self.review)
         undo = menu.addAction(t("Отмени последната промяна на прогреса", "Undo last progress change"))
@@ -619,6 +646,8 @@ class Controller(QObject, ProfileActions):
         add(menu, t("Отмени прочита на журнала", "Cancel journal scan") if self.journal_scan else
             t("Следващ F6 · журнал (цял прозорец)", "Next F6 · journal (full window)"), self.arm_journal)
         targets = menu.addMenu(t("Цел за F6", "F6 target"))
+        has_selection = self.preview or bool(self.j.pending())
+        targets.setEnabled(has_selection)
         for item in [None, *self.available_targets()]:
             title = item or t("Всички надписи", "All labels")
             add(targets, ("✓ " if item == self.target else "") + title, lambda item=item: self.select_target(item))
@@ -639,7 +668,7 @@ class Controller(QObject, ProfileActions):
         add(menu, t("Следващ", "Next") + "    F7", lambda: self.handle(7))
         done = self.j.quest["id"] in self.j.done
         add(menu, t("Отмени завършване", "Mark incomplete") if done else t("Отбележи като завършен", "Mark complete"),
-            self.toggle_complete)
+            self.toggle_complete).setEnabled(has_selection)
         counts = menu.addMenu(t("Олтари във Freythorn", "Freythorn altars"))
         for i in range(4):
             add(counts, ("✓ " if self.count == i else "") + str(i) + "/3", lambda i=i: self.set_count(i))
@@ -655,6 +684,8 @@ class Controller(QObject, ProfileActions):
         add(menu, t("Изход", "Quit"), QApplication.quit)
 
     def toggle_complete(self):
+        if not self.preview and not self.j.pending():
+            return
         self.j.toggle()
         self.choose(self.j.next_index() if self.j.quest["id"] in self.j.done else self.j.index)
 
