@@ -580,6 +580,69 @@ class GuiTest(unittest.TestCase):
             self.assertFalse(c.journal_scan)
             self.assertFalse(c.j.done)
 
+    def test_reopen_preview_respects_active_filter_across_restart(self):
+        from navigator.ui import Controller
+        from contextlib import closing
+        with tempfile.TemporaryDirectory(dir=ROOT) as folder:
+            for lang in ("bg", "en"):
+                db = Path(folder) / f"{lang}.sqlite"
+                with closing(Controller(db)) as c:
+                    c.lang = lang
+                    c.set_act(2)
+                    c.j.save_progress({"a2_water"}, {"a2_pass", "altars"}, True)
+                    c.choose(c.j.ids.index("a2_water"), preview=True)
+                    c.toggle_complete()
+                    self.assertEqual(c.j.quest["id"], "a2_pass")
+                    self.assertFalse(c.j.done)
+                    self.assertEqual(c.j.active, {"a2_pass", "altars"})
+                with closing(Controller(db)) as c:
+                    self.assertEqual(c.j.quest["id"], "a2_pass")
+                    c.undo_progress()
+                    self.assertEqual(c.j.done, {"a2_water"})
+                    self.assertTrue(c.j.only_active)
+                    self.assertEqual(c.j.quest["id"], "a2_pass")
+                with closing(Controller(db)) as c:
+                    self.assertEqual(c.j.done, {"a2_water"})
+                    self.assertEqual(c.j.active, {"a2_pass", "altars"})
+                    self.assertEqual(c.j.quest["id"], "a2_pass")
+
+    def test_partial_journal_follow_and_undo_after_restart(self):
+        from contextlib import closing
+        from PySide6.QtWidgets import QComboBox, QDialog, QPushButton
+        from navigator.ui import Controller
+
+        def review(dialog):
+            title = c.t("Добави разпознатите без замяна", "Add matches without replacing")
+            next(b for b in dialog.findChildren(QPushButton) if b.text() == title).click()
+            follow = dialog.findChild(QComboBox, "followQuest")
+            follow.setCurrentIndex(follow.findData("a2_water"))
+            self.assertEqual(follow.currentData(), "a2_water")
+            return save
+
+        with tempfile.TemporaryDirectory(dir=ROOT) as folder:
+            for lang in ("bg", "en"):
+                db = Path(folder) / f"{lang}.sqlite"
+                with closing(Controller(db)) as c:
+                    c.set_act(2)
+                    c.j.save_progress({"a2_ivory"}, {"a2_pass", "altars"}, True)
+                for save in (False, True):
+                    with closing(Controller(db)) as c:
+                        c.lang = lang
+                        with patch.object(QDialog, "exec", review):
+                            c.review({"The City of Seven Waters", "A Theft of Ivory",
+                                      "The Trail of Corruption", "The Lost Lute"})
+                    with closing(Controller(db)) as c:
+                        self.assertEqual(c.j.quest["id"], "a2_water" if save else "a2_pass")
+                        self.assertEqual(c.j.done, {"a2_ivory"})
+                        self.assertTrue(c.j.only_active)
+                        self.assertEqual(c.j.active, {"altars", "a2_pass"} | ({"a2_water"} if save else set()))
+                        if save:
+                            c.undo_progress()
+                with closing(Controller(db)) as c:
+                    self.assertEqual(c.j.quest["id"], "a2_pass")
+                    self.assertEqual(c.j.active, {"altars", "a2_pass"})
+                    self.assertEqual(c.j.done, {"a2_ivory"})
+
     def test_follow_active_after_journal(self):
         from navigator.ui import Controller
         from PySide6.QtWidgets import QDialog, QComboBox, QTableWidget

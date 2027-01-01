@@ -819,7 +819,7 @@ class Controller(QObject, ProfileActions):
         if not self.preview and not self.j.pending():
             return
         self.j.toggle()
-        self.choose(self.j.next_index() if self.j.quest["id"] in self.j.done else self.j.index)
+        self.choose(self.j.index if self.j.quest["id"] in self.j.pending() else self.j.next_index())
 
     def close(self):
         self.closed = True

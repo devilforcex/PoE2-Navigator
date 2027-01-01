@@ -2,7 +2,7 @@
 
 ## Resume here
 
-**Current priority: NAV-01.** Manually retest the Act 2 landmark on preview b242626fd4. Windows HUD and key registration checks passed at both scales. Release remains on hold for NAV-01, NAV-02 and QA-01. If live checks are unavailable, work on ACT-01 source verification while keeping interactive acceptance open.
+**Current priority: NAV-01.** Restart into preview 4f9dca62bc for the active-filter fix and manually retest the Act 2 landmark. Windows HUD and key registration checks passed at both scales. Release remains on hold for NAV-01, NAV-02 and QA-01. If live checks are unavailable, work on ACT-01 source verification while keeping interactive acceptance open.
 
 Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMORY.md](PROJECT_MEMORY.md) and usage in [README.md](README.md). The main branch is the installation source. Integration does not imply live acceptance.
 
@@ -31,6 +31,7 @@ Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMO
 | F-01 | Live F6 produced no arrow during Earning Passage. Neither configured later-stage label was visible. | Offline Checkpoint recognition succeeded. Retest under NAV-01. A landmark does not locate enemies. |
 | F-02 | Player reported wrong direction. A synthetic case joined words from separate OCR lines. | Regression fixed in #21. The original live cause remains unconfirmed under NAV-02. |
 | F-03 | Old quests appeared after entering Act 2. | Act selection and filters fixed in #17, #22 and #23. Verify live under JRN-01. |
+| F-05 | Reopening a completed quest from preview showed an unknown quest under active-only filtering. | Reproduced before JRN-01a. Verify live under JRN-01. |
 | F-04 | README installation pointed at a branch missing Act 2. | Corrected preview branch and added a startup fingerprint. Confirm actual fresh install in REL-02. |
 
 ## Blocked
@@ -57,6 +58,7 @@ Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMO
 
 | ID | Verified scope | Evidence |
 | --- | --- | --- |
+| JRN-01a | Keep active-only navigation consistent when reopening a completed quest | Controller and database reopen tests cover partial selection, cancellation, save and undo in BG and EN. 87 tests per scale. |
 | QA-01b | Run full Windows smoke with Navigator closed | 16 cases per scale and F6-F9 registration passed. Start.cmd launched one instance afterward. |
 | QA-01a | Native Windows HUD checks alongside a running instance | 32 cases passed with a blank profile and no hotkeys. Real restart and click-through remain under QA-01. |
 | REL-03 | Consolidate the desktop branch stack for main | All 37 remote development tips are ancestors of or equal to 0558c05. Installation instructions now use main. |
