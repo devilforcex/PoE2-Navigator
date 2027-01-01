@@ -293,7 +293,14 @@ class ProfileActions:
         from .dialogs import CompareDialog
         if not self.busy and not self.reviewing:
             with self.modal():
-                CompareDialog(self.t).exec()
+                xml = self.j.profiles.get(self.j.profile_id)["xml"]
+                stats = {}
+                if xml:
+                    build = parse_build(xml)
+                    stats = dict(build.overview()["stats"])
+                    if build.level:
+                        stats["Level"] = int(build.level)
+                CompareDialog(self.t, stats).exec()
 
     def profile_menu(self, menu):
         def action(parent, title, fn):

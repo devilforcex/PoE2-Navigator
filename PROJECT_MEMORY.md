@@ -184,3 +184,7 @@ Added 19 entries, act selection and scoped review, Q&A and progress. Tested init
 ## Act 2 zone resolution
 
 Mapped 21 codes from PoE2DB Quest and added eight Act 2 event prompts. Normal F6 skips capture when no label exists. Windows unittest discovery passed 54 tests with simulated zone changes. Actual label visibility remains unverified.
+
+## Item context
+
+Compare uses saved PoB2 level, attributes and weakest elemental resistances. Local tests cover partial snapshots, ambiguous requirements and missing bonuses. Real item format variants remain unverified.

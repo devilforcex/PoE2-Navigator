@@ -11,7 +11,8 @@ from .hud import HudSettings
 
 
 class CompareDialog(QDialog):
-    def __init__(self, t):
+    def __init__(self, t, stats=None):
+        self.stats = stats
         super().__init__()
         from PySide6.QtWidgets import QHBoxLayout, QTableWidget, QAbstractItemView
         self.t = t
@@ -58,7 +59,7 @@ class CompareDialog(QDialog):
     def calculate(self):
         from PySide6.QtWidgets import QTableWidgetItem
         from .items import compare
-        summary, rows = compare(*(edit.toPlainText() for edit in self.inputs), self.t)
+        summary, rows = compare(*(edit.toPlainText() for edit in self.inputs), self.t, self.stats)
         self.summary.setText(summary)
         self.table.setRowCount(len(rows))
         for i, row in enumerate(rows):

@@ -33,6 +33,29 @@ class CompareTest(unittest.TestCase):
         self.assertIn(("maximum Life", "30", "—", "—"), rows)
         self.assertEqual(parse_item(a).stats["Fire Resistance %"], 10)
 
+    def test_inline_requirements(self):
+        new = BOW.replace("10-20", "20-30") + "Requires: Level 21, 40 Dex, 12 Int"
+        note, rows = compare(BOW, new, english, {"Level": 20, "Dex": 36})
+        self.assertIn("Level 20 of 21", note)
+        self.assertIn("Dex 36 of 40", note)
+        self.assertNotIn("choose", note)
+        self.assertIn(("Required Int", "—", "12", "—"), rows)
+        self.assertFalse(compare(BOW, new + ", 50 Dex", english)[1])
+
+    def test_snapshot(self):
+        old = "+15% to Cold Resistance"
+        new = "Requirements:\nLevel: 20\nDexterity: 35\n--------\n+7% to Cold Resistance"
+        stats = dict(ColdResist=12, LightningResist=33, FireResist=24, Dex=30, Level=22)
+        note, rows = compare(old, new, english, stats)
+        self.assertIn("-8 points", note)
+        self.assertIn("No bonus detected", compare(old, BOW, english, stats)[0])
+        self.assertIn("Dex 30 of 35", note)
+        self.assertNotIn("Level 22", note)
+        self.assertIn(("Required Dex", "—", "35", "—"), rows)
+        self.assertNotIn("PoB2", compare(old, new, english, {"ColdResist": 12})[0])
+        self.assertIn("нужни 35", compare(old, new, lambda bg, en: bg, stats)[0])
+        self.assertNotIn("PoB2", compare(old, new, english)[0])
+
     def test_uncertain(self):
         for value in ("", "noise", BOW*2, BOW*400):
             self.assertFalse(compare(value, BOW, english)[1])

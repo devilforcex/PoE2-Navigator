@@ -157,3 +157,5 @@ Reviewed 2026-12-31. The journal includes 21 distinct quest names, grouping dupl
 Independent preview, no guarantee of game compatibility or official approval. Check current policies before use.
 
 Use tray > Act to select a chapter. With log monitoring enabled, an initial Act 2 zone can switch an Act 1 selection to Act 2. This does not complete quests. Journal review (including JSON), F7, counts and title matching are scoped to the current act. The active-only filter applies across acts. Act 2 includes nine route guides, eight event prompts and two journal-only references. The [area table](https://poe2db.tw/us/Quest) maps 21 Act 2 codes. Unmapped codes cannot provide named-zone hints. A quest without map labels skips normal F6 capture. Manual journal scans still work.
+
+Item comparison checks explicit Requirements blocks and inline Requires: Level 21, 40 Dex entries against the selected PoB2 snapshot. It highlights changes to a lowest elemental resistance when all three are known. Missing item bonuses remain unknown. No post-swap totals or equip eligibility are inferred.
