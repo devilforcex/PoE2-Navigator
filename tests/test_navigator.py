@@ -819,6 +819,32 @@ class GuiTest(unittest.TestCase):
         dialog = Questions(c)
         self.assertIn("No verified map label", dialog.output.toPlainText())
 
+    def test_f6_outcome_lifetime(self):
+        from navigator.ui import Controller
+        c = Controller(":memory:")
+        self.addCleanup(c.close)
+        c.set_act(2)
+        c.zone = "Vastiri Outskirts"
+        for c.lang in ("bg", "en"):
+            c.select_target("Checkpoint")
+            for outcome in ("ambiguous", "centre", None, "timeout", "error"):
+                c.finish(c.generation, outcome)
+                self.assertFalse(c.expiry.isActive())
+                status = c.status()
+                c.expiry.timeout.emit()
+                self.assertEqual(c.status(), status)
+                with patch("navigator.ui.QMessageBox.information") as show:
+                    c.help_f6()
+                    for text in (status, "Checkpoint", c.zone):
+                        self.assertIn(text, show.call_args.args[2])
+            c.finish(c.generation, ("Checkpoint", 176))
+            self.assertTrue(c.expiry.isActive())
+            c.expiry.timeout.emit()
+            self.assertIsNone(c.angle)
+            self.assertIn("F6", c.status())
+            c.select_target("Rathbreaker")
+            self.assertEqual(c.message, "")
+
     def test_target_and_help(self):
         from navigator.ui import Controller
         c = Controller(":memory:")
@@ -919,7 +945,7 @@ class GuiTest(unittest.TestCase):
                         c.expiry.timeout.emit()
                     self.assertFalse(c.busy)
                     self.assertIsNone(c.angle)
-                    self.assertEqual(c.message, "focus" if action == "focus" else "")
+                    self.assertEqual(c.message, {"focus": "focus", "expiry": "expired"}.get(action, ""))
                     self.assertEqual(c.panel.isVisible(), action not in ("hide", "close"))
                 finally:
                     if not c.closed:

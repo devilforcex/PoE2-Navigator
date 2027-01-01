@@ -128,7 +128,7 @@ Sources: [Path of Building PoE2 share-link definitions](https://github.com/PathO
 
 Use windowed or borderless mode, English in-game labels, and a centred Tab map. Close inventory, chat and side panels. Focus the unobstructed game with the exact title Path of Exile 2 or Path of Exile 2 (64-bit). Press F6 once when a target label is visible. Keep other windows off the game during capture.
 
-The compass looks for a single matching label in the central 72% of client width and 80% of height. It measures direction from the centre without testing walkability. The direction expires after 7.5 seconds and on zone or quest changes. Windows OCR is local and can take several seconds.
+The compass looks for a single matching label in the central 72% of client width and 80% of height. It measures direction from the centre without testing walkability. The direction expires after 7.5 seconds and on zone or quest changes. An expired arrow prompts a fresh manual scan. Failed scan reasons remain visible until the next scan or a context reset, including hiding the panel or changing targets. F6 help includes the current status and area. Windows OCR is local and can take several seconds.
 
 If several labels match, right-click the tray icon and choose **F6 target** to narrow the search, then return to the game and press F6. The selection resets on quest, zone, log or altar-count changes. The compass stays neutral for duplicate matches, missing labels and targets within 2.8% of the crop height from the centre. A panned map, an off-centre player or unrelated text can still give a wrong direction. See **F6 help** in the tray for troubleshooting.
 

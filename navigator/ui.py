@@ -233,7 +233,7 @@ class Controller(QObject, ProfileActions):
         self.channel.zone_ready.connect(self.apply_zone, Qt.ConnectionType.QueuedConnection)
         self.expiry = QTimer(self)
         self.expiry.setSingleShot(True)
-        self.expiry.timeout.connect(self.clear)
+        self.expiry.timeout.connect(self.expire_bearing)
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.poll)
         self.tray = QSystemTrayIcon(icon(), self)
@@ -388,6 +388,7 @@ class Controller(QObject, ProfileActions):
             return self.message
         return {"busy": self.t("Разчитам надписите…", "Reading labels…"),
                 "focus": self.t("Активирай PoE 2 и натисни F6", "Focus PoE 2 and press F6"),
+                "expired": self.t("Посоката изтече · F6 за нова", "Bearing expired · F6 to refresh"),
                 "none": self.t("Не виждам търсения надпис", "No target label found"),
                 "centre": self.t("Целта е близо до центъра", "Target near map centre"),
                 "ambiguous": self.t("Няколко цели · виж менюто F6", "Multiple matches · see F6 menu"),
@@ -395,6 +396,12 @@ class Controller(QObject, ProfileActions):
                 "error": self.t("Грешка при OCR • виж README", "OCR failed · see README"),
                 "capture": self.t("Провери режима на прозореца", "Check game window mode"),
                 "": self.t("Tab · центрирай картата → F6", "Tab · centre map → F6")}[self.message]
+
+    def expire_bearing(self):
+        if self.angle is not None:
+            self.angle = None
+            self.message = "expired"
+            self.panel.update()
 
     def clear(self):
         self.generation += 1
@@ -485,7 +492,8 @@ class Controller(QObject, ProfileActions):
             self.message, self.angle = result
         else:
             self.message = result or "none"
-        self.expiry.start(7500)
+        if self.angle is not None:
+            self.expiry.start(7500)
         self.panel.update()
 
     def set_log(self):
@@ -552,8 +560,11 @@ class Controller(QObject, ProfileActions):
             "Press F6 once. If the hotkey is taken, close the conflicting app and restart Navigator.\n\n"
             "Wrong direction? Check the zone, quest and altar count. Choose a label under F6 target. "
             "Duplicate matches and targets near the centre leave the compass neutral. The arrow points to text, not a route.")
-        QMessageBox.information(None, "Navigator · F6", self.j.quest["title"] + "\n" +
-                                " / ".join(self.targets()) + "\n\n" + body)
+        labels = self.targets() if self.preview or self.j.pending() else []
+        zone = self.zone or self.t("неизвестна", "unknown")
+        details = [self.display_title(), self.t("Зона · ", "Area · ") + zone,
+                   self.t("Цел · ", "Target · ") + (" / ".join(labels) or "—"), self.status()]
+        QMessageBox.information(None, "Navigator · F6", "\n".join(details) + "\n\n" + body)
 
     def questions(self):
         from .questions import Questions

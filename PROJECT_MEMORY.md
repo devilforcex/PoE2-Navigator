@@ -231,3 +231,7 @@ One manual journal scan checks the combined catalogue to flag shared and other-a
 ## Journal target selection
 
 Confirmed Earning Passage by isolating right-side recognition results from the supplied image in memory. This was an offline check, not a live journal scan. Added explicit active-target selection in the journal transaction, including selection-only undo across restart. BG/EN tests cover cancel, save, invalidated selection and act boundaries.
+
+## F6 outcome lifetime
+
+Only successful bearings arm the 7.5 second timer. Expiry removes the angle and prompts a new manual scan. Neutral outcomes persist in memory until context reset. BG/EN tests check the help dialog, missing and ambiguous labels, centre, timeout, failure and target changes. Live validation remains open.
