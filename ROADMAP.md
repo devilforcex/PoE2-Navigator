@@ -2,9 +2,9 @@
 
 ## Resume here
 
-**Current priority: NAV-01.** The player reached Act 2. A missing F6 arrow was reported during Earning Passage. The tracker objective and visible map labels were different. The local fix has passed tests. Interactive acceptance remains open. If a live check is unavailable, review REL-01 and keep the live check open.
+**Current priority: NAV-01.** Retest the Act 2 landmark manually. Release remains on hold for NAV-01, NAV-02 and QA-01. If live checks are unavailable, work on ACT-01 source verification while keeping interactive acceptance open.
 
-Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMORY.md](PROJECT_MEMORY.md) and usage in [README.md](README.md). Desktop changes through PR #33 are on a stack of development branches. A passing check does not imply a merge or a running update.
+Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMORY.md](PROJECT_MEMORY.md) and usage in [README.md](README.md). Desktop changes through PR #36 were audited as a stack of development branches. A passing check does not imply a merge or a running update.
 
 ## How to maintain this list
 
@@ -29,6 +29,7 @@ Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMO
 | F-01 | Live F6 produced no arrow during Earning Passage. Neither configured later-stage label was visible. | Offline Checkpoint recognition succeeded. Retest under NAV-01. A landmark does not locate enemies. |
 | F-02 | Player reported wrong direction. A synthetic case joined words from separate OCR lines. | Regression fixed in #21. The original live cause remains unconfirmed under NAV-02. |
 | F-03 | Old quests appeared after entering Act 2. | Act selection and filters fixed in #17, #22 and #23. Verify live under JRN-01. |
+| F-04 | README installation pointed at a branch missing Act 2. | Corrected preview branch and added a startup fingerprint. Confirm actual fresh install in REL-02. |
 
 ## Blocked
 
@@ -47,7 +48,7 @@ Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMO
 | GEAR-01 | P1 | Compare two real PoB2 snapshots. Check same-name changes, conditional modifiers, extra socket formats, rune occupancy, skill groups, stat deltas, requirements and independent build undo. Distinguish imported values from calculations. |
 | TREE-01 | P1 | Verify Ranger links and patch compatibility against real allocations. Check Precision Salvo, Primal Sundering and Escape Velocity. Resolve weapon-specific sets before expanding recommendations. |
 | WEB-02b | P1 | Validate an authorized real hourly report separately from the synthetic WEB-02 checks. |
-| REL-01 | P1 | Review the stacked PRs, CI and release readiness. Document the tested revision and unresolved acceptance checks before release. |
+| REL-02 | P0 | Verify fresh installation and launch in a separate clean Windows environment. Check the preview fingerprint, single-instance lock, real restart and hotkey release. Recheck the PR stack before any merge. |
 | ACT-02 | P2 | Add subsequent campaign acts with stable IDs, bilingual steps, verified aliases, source notes and isolated progress. |
 | HUD-01 | P2 | Evaluate configurable hotkeys with conflict detection, rollback and restart tests. |
 | PERF-01 | P2 | Compare preparation, OCR, capture and UI latency on identical fixtures before and after performance changes. Measure median, p95, misses and wrong bearings. Check responsiveness during slow OCR and log rotation. |
@@ -56,6 +57,7 @@ Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMO
 
 | ID | Verified scope | Evidence |
 | --- | --- | --- |
+| REL-01 | Readiness review, decision to hold release | PRs #1–36 formed one continuous chain with passing checks through cc5f916. See project memory for test results and outstanding interactive gates. |
 | WEB-02 | Local browser check of the published build with synthetic hourly files | Two leagues and hours, duplicate rejection preserving results, search, clearing and narrow viewport widths passed |
 | WEB-03 | Desktop to local dashboard and back via JSON preview | Synthetic Act 2 character, Act 1 progress, altar count, filter and build survived reimport. Default profile export filenames ignored by Git. |
 | DATA-01a | Nullable character fields and no-character response | Independent review against GGG reference and 81 local tests including BG/EN partial, null, malformed and complete synthetic data |

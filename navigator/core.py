@@ -1,3 +1,4 @@
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -6,6 +7,19 @@ import sqlite3
 from .profiles import ProfileStore
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def preview_id(root=ROOT):
+    """Identify local application files independently of Git and user data."""
+    digest = hashlib.sha256()
+    for pattern in ("main.py", "navigator/*.py", "navigator/ocr.ps1", "data/*.json"):
+        for path in sorted(root.glob(pattern)):
+            digest.update(path.relative_to(root).as_posix().encode() + b"\0")
+            digest.update(path.read_bytes().replace(b"\r\n", b"\n") + b"\0")
+    return "0.1.1-preview.2 · " + digest.hexdigest()[:10]
+
+
+PREVIEW_ID = preview_id()
 DEFAULT_LOG = Path(r"D:\SteamLibrary\steamapps\common\Path of Exile 2\logs\Client.txt")
 ZONES = {
     "G1_town": "Clearfell Encampment", "G1_1": "The Riverbank", "G1_2": "Clearfell",

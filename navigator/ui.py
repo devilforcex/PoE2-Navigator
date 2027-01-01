@@ -10,7 +10,7 @@ from PySide6.QtWidgets import QApplication, QFileDialog, QMenu, QMessageBox, QSy
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox,
                                QLabel, QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout)
 from . import windows as win
-from .core import ACT2, DEFAULT_LOG, Journal, ROOT, ZoneTail
+from .core import ACT2, DEFAULT_LOG, Journal, PREVIEW_ID, ROOT, ZoneTail
 from .dialogs import HudDialog
 from .hud import HudSettings
 from .profile_ui import ProfileActions
@@ -237,7 +237,7 @@ class Controller(QObject, ProfileActions):
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.poll)
         self.tray = QSystemTrayIcon(icon(), self)
-        self.tray.setToolTip("PoE2 Navigator · 0.1.1-preview.1")
+        self.tray.setToolTip("PoE2 Navigator · " + PREVIEW_ID)
         self.menu = QMenu()
         self.menu.aboutToShow.connect(self.populate)
         self.tray.setContextMenu(self.menu)

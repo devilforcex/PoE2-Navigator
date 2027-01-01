@@ -8,8 +8,12 @@ A small, click-through journal for Acts 1 and 2 for a centred Path of Exile 2 ma
 
 1. Use Windows 11 x64, an existing standard CPython 3.13 x64 with venv and pip, Windows PowerShell 5.1 and Windows English OCR. No administrator access needed. The launcher checks D:\Python\Python313\python.exe first, then python.exe on PATH. It does not install Python, Windows features or system runtimes.
 2. Place the contents of this branch directly in D:\Vault\PoE2-Navigator. Install.cmd and README.md must be at that level. In an empty folder, a checkout from PowerShell also works:
-   
-       git clone --branch feature/review-profile-progress --single-branch https://github.com/devilforcex/PoE2-Navigator.git D:\Vault\PoE2-Navigator
+
+       git clone --branch docs/release-audit --single-branch https://github.com/devilforcex/PoE2-Navigator.git D:\Vault\PoE2-Navigator
+
+   This is the Act 2 preview branch. Do not clone over an existing installation. The tray tooltip includes a startup fingerprint of the application source and catalogues. Compare it with the following command from the project directory after an update. A mismatch means the running version needs a restart.
+
+       .\.venv\Scripts\python.exe -B -c "from navigator.core import preview_id; print(preview_id())"
 
 3. Double-click Install.cmd. The installer refuses other destinations. It creates .venv and .runtime/tmp, downloads hash-checked Windows wheels from PyPI, runs tests, and starts the program on success. PySide6-Essentials supplies QtCore, QtGui, QtTest and QtWidgets. No global installation, registry edit, startup task or PATH change. Close the app before reinstalling. The launcher opens Start.cmd for subsequent use.
 4. Choose whether to monitor Client.txt. The default Steam location is on D:. Right-click the compass in the notification area to select a different Client.txt or disable monitoring. Only area events are used. With logging disabled or unavailable, the journal remains usable.

@@ -93,6 +93,18 @@ class CoreTest(unittest.TestCase):
         self.assertEqual(reopened.quest["id"], "altars")
         self.assertEqual(reopened.active, active)
 
+    def test_preview_identity(self):
+        from navigator.core import preview_id
+        code = self.path / "main.py"
+        code.write_bytes(b"first\n")
+        initial = preview_id(self.path)
+        code.write_bytes(b"first\r\n")
+        (self.path / "journal.sqlite").write_bytes(b"synthetic")
+        self.assertEqual(preview_id(self.path), initial)
+        (self.path / "data").mkdir()
+        (self.path / "data/act2.json").write_bytes(b"[]")
+        self.assertNotEqual(preview_id(self.path), initial)
+
     def test_manual_act_reopen(self):
         file = self.path / "manual.sqlite"
         j = Journal(file)

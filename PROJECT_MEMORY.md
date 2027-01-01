@@ -267,3 +267,9 @@ Optional fields now accept null or absence. An explicit empty socket list shows 
 ## WEB-02 and WEB-03
 
 Local browser checks of Sites revision d74d8a0 used synthetic data only. Verified two hourly files, two leagues, duplicate-hour retention, no-match filter and clear. Document width matched scroll width at 383 and 416 CSS pixels. Desktop-generated profile imported into the browser. The JSON preview text passed desktop validation and matched the original after reimport in memory. No download or authenticated hosted session tested. Git now ignores default profile exports.
+
+## REL-01 release review
+
+Hold release. At review PRs #1 through #36 were open and mergeable, each with a successful check. Verified contiguous base/head OIDs and ancestry from origin/main through cc5f916. Independent startup review found the README clone branch 135220a lacked Act 2. Updated preview installation instructions and added a source/catalogue fingerprint excluding runtime data. No merge or release performed.
+
+Baseline cc5f916 passed 81 tests per scale. Synthetic F6 total median/p95 ms: 1017/1285 at 1x and 1057/1314 at 1.5x. Preview 2a7cbd97f7 passed 82 tests per scale, 979/1126 and 1019/1081 respectively. Each run passed 20/20. These are offscreen samples. Fresh install, actual restart, Windows hotkey smoke and manual live bearings remain unverified. Running Navigator was left untouched.
