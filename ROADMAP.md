@@ -32,6 +32,7 @@ Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMO
 | F-01 | Live F6 produced no arrow during Earning Passage. Neither configured later-stage label was visible. | Offline Checkpoint recognition succeeded. Retest under NAV-01. A landmark does not locate enemies. |
 | F-02 | Player reported wrong direction. A synthetic case joined words from separate OCR lines. | Regression fixed in #21. The original live cause remains unconfirmed under NAV-02. |
 | F-03 | Old quests appeared after entering Act 2. | Act selection and filters fixed in #17, #22 and #23. Verify live under JRN-01. |
+| F-07 | Initial Steam session endpoint returned 503. | #42 moved key preparation to install. Production session and login handoff passed. |
 | F-06 | Windows held the test working directory after the second process posted success. | QA-01c waits for the interpreter and venv launcher to exit before cleanup. |
 | F-05 | Reopening a completed quest from preview showed an unknown quest under active-only filtering. | Reproduced before JRN-01a. Verify live under JRN-01. |
 | F-04 | README installation pointed at a branch missing Act 2. | Corrected preview branch and added a startup fingerprint. Confirm actual fresh install in REL-02. |
@@ -40,7 +41,7 @@ Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMO
 
 | ID | Dependency | Resume when |
 | --- | --- | --- |
-| API-01 | GGG reported new registrations unavailable at last review. No approved client verified. | Recheck developer docs, terms and approval. Use OAuth with account:characters only after approval. Keep sync independent of navigation. |
+| API-01 | GGG still reports new applications unavailable. No approved client verified. Official character page linked in #42. | Recheck developer docs, terms and approval. Use OAuth with account:characters only after approval. Keep sync independent of navigation. |
 | API-02 | Automatic hourly exchange ingestion needs a compliant application identity and request path. | Confirm public API requirements, rate limits and allowed deployment architecture. Test completed hourly data and backoff. Keep local import available. |
 | WEB-01 | Hosted browser validation reached private sign-in. | Verify the authenticated deployment with owner access. Keep the existing Sites instance private. WEB-04 is a separate public deployment. Local browser verification is recorded separately. |
 
@@ -67,6 +68,7 @@ Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMO
 | REL-03 | Consolidate the desktop branch stack for main | All 37 remote development tips are ancestors of or equal to 0558c05. Installation instructions now use main. |
 | REL-01 | Readiness review, decision to hold release | PRs #1–36 formed one continuous chain with passing checks through cc5f916. See project memory for test results and outstanding interactive gates. |
 | WEB-02 | Local browser check of the published build with synthetic hourly files | Two leagues and hours, duplicate rejection preserving results, search, clearing and narrow viewport widths passed |
+| WEB-05 | Steam OpenID handoff and official character page | #41 and #42. Production redirects to Steam and exposes the official PoE 2 character link. User-approved sign-in still needs a live check. |
 | WEB-04 | Public desktop dashboard at [drusabot.pro](https://drusabot.pro) | PR #40 merged. Verified HTTPS, www redirect, requested title, blank profile and both act counts. No Hostinger changes. |
 | WEB-04a | Public static package for Acts 1 and 2 | Four files, verified 43 entries and Ranger data. Local browser opened a blank profile, switched from 24 to 19 records and displayed Earning Passage. |
 | WEB-03 | Desktop to local dashboard and back via JSON preview | Synthetic Act 2 character, Act 1 progress, altar count, filter and build survived reimport. Default profile export filenames ignored by Git. |
