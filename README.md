@@ -169,3 +169,7 @@ Hover over the tray icon for the running version. Choose Restart Navigator to re
 Earning Passage starts with the Hyenic Raiders tracker objective. It has no confirmed corresponding map label. Use F6 target to select a visible Checkpoint as a landmark only, or explicitly select Rathbreaker or The Ardura Caravan for later steps. Target selection resets on zone or quest changes and never marks progress.
 
 In journal review, set an entry to Active and pick it under Show after saving to change the HUD target. Only active quests in this act appear. The default keeps the current target if eligible. Save applies status and selection together. Cancel discards both and Undo restores the previous saved state.
+
+## Local GGG character response
+
+Characters and profiles > GGG API character · local JSON opens an existing authorized Get Character response (UTF-8, up to 4 MiB). Select the response wrapper containing character, not a token, profile backup or list of characters. This preview reads only the selected file. It does not authenticate, fetch, upload, update a profile or mark quests. It shows reported equipment, skills, socket counts, socketed item types, rune modifiers, passive IDs, specialisations and quest bonuses when present. Socket counts do not indicate availability. The [reference](https://www.pathofexile.com/developer/docs/reference) describes inventory as PoE1 only. Live account access requires a registered client and account:characters authorization. Check [registration availability](https://www.pathofexile.com/developer/docs) before pursuing it.

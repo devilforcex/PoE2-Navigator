@@ -8,6 +8,7 @@ import tempfile
 from PySide6.QtCore import QObject, QRunnable, Qt, QThreadPool, Signal
 from PySide6.QtWidgets import QDialog, QFileDialog, QInputDialog, QMessageBox
 from .builds import parse_build
+from .core import ROOT
 from .advice import ranger_review, socket_review, stat_review
 from .dialogs import BuildDialog, CharacterDialog
 from .profiles import MAX_BACKUP, profile_document, read_document
@@ -290,6 +291,24 @@ class ProfileActions:
             lines.extend(("", self.t("Завършени задачи: ", "Completed quests: ") + str(len(self.j.done))))
             CharacterDialog(self.t("Герой", "Character"), "\n".join(lines), self.t).exec()
 
+    def preview_character_json(self):
+        from .character_json import preview
+        if self.busy or self.reviewing or self.import_busy:
+            return
+        with self.modal():
+            title = self.t("Герой от GGG API · локален JSON", "GGG API character · local JSON")
+            path, _ = QFileDialog.getOpenFileName(None, title, str(ROOT), "JSON (*.json)",
+                                                  options=QFileDialog.Option.DontUseNativeDialog)
+            if not path:
+                return
+            try:
+                body = preview(Path(path), self.t)
+            except (OSError, ValueError, RecursionError):
+                self.message_box(title, self.t("Избери отговор Get Character до 4 MiB.",
+                                               "Select a Get Character response up to 4 MiB."))
+                return
+            CharacterDialog(title, body, self.t).exec()
+
     def compare_items(self):
         from .dialogs import CompareDialog
         if not self.busy and not self.reviewing:
@@ -322,6 +341,8 @@ class ProfileActions:
         menu.addSeparator()
         action(menu, self.t("Импорт на PoB2 код / линк…", "Import PoB2 code / link…"), self.import_build).setEnabled(not self.import_busy)
         can_import = not (self.busy or self.reviewing or self.import_busy)
+        action(menu, self.t("Герой от GGG API · локален JSON…", "GGG API character · local JSON…"),
+               self.preview_character_json).setEnabled(can_import)
         action(menu, self.t("Импорт на профил…", "Import profile…"), self.import_profile).setEnabled(can_import)
         action(menu, self.t("Преглед на задачи от JSON…", "Review quests from JSON…"),
                lambda: self.import_profile(journal_only=True)).setEnabled(can_import)

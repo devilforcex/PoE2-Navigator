@@ -235,3 +235,7 @@ Confirmed Earning Passage by isolating right-side recognition results from the s
 ## F6 outcome lifetime
 
 Only successful bearings arm the 7.5 second timer. Expiry removes the angle and prompts a new manual scan. Neutral outcomes persist in memory until context reset. BG/EN tests check the help dialog, missing and ambiguous labels, centre, timeout, failure and target changes. Live validation remains open.
+
+## Official character response preview
+
+Reviewed GGG developer documentation, reference and terms. New application processing unavailable at review time. Implemented offline, read-only Get Character preview. Synthetic BG/EN tests cover optional fields, malformed nodes and item data. No live API access or real response verified.

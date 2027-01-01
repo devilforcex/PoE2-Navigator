@@ -72,3 +72,7 @@ Three reference paths are available for Lightning Arrow. Validate in-game node l
 ## Repeatable F6 check
 
 Run python -B -m tests.benchmark_f6 in the project environment with QT_SCALE_FACTOR set to 1 and 1.5 in separate processes. Check 20 consecutive results per scale. The synthetic four-quadrant check passed at both scales. Live acceptance remains open.
+
+## Account integration
+
+Local Get Character JSON preview available. Verify with a consented real response. Recheck GGG registration and client approval before adding OAuth or any account requests.
