@@ -269,7 +269,6 @@ class GuiTest(unittest.TestCase):
 
     def test_act2_bearings(self):
         from navigator.ui import Controller
-        from unittest.mock import patch
         c = Controller(":memory:")
         self.addCleanup(c.close)
         c.choose(c.j.ids.index("a2_trail"))
@@ -279,12 +278,32 @@ class GuiTest(unittest.TestCase):
             self.assertEqual(c.targets(), [label])
             for lang in ("bg", "en"):
                 self.assertTrue(c.j.quest["guidance"][c.zone][lang])
-        c.choose(c.j.ids.index("a2_back_in_the_bottle"))
-        self.assertEqual(c.targets(), [])
-        with patch("navigator.ui.win.game_window") as window:
-            c.handle(6)
-            window.assert_not_called()
-        self.assertIn("F6", c.status())
+
+    def test_act2_unconfirmed_objectives_skip_capture(self):
+        from navigator.ui import Controller
+        c = Controller(":memory:")
+        self.addCleanup(c.close)
+        for key in ("a2_the_forgotten_prisoner", "a2_back_in_the_bottle"):
+            for c.lang in ("bg", "en"):
+                with self.subTest(key=key, lang=c.lang):
+                    c.choose(c.j.ids.index("a2_pass"))
+                    c.select_target("Checkpoint")
+                    c.choose(c.j.ids.index(key))
+                    self.assertEqual(c.targets(), [])
+                    self.assertIn("журнала" if c.lang == "bg" else "journal", c.description())
+                    with patch("navigator.ui.win.game_window") as window:
+                        c.handle(6)
+                        window.assert_not_called()
+                    self.assertIn("F6", c.status())
+                    self.assertFalse(c.j.done)
+
+    def test_act2_area_variants(self):
+        for name, codes in (("The Halani Gates", ("G2_3", "G2_3a", "G2_3s")),
+                            ("Deshar", ("G2_8", "G2_8a"))):
+            for code in codes:
+                with self.subTest(code=code):
+                    self.assertEqual(zone_line(f'Generating level 21 area "{code}"'), name)
+                    self.assertEqual(zone_line(f"You have entered {name}."), name)
 
     def test_restart_releases_lock_before_launch(self):
         import main

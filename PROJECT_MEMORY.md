@@ -277,3 +277,13 @@ Baseline cc5f916 passed 81 tests per scale. Synthetic F6 total median/p95 ms: 10
 ## REL-03 consolidation
 
 User requested consolidation on main and deletion of superseded branches. Verified 37 remote development tips reachable from 0558c05 with 40 commits beyond the original main. PR #37 CI passed. Preserve history by fast-forward and remove only verified merged refs. Live acceptance remains separate.
+
+## ACT-01 source and regression check
+
+The [Act 2 index](https://poe2db.tw/Act_2) lists all 18 distinct names used by the 21 configured area codes. Three Halani Gates entries and two Deshar entries do not prove the suffixes. Confirm codes with paired opt-in zone events before changing aliases.
+
+The eight extra prompts agree in scope with the index. The Trial of Time uses the Confluence, Ancient Beacons involves nearby monsters and The Runeseeker involves Runestones. Desert Omens and Ash and Bone depend on the journal's area list. A Call to Arms and Taming the Serpents point to Varric at the caravan. What Lies Sealed asks for a summon. Objective wording alone cannot establish visible map labels.
+
+[The Forgotten Prisoner](https://poe2db.tw/The_Forgotten_Prisoner) (KillTheTraitor) and [Back in the Bottle](https://poe2db.tw/Back_in_the_Bottle) (DjinnHunter) have no actionable steps in the checked entries. Keep both neutral until the journal and a matching visible label establish a target.
+
+84 tests passed at each of 100% and 150% offscreen after correcting a test literal damaged by shell encoding. New cases cover the five variant codes and both neutral quests after a manual landmark in both languages. These are synthetic inputs. Live NAV and ACT checks remain open.
