@@ -2,7 +2,7 @@
 
 ## Resume here
 
-**Current priority: NAV-01.** Restart into preview 4f9dca62bc for the active-filter fix and manually retest the Act 2 landmark. Windows HUD and key registration passed at both scales. The isolated tray action restored Act 2 in BG and EN. Release remains on hold for NAV-01, NAV-02 and QA-01. If live checks are unavailable, work on ACT-01 source verification while keeping interactive acceptance open.
+**Current priority: WEB-04.** Public deployment is waiting for hosting access. Keep the desktop catalogue at Acts 1 and 2. After deployment resume NAV-01. Restart into preview 4f9dca62bc for the active-filter fix and manually retest the Act 2 landmark. Windows HUD and key registration passed at both scales. The isolated tray action restored Act 2 in BG and EN. Release remains on hold for NAV-01, NAV-02 and QA-01. If live checks are unavailable, work on ACT-01 source verification while keeping interactive acceptance open.
 
 Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMORY.md](PROJECT_MEMORY.md) and usage in [README.md](README.md). The main branch is the installation source. Integration does not imply live acceptance.
 
@@ -42,7 +42,8 @@ Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMO
 | --- | --- | --- |
 | API-01 | GGG reported new registrations unavailable at last review. No approved client verified. | Recheck developer docs, terms and approval. Use OAuth with account:characters only after approval. Keep sync independent of navigation. |
 | API-02 | Automatic hourly exchange ingestion needs a compliant application identity and request path. | Confirm public API requirements, rate limits and allowed deployment architecture. Test completed hourly data and backoff. Keep local import available. |
-| WEB-01 | Hosted browser validation reached private sign-in. | Verify the authenticated deployment with owner access. Keep the site private. Local browser verification is recorded separately. |
+| WEB-04 | Public dashboard cutover awaits authenticated hosting access. The existing domain serves DrusaBot via Vercel. | Verify domain and hosting plan, retain rollback, preserve mail and bot services, then check HTTPS on root and www. |
+| WEB-01 | Hosted browser validation reached private sign-in. | Verify the authenticated deployment with owner access. Keep the existing Sites instance private. WEB-04 is a separate public deployment. Local browser verification is recorded separately. |
 
 ## Planned
 
@@ -51,7 +52,7 @@ Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMO
 | GEAR-01 | P1 | Compare two real PoB2 snapshots. Check same-name changes, conditional modifiers, extra socket formats, rune occupancy, skill groups, stat deltas, requirements and independent build undo. Distinguish imported values from calculations. |
 | TREE-01 | P1 | Verify Ranger links and patch compatibility against real allocations. Check Precision Salvo, Primal Sundering and Escape Velocity. Resolve weapon-specific sets before expanding recommendations. |
 | WEB-02b | P1 | Validate an authorized real hourly report separately from the synthetic WEB-02 checks. |
-| ACT-02 | P2 | Add subsequent campaign acts with stable IDs, bilingual steps, verified aliases, source notes and isolated progress. |
+| ACT-02 | Deferred by owner | Add subsequent campaign acts with stable IDs, bilingual steps, verified aliases, source notes and isolated progress. |
 | HUD-01 | P2 | Evaluate configurable hotkeys with conflict detection, rollback and restart tests. |
 | PERF-01 | P2 | Compare preparation, OCR, capture and UI latency on identical fixtures before and after performance changes. Measure median, p95, misses and wrong bearings. Check responsiveness during slow OCR and log rotation. |
 
@@ -67,6 +68,7 @@ Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMO
 | REL-03 | Consolidate the desktop branch stack for main | All 37 remote development tips are ancestors of or equal to 0558c05. Installation instructions now use main. |
 | REL-01 | Readiness review, decision to hold release | PRs #1–36 formed one continuous chain with passing checks through cc5f916. See project memory for test results and outstanding interactive gates. |
 | WEB-02 | Local browser check of the published build with synthetic hourly files | Two leagues and hours, duplicate rejection preserving results, search, clearing and narrow viewport widths passed |
+| WEB-04a | Public static package for Acts 1 and 2 | Four files, verified 43 entries and Ranger data. Local browser opened a blank profile, switched from 24 to 19 records and displayed Earning Passage. |
 | WEB-03 | Desktop to local dashboard and back via JSON preview | Synthetic Act 2 character, Act 1 progress, altar count, filter and build survived reimport. Default profile export filenames ignored by Git. |
 | DATA-01a | Nullable character fields and no-character response | Independent review against GGG reference and 81 local tests including BG/EN partial, null, malformed and complete synthetic data |
 | D-01 | Act 1 catalogue, BG/EN overlay, local profiles, opt-in zone events, progress undo, one-frame manual OCR and profile exchange | README and project memory, #1–16 |
