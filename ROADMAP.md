@@ -18,9 +18,12 @@ Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMO
 | ID | Priority | Work | Evidence still needed |
 | --- | --- | --- | --- |
 | QA-02 | P0 | Verify black/red HUD and F10 interactive panel in a real game session. | Check windowed/borderless focus, F10 conflict/close, click-through HUD, text fit at 100% and 150%, and F6 after returning focus. |
+| ACT-01 | P1 | Cross-check Act 2 area names and eight event prompts against [PoE2DB](https://poe2db.tw/Act_2). | Verify all 21 code mappings and encounter variants in English in game. Keep The Forgotten Prisoner and Back in the Bottle neutral pending actual objectives. |
 | DATA-01 | P1 | Validate the character response viewer with an authorized real export. | Nullable field implementation and synthetic checks passed (DATA-01a). Confirm real optional fields and socket formats without saving account data. |
+| JRN-01 | P0 | Validate manual journal recognition in both acts. Synthetic Windows OCR passed for all 39 unique titles. | Check live shared titles, partial lists, active-only filtering, explicit selection, cancellation and undo across restart. Never mark completion from travel. |
 | NAV-01 | P0 | Verify missing arrow fix in Act 2. Select Checkpoint as a landmark only. | Manual F6 with a visible isolated label on a centred Tab map. Compare expected and actual direction. Repeat without that label and confirm the explicit neutral reason. |
 | NAV-02 | P0 | Verify incorrect bearings independently. | Test town and Freythorn at 0 and 3 altars, duplicate labels, focus loss and panned map limitations. Reproduce mismatches before changing matching rules. |
+| REL-02 | P0 | Exercise install.py in a clean Windows runner and check the fresh HUD, fingerprint and single-instance lock. | Confirm interactive Install.cmd launch, real tray restart and hotkey release. Recheck PRs before merging. |
 | QA-01 | P0 | Validate the running Windows HUD and tray restart. | Complete the Windows checklist below and confirm one instance after restart. |
 
 ## Failed attempts and unresolved observations
@@ -30,28 +33,28 @@ Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMO
 | F-01 | Live F6 produced no arrow during Earning Passage. Neither configured later-stage label was visible. | Offline Checkpoint recognition succeeded. Retest under NAV-01. A landmark does not locate enemies. |
 | F-02 | Player reported wrong direction. A synthetic case joined words from separate OCR lines. | Regression fixed in #21. The original live cause remains unconfirmed under NAV-02. |
 | F-03 | Old quests appeared after entering Act 2. | Act selection and filters fixed in #17, #22 and #23. Verify live under JRN-01. |
+| F-07 | Initial Steam session endpoint returned 503. | #42 moved key preparation to install. Production session and login handoff passed. |
+| F-06 | Windows held the test working directory after the second process posted success. | QA-01c waits for the interpreter and venv launcher to exit before cleanup. |
+| F-05 | Reopening a completed quest from preview showed an unknown quest under active-only filtering. | Reproduced before JRN-01a. Verify live under JRN-01. |
 | F-04 | README installation pointed at a branch missing Act 2. | Corrected preview branch and added a startup fingerprint. Confirm actual fresh install in REL-02. |
 
 ## Blocked
 
 | ID | Dependency | Resume when |
 | --- | --- | --- |
-| API-01 | GGG reported new registrations unavailable at last review. No approved client verified. | Recheck developer docs, terms and approval. Use OAuth with account:characters only after approval. Keep sync independent of navigation. |
+| API-01 | GGG still reports new applications unavailable. No approved client verified. Official character page linked in #42. | Recheck developer docs, terms and approval. Use OAuth with account:characters only after approval. Keep sync independent of navigation. |
 | API-02 | Automatic hourly exchange ingestion needs a compliant application identity and request path. | Confirm public API requirements, rate limits and allowed deployment architecture. Test completed hourly data and backoff. Keep local import available. |
-| WEB-01 | Hosted browser validation reached private sign-in. | Verify the authenticated deployment with owner access. Keep the site private. Local browser verification is recorded separately. |
+| WEB-01 | Hosted browser validation reached private sign-in. | Verify the authenticated deployment with owner access. Keep the existing Sites instance private. WEB-04 is a separate public deployment. Local browser verification is recorded separately. |
 
 ## Planned
 
 | ID | Priority | Next deliverable and acceptance |
 | --- | --- | --- |
 | PERF-02 | P2 | Measure the new panel and existing OCR on the same fixtures before considering Rust. | Keep Python/Qt unless measurements justify a bounded native module; no rewrite is committed. |
-| JRN-01 | P0 | Validate manual full-window journal recognition in both acts. Check shared titles, partial lists, active-only filtering, explicit selection, cancellation and undo across restart. Never mark completion from travel. |
-| ACT-01 | P1 | Validate the 21 Act 2 area codes, eight event prompts and encounter variants against observed English labels. Resolve The Forgotten Prisoner and Back in the Bottle before adding bearings. |
 | GEAR-01 | P1 | Compare two real PoB2 snapshots. Check same-name changes, conditional modifiers, extra socket formats, rune occupancy, skill groups, stat deltas, requirements and independent build undo. Distinguish imported values from calculations. |
 | TREE-01 | P1 | Verify Ranger links and patch compatibility against real allocations. Check Precision Salvo, Primal Sundering and Escape Velocity. Resolve weapon-specific sets before expanding recommendations. |
 | WEB-02b | P1 | Validate an authorized real hourly report separately from the synthetic WEB-02 checks. |
-| REL-02 | P0 | Verify fresh installation and launch in a separate clean Windows environment. Check the preview fingerprint, single-instance lock, real restart and hotkey release. Recheck the PR stack before any merge. |
-| ACT-02 | P2 | Add subsequent campaign acts with stable IDs, bilingual steps, verified aliases, source notes and isolated progress. |
+| ACT-02 | Deferred by owner | Add subsequent campaign acts with stable IDs, bilingual steps, verified aliases, source notes and isolated progress. |
 | HUD-01 | P2 | Evaluate configurable hotkeys with conflict detection, rollback and restart tests. |
 | PERF-01 | P2 | Compare preparation, OCR, capture and UI latency on identical fixtures before and after performance changes. Measure median, p95, misses and wrong bearings. Check responsiveness during slow OCR and log rotation. |
 
@@ -61,9 +64,17 @@ Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMO
 | --- | --- | --- |
 | HUD-02 | Black/red passive HUD and manual F10 interactive panel | Offscreen Qt tests cover selection, manual completion, undo, toggle, layout and theme rendering. Real game acceptance remains QA-02. |
 | WEB-06 | Matching black/red website and opt-in profile handoff | Local Python/Node tests cover bounded UTF-8 fragments, rejection and file return path. Website deployment requires merge; no account sync. |
+| JRN-01a | Keep active-only navigation consistent when reopening a completed quest | Controller and database reopen tests cover partial selection, cancellation, save and undo in BG and EN. 87 tests per scale. |
+| QA-01b | Run full Windows smoke with Navigator closed | 16 cases per scale and F6-F9 registration passed. Start.cmd launched one instance afterward. |
+| REL-02a | Clean Windows installer and lock check | [Run 53192780266](https://github.com/devilforcex/PoE2-Navigator/actions/runs/53192780266) passed 87 tests, fresh Act 2 HUD and second-process rejection on 4f9dca62bc. |
+| QA-01c | Exercise native tray restart in a temporary profile | New process restored Act 2 and language, then released its lock in BG and EN. Global keys disabled. |
+| QA-01a | Native Windows HUD checks alongside a running instance | 32 cases passed with a blank profile and no hotkeys. Real restart and click-through remain under QA-01. |
 | REL-03 | Consolidate the desktop branch stack for main | All 37 remote development tips are ancestors of or equal to 0558c05. Installation instructions now use main. |
 | REL-01 | Readiness review, decision to hold release | PRs #1–36 formed one continuous chain with passing checks through cc5f916. See project memory for test results and outstanding interactive gates. |
 | WEB-02 | Local browser check of the published build with synthetic hourly files | Two leagues and hours, duplicate rejection preserving results, search, clearing and narrow viewport widths passed |
+| WEB-05 | Steam OpenID handoff and official character page | #41 and #42. Production redirects to Steam and exposes the official PoE 2 character link. User-approved sign-in still needs a live check. |
+| WEB-04 | Public desktop dashboard at [drusabot.pro](https://drusabot.pro) | PR #40 merged. Verified HTTPS, www redirect, requested title, blank profile and both act counts. No Hostinger changes. |
+| WEB-04a | Public static package for Acts 1 and 2 | Four files, verified 43 entries and Ranger data. Local browser opened a blank profile, switched from 24 to 19 records and displayed Earning Passage. |
 | WEB-03 | Desktop to local dashboard and back via JSON preview | Synthetic Act 2 character, Act 1 progress, altar count, filter and build survived reimport. Default profile export filenames ignored by Git. |
 | DATA-01a | Nullable character fields and no-character response | Independent review against GGG reference and 81 local tests including BG/EN partial, null, malformed and complete synthetic data |
 | D-01 | Act 1 catalogue, BG/EN overlay, local profiles, opt-in zone events, progress undo, one-frame manual OCR and profile exchange | README and project memory, #1–16 |
@@ -77,7 +88,8 @@ Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMO
 
 ## Windows acceptance checklist
 
-- [ ] With Navigator closed, run the project environment command `python -B -m tests.windows_smoke` on Windows 11. Repeat in a separate shell with `QT_SCALE_FACTOR=1.5`. It temporarily registers F6–F9.
+- [x] Run `python -B -m tests.windows_smoke --hud-only` at 100% and 150% with Navigator open.
+- [x] With Navigator closed, run the project environment command `python -B -m tests.windows_smoke` on Windows 11. Repeat in a separate shell with `QT_SCALE_FACTOR=1.5`. It temporarily registers F6–F9.
 - [ ] Check windowed and borderless modes at 100% and 150%, all corners, compact mode, opacity, click-through, language fallback, focus, hotkey conflicts and shutdown.
 - [ ] Verify manual F6 in both languages. Log expected vs actual direction and reason only. No frames, raw OCR, log lines or account data. Check absent targets, close-to-centre labels, rapid presses, F7/F9 and zone changes.
 - [ ] Before release rerun `python -B -m unittest discover -s tests` and `python -B -m tests.benchmark_f6` at both scales. Require 20 consecutive synthetic passes per scale and passing CI. Keep live evidence separate.
