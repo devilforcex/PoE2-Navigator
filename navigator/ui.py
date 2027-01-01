@@ -677,6 +677,25 @@ class Controller(QObject, ProfileActions):
 
             use_visible.clicked.connect(stage_visible)
         layout.addWidget(only)
+        follow = QComboBox()
+        follow.setObjectName("followQuest")
+        follow.setAccessibleName(t("Покажи след запис", "Show after saving"))
+
+        def refresh_follow():
+            selected = follow.currentData()
+            follow.clear()
+            follow.addItem(t("Без промяна на целта, ако е налична", "Keep current target if available"))
+            for item in rows:
+                if controls[item["id"]].currentIndex() == 1:
+                    follow.addItem(item["title"], item["id"])
+            follow.setCurrentIndex(max(0, follow.findData(selected)))
+            follow.setEnabled(follow.count() > 1)
+
+        for box in controls.values():
+            box.currentIndexChanged.connect(refresh_follow)
+        refresh_follow()
+        layout.addWidget(QLabel(t("Покажи след запис · активна задача", "Show after saving · active quest")))
+        layout.addWidget(follow)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Save | QDialogButtonBox.StandardButton.Cancel)
         buttons.button(QDialogButtonBox.StandardButton.Save).setText(t("Запази", "Save"))
         buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(t("Отказ", "Cancel"))
@@ -690,7 +709,12 @@ class Controller(QObject, ProfileActions):
             if dialog.exec() and not self.closed:
                 active = {k for k, box in controls.items() if box.currentIndex() == 1}
                 done = {k for k, box in controls.items() if box.currentIndex() == 2}
-                j.save_progress(done | (j.done - controls.keys()), active | (j.active - controls.keys()), only.isChecked())
+                previous = j.index
+                j.save_progress(done | (j.done - controls.keys()), active | (j.active - controls.keys()),
+                                only.isChecked(), follow=follow.currentData())
+                if previous != j.index:
+                    self.target = None
+                    self.boss = False
                 if j.quest["id"] not in j.pending():
                     self.choose(j.next_index())
                 self.preview = False

@@ -79,6 +79,20 @@ class CoreTest(unittest.TestCase):
                 self.assertTrue(q["boss"]["en"] and q["boss"]["bg"])
         self.assertEqual(len({(q["act"], q["title"]) for q in j.items}), 43)
 
+    def test_change_only_follow_and_undo(self):
+        file = self.path / "follow.sqlite"
+        j = Journal(file)
+        active = {"altars", "lute"}
+        j.save_progress(set(), active, True)
+        j.save_progress(set(), active, True, follow="lute")
+        j.close()
+        reopened = Journal(file)
+        self.addCleanup(reopened.close)
+        self.assertEqual(reopened.quest["id"], "lute")
+        self.assertTrue(reopened.undo_progress())
+        self.assertEqual(reopened.quest["id"], "altars")
+        self.assertEqual(reopened.active, active)
+
     def test_manual_act_reopen(self):
         file = self.path / "manual.sqlite"
         j = Journal(file)
@@ -522,6 +536,44 @@ class GuiTest(unittest.TestCase):
             review.assert_called_once_with({"The Lost Lute"})
             self.assertFalse(c.journal_scan)
             self.assertFalse(c.j.done)
+
+    def test_follow_active_after_journal(self):
+        from navigator.ui import Controller
+        from PySide6.QtWidgets import QDialog, QComboBox, QTableWidget
+        c = Controller(":memory:")
+        self.addCleanup(c.close)
+        c.set_act(2)
+        c.j.save_progress(set(), {"a2_pass", "altars"}, False)
+
+        def edit(dialog):
+            follow = dialog.findChild(QComboBox, "followQuest")
+            self.assertEqual(follow.findData("altars"), -1)
+            table = dialog.findChild(QTableWidget)
+            status = table.cellWidget(0, 1)
+            status.setCurrentIndex(1)
+            follow.setCurrentIndex(follow.findData("a2_water"))
+            self.assertEqual(follow.currentData(), "a2_water")
+            status.setCurrentIndex(2)
+            self.assertIsNone(follow.currentData())
+            status.setCurrentIndex(1)
+            follow.setCurrentIndex(follow.findData("a2_water"))
+            self.assertEqual(c.j.quest["id"], "a2_pass")
+            return save
+
+        for c.lang in ("bg", "en"):
+            for save in (False, True):
+                c.select_target("Checkpoint")
+                with patch.object(QDialog, "exec", edit):
+                    c.review({"The City of Seven Waters"})
+                if save:
+                    self.assertEqual(c.j.quest["id"], "a2_water")
+                    self.assertIsNone(c.target)
+                    self.assertIn("a2_water", c.j.active)
+                    c.undo_progress()
+                self.assertEqual(c.j.quest["id"], "a2_pass")
+                self.assertEqual(c.j.active, {"a2_pass", "altars"})
+        with self.assertRaises(ValueError):
+            c.j.save_progress(set(), c.j.active, False, follow="altars")
 
     def test_mixed_act_partial_journal(self):
         from navigator.ui import Controller

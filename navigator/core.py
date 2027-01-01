@@ -169,11 +169,17 @@ class Journal:
                 return idx
         return self.index
 
-    def save_progress(self, done, active, only_active):
+    def save_progress(self, done, active, only_active, *, follow=None):
         if done & active or not (done | active) <= set(self.ids):
             raise ValueError("Invalid quest states")
         progress = dict(self._progress, done=sorted(done), active=sorted(active), only_active=bool(only_active))
+        if follow is not None:
+            if follow not in active or follow not in self.act_ids:
+                raise ValueError("Follow requires an active quest in this act")
+            progress["selected"] = follow
         self.profiles.update(self.profile_id, progress, remember=True)
+        if follow is not None:
+            self.index = self.ids.index(follow)
         self._progress = progress
         self.done, self.active, self.only_active = done, active, only_active
 

@@ -158,7 +158,7 @@ class ProfileStore:
                 previous = self.db.execute("SELECT progress FROM profiles WHERE id=?", (key,)).fetchone()
                 if previous:
                     old = json.loads(previous[0])
-                    if any(old[k] != progress[k] for k in ("done", "active", "only_active")):
+                    if any(old[k] != progress[k] for k in ("done", "active", "only_active", "selected")):
                         self.db.execute("INSERT OR REPLACE INTO progress_undo VALUES(?,?)", (key, previous[0]))
             self.db.execute("UPDATE profiles SET progress=? WHERE id=?", (json.dumps(progress), key))
 

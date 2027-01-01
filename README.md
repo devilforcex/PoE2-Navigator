@@ -167,3 +167,5 @@ Map and journal recognition respect Windows OCR line boundaries. A shorter alias
 Hover over the tray icon for the running version. Choose Restart Navigator to reload local changes when idle. A restart closes the overlay and releases hotkeys and the instance lock before starting the same interpreter. Pending one-shot scans are discarded. Older versions require Quit followed by Start.cmd.
 
 Earning Passage starts with the Hyenic Raiders tracker objective. It has no confirmed corresponding map label. Use F6 target to select a visible Checkpoint as a landmark only, or explicitly select Rathbreaker or The Ardura Caravan for later steps. Target selection resets on zone or quest changes and never marks progress.
+
+In journal review, set an entry to Active and pick it under Show after saving to change the HUD target. Only active quests in this act appear. The default keeps the current target if eligible. Save applies status and selection together. Cancel discards both and Undo restores the previous saved state.

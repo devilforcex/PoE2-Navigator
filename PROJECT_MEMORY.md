@@ -227,3 +227,7 @@ The player reported no arrow. The supplied example showed the raider objective a
 ## Partial journal review
 
 One manual journal scan checks the combined catalogue to flag shared and other-act titles. The editable table stays act-specific. Additive staging skips ambiguous and completed entries and retains offscreen active quests. BG/EN tests cover cancel, save and undo using synthetic mixed lists. Live journal OCR unverified.
+
+## Journal target selection
+
+Confirmed Earning Passage by isolating right-side recognition results from the supplied image in memory. This was an offline check, not a live journal scan. Added explicit active-target selection in the journal transaction, including selection-only undo across restart. BG/EN tests cover cancel, save, invalidated selection and act boundaries.
