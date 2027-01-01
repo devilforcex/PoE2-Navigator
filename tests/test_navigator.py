@@ -424,6 +424,18 @@ class GuiTest(unittest.TestCase):
         self.assertEqual(c.zone, "Freythorn")
         self.assertEqual(c.generation, 1)
 
+    def test_journal_ocr_full_phrase_only(self):
+        from navigator.vision import visible_titles, label_spans
+        words = [dict(text=text, x=i*50, y=0, w=45, h=20, line=1)
+                 for i, text in enumerate(("Vimat", "Lies", "Sealed"))]
+        titles = ["What Lies Sealed"]
+        self.assertEqual(visible_titles(words, titles), set(titles))
+        self.assertFalse(visible_titles(words[1:], titles))
+        self.assertFalse(visible_titles(words, ["The Lost Lute"]))
+        self.assertFalse(list(label_spans(words, titles)))
+        words[-1]["line"] = 2
+        self.assertFalse(visible_titles(words, titles))
+
     def test_scan_pipeline(self):
         import numpy as np
         import cv2

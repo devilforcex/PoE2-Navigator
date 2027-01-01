@@ -277,3 +277,9 @@ Baseline cc5f916 passed 81 tests per scale. Synthetic F6 total median/p95 ms: 10
 ## REL-03 consolidation
 
 User requested consolidation on main and deletion of superseded branches. Verified 37 remote development tips reachable from 0558c05 with 40 commits beyond the original main. PR #37 CI passed. Preserve history by fast-forward and remove only verified merged refs. Live acceptance remains separate.
+
+## JRN-01 full-window recognition
+
+Run the project Python with `-B -m tests.journal_ocr` on native Windows Qt with English OCR. This opt-in test renders synthetic text in memory without capturing desktop pixels. Offscreen Qt rendered missing glyphs here, so the test checks the platform first.
+
+At 1280x720 Windows returned Vimat Lies Sealed instead of What Lies Sealed. Global thresholding failed four frames and removing the contrast adjustment failed two. A journal-only whole-phrase alias corrected the one baseline failure without relaxing map matching. All 14 frames passed at 1280x720 and 1920x1080 combined, including blank and mixed-act lists. The independent main-based branch passed 83 tests at each of 100% and 150%. Real game typography and live journal review remain unverified.
