@@ -200,3 +200,7 @@ Reproduced a false east bearing from adjacent Mawdun and Mine tokens on differen
 ## Act transitions
 
 Auto-advance now handles a later Act 2 event and defers during journal work. Manual mode persists per local profile. Synthetic tests cover repeated events, switching profiles, restart, travel back and an empty active filter. Live travel remains unverified.
+
+## Contextual Q&A
+
+Filtered default entries and stale map labels when F7 has no matches. Search includes hidden references with status. Confirmed BG/EN Act 2 empty selection, completed search, clearing search and missing label hints in the offscreen suite. 62 local tests passed.

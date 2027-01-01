@@ -101,7 +101,7 @@ This tool does not calculate the character's capped resistances.
 Open **Questions and answers** from the tray. The first entries describe
 the current quest, boss, logged area and F6 state when opened. Search for
 words such as `old quests`, `F6 arrow` or `Lost Lute` in any order.
-The remaining quest entries use the selected act catalogue. This is local keyword
+The default list follows the current act and F7 filter. Searching also includes completed and filtered entries from that act, with their saved status. Explicit previews stay visible. This is local keyword
 search. It does not submit queries, scan the screen or edit progress.
 Open it again after changing the selected target or quest.
 

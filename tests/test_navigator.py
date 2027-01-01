@@ -655,6 +655,28 @@ class GuiTest(unittest.TestCase):
             self.assertTrue(c.journal_scan)
             c.arm_journal()
 
+    def test_act2_question_filter(self):
+        from navigator.ui import Controller
+        from navigator.questions import Questions
+        c = Controller(":memory:")
+        self.addCleanup(c.close)
+        c.set_act(2)
+        c.j.save_progress({"a2_pass"}, {"altars"}, True)
+        for c.lang, state, empty in [("bg", "завършен", "Няма активни"), ("en", "done", "No active")]:
+            dialog = Questions(c)
+            output = dialog.output.toPlainText
+            self.assertIn(empty, output())
+            for stale in ("Rathbreaker", "Earning Passage", "Freythorn", "Mawdun Quarry"):
+                self.assertNotIn(stale, output())
+            dialog.search.setText("Earning Passage")
+            self.assertIn("Earning Passage · " + state, output())
+            dialog.search.clear()
+            self.assertNotIn("Rathbreaker", output())
+            self.assertEqual(c.j.done, {"a2_pass"})
+        c.choose(c.j.ids.index("a2_back_in_the_bottle"), preview=True)
+        dialog = Questions(c)
+        self.assertIn("No verified map label", dialog.output.toPlainText())
+
     def test_target_and_help(self):
         from navigator.ui import Controller
         c = Controller(":memory:")
