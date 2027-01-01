@@ -219,3 +219,7 @@ All 62 tests also passed with QT_SCALE_FACTOR=1.5. Offscreen Qt and scaled synth
 ## Tray restart
 
 Added a manual restart and preview version tooltip. Mock tests check busy guards, repeat requests, normal quit, lock release, launch arguments and failure messaging. Running game and older Navigator left untouched. Live restart remains unverified.
+
+## Earning Passage correction
+
+The player reported no arrow. The supplied example showed the raider objective and a visible Checkpoint, but neither configured later label. Local in-memory recognition located the landmark to the left. No frame or raw OCR retained. Separated initial guidance from manual landmarks and later targets. 65 local tests passed. Live F6 remains unverified.

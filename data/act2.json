@@ -5,15 +5,26 @@
     "title": "Earning Passage",
     "area": "Vastiri Outskirts",
     "targets": {
-      "*": [
-        "Rathbreaker",
-        "The Ardura Caravan"
-      ]
+      "*": []
     },
-    "bg": "Победи Rathbreaker и се върни при кервана. Говори със Sekhema Asala.",
-    "en": "Defeat Rathbreaker and return to the caravan. Speak with Sekhema Asala.",
+    "bg": "Намери и унищожи Hyenic Raiders във Vastiri Outskirts. Следвай текущата стъпка в журнала. После потърси Rathbreaker.",
+    "en": "Find and defeat the Hyenic Raiders in Vastiri Outskirts. Follow the tracker, then look for Rathbreaker.",
     "boss": null,
-    "kind": "quest"
+    "kind": "quest",
+    "manual_targets": {
+      "Rathbreaker": {
+        "bg": "Победи Rathbreaker. F6 търси само името му върху картата.",
+        "en": "Defeat Rathbreaker. F6 looks for his name on the map."
+      },
+      "The Ardura Caravan": {
+        "bg": "Върни се при кервана и говори със Sekhema Asala.",
+        "en": "Return to the caravan and speak with Sekhema Asala."
+      },
+      "Checkpoint": {
+        "bg": "Само за ориентация. Checkpoint е контролна точка и не показва къде са Hyenic Raiders.",
+        "en": "Landmark only. Checkpoint does not locate the Hyenic Raiders."
+      }
+    }
   },
   {
     "id": "a2_trail",

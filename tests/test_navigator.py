@@ -74,7 +74,7 @@ class CoreTest(unittest.TestCase):
         self.assertEqual(j.quest["id"], "altars")
         self.assertEqual(j.targets("Clearfell Encampment"), ["Waypoint"])
         for q in j.items:
-            self.assertTrue(q["bg"] and q["en"] and (q["targets"]["*"] or q["kind"] == "event"))
+            self.assertTrue(q["bg"] and q["en"] and (q["targets"]["*"] or q.get("manual_targets") or q["kind"] == "event"))
             if q["boss"]:
                 self.assertTrue(q["boss"]["en"] and q["boss"]["bg"])
         self.assertEqual(len({(q["act"], q["title"]) for q in j.items}), 43)
@@ -299,6 +299,24 @@ class GuiTest(unittest.TestCase):
             c.restart()
             quit_app.assert_called_once()
             self.assertTrue(c.restart_requested)
+
+    def test_passage_landmark(self):
+        from navigator.ui import Controller
+        c = Controller(":memory:")
+        self.addCleanup(c.close)
+        c.set_act(2)
+        for c.lang in ("bg", "en"):
+            c.select_target(None)
+            self.assertIn("Hyenic Raiders", c.description())
+            self.assertEqual(c.targets(), [])
+            self.assertIn("F6", c.status())
+            c.select_target("Checkpoint")
+            self.assertEqual(c.targets(), ["Checkpoint"])
+            self.assertIn("Checkpoint", c.description())
+            c.select_target("The Ardura Caravan")
+            self.assertIn("Sekhema Asala", c.description())
+            self.assertEqual(c.targets(), ["The Ardura Caravan"])
+            self.assertFalse(c.j.done)
 
     def test_act_startup(self):
         from navigator.ui import Controller

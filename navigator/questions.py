@@ -51,6 +51,9 @@ def answers(c):
                  "The next F6 scans the entire window. Hide private content or cancel the journal scan in the menu.")
     elif not selected:
         hint = title + " · " + t("Провери акта и филтъра в журнала.", "Check the act and journal filter.")
+    elif q.get("manual_targets") and not targets:
+        hint = t("Hyenic Raiders е цел от журнала. За проверка избери „Цел за F6“ → Checkpoint, ако надписът се вижда. Това е само ориентир.",
+                 "Hyenic Raiders is a tracker objective. To test a visible landmark, choose F6 target → Checkpoint. It does not locate the raiders.")
     elif not targets:
         hint = t("За тази задача няма потвърден надпис. Използвай журнала в играта.",
                  "No verified map label for this quest. Check the in-game journal.")

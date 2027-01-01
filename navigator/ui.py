@@ -352,9 +352,14 @@ class Controller(QObject, ProfileActions):
                               "Enter The Cultists’ Conquest. Start the last altar, defeat the King, use the Gembloom Skull, then speak to Finn.")
             return self.t("Потърси Ritual Altar до checkpoint. След всяка победа отбележи броя от иконата до часовника.",
                           "Find a Ritual Altar by a checkpoint. Set your cleared count from the tray after each ritual.")
+        manual = q.get("manual_targets", {})
+        if self.target in manual:
+            return manual[self.target][self.lang]
         return q.get("guidance", {}).get(self.zone, q)[self.lang]
 
     def available_targets(self):
+        if self.j.quest.get("manual_targets"):
+            return list(self.j.quest["manual_targets"])
         labels = self.j.targets(self.zone)
         if self.j.quest["id"] == "altars" and self.zone == "Freythorn":
             labels = labels[1:] if self.count == 3 else ["Ritual Altar"]
@@ -362,7 +367,9 @@ class Controller(QObject, ProfileActions):
 
     def targets(self):
         labels = self.available_targets()
-        return [self.target] if self.target in labels else labels
+        if self.target in labels:
+            return [self.target]
+        return [] if self.j.quest.get("manual_targets") else labels
 
     def select_target(self, label):
         self.target = label
@@ -374,6 +381,8 @@ class Controller(QObject, ProfileActions):
         if not self.message and not self.j.pending() and not self.preview:
             return self.t("Няма задачи · виж журнала", "No matches · check journal")
         if not self.message and not self.targets():
+            if self.j.quest.get("manual_targets"):
+                return self.t("Избери „Цел за F6“ от менюто", "Choose F6 target in tray")
             return self.t("Няма цел за F6 · виж журнала", "No F6 target · check journal")
         if self.angle is not None:
             return self.message
@@ -683,7 +692,12 @@ class Controller(QObject, ProfileActions):
         has_selection = self.preview or bool(self.j.pending())
         targets.setEnabled(has_selection and bool(self.available_targets()))
         for item in [None, *self.available_targets()]:
-            title = item or t("Всички надписи", "All labels")
+            if self.j.quest.get("manual_targets"):
+                title = item or t("Начална стъпка · без стрелка", "Initial step · no arrow")
+                if item == "Checkpoint":
+                    title += t(" · само ориентир", " · landmark only")
+            else:
+                title = item or t("Всички надписи", "All labels")
             add(targets, ("✓ " if item == self.target else "") + title, lambda item=item: self.select_target(item))
         add(menu, t("Помощ за F6", "F6 help"), self.help_f6)
         qa = menu.addAction(t("Въпроси и отговори…", "Questions and answers…"))

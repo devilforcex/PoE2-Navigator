@@ -165,3 +165,5 @@ For a Lightning Arrow Ranger, the character view can suggest the next node towar
 Map and journal recognition respect Windows OCR line boundaries. A shorter alias within the same matched label does not create a second target. Separate matches still suppress the arrow.
 
 Hover over the tray icon for the running version. Choose Restart Navigator to reload local changes when idle. A restart closes the overlay and releases hotkeys and the instance lock before starting the same interpreter. Pending one-shot scans are discarded. Older versions require Quit followed by Start.cmd.
+
+Earning Passage starts with the Hyenic Raiders tracker objective. It has no confirmed corresponding map label. Use F6 target to select a visible Checkpoint as a landmark only, or explicitly select Rathbreaker or The Ardura Caravan for later steps. Target selection resets on zone or quest changes and never marks progress.
