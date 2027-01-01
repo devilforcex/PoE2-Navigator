@@ -293,3 +293,9 @@ The eight extra prompts agree in scope with the index. The Trial of Time uses th
 [The Forgotten Prisoner](https://poe2db.tw/The_Forgotten_Prisoner) (KillTheTraitor) and [Back in the Bottle](https://poe2db.tw/Back_in_the_Bottle) (DjinnHunter) have no actionable steps in the checked entries. Keep both neutral until the journal and a matching visible label establish a target.
 
 84 tests passed at each of 100% and 150% offscreen after correcting a test literal damaged by shell encoding. New cases cover the five variant codes and both neutral quests after a manual landmark in both languages. These are synthetic inputs. Live NAV and ACT checks remain open.
+
+## QA-01a native Windows checks
+
+Preview b242626fd4 passed 16 isolated HUD cases per scale at Qt DPR 1 and 1.5. Verified visibility, quadrant, height, containment, native transparent and no-activate styles and 75% opacity for four corners, two layouts and both languages. The HUD-only command skips profile copying and global hotkey registration. The original process held the same lock before and after the test. Its start time predates the journal fix.
+
+Synthetic F6 passed 20/20 per scale without misses or wrong bearings. Median and p95 in milliseconds were 940.70 and 1003.34 at 1x, 964.27 and 1109.14 at 1.5x. The combined suite passed 85 tests per scale. Actual game focus, click-through, text fit, hotkey release, tray restart and real bearings remain open.

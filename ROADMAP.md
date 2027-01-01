@@ -2,7 +2,7 @@
 
 ## Resume here
 
-**Current priority: NAV-01.** Retest the Act 2 landmark manually. Release remains on hold for NAV-01, NAV-02 and QA-01. If live checks are unavailable, work on ACT-01 source verification while keeping interactive acceptance open.
+**Current priority: NAV-01.** Restart Navigator to load preview b242626fd4 before manually retesting the Act 2 landmark. Isolated HUD checks passed at both scales. Release remains on hold for NAV-01, NAV-02 and QA-01. If live checks are unavailable, work on ACT-01 source verification while keeping interactive acceptance open.
 
 Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMORY.md](PROJECT_MEMORY.md) and usage in [README.md](README.md). The main branch is the installation source. Integration does not imply live acceptance.
 
@@ -45,7 +45,6 @@ Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMO
 
 | ID | Priority | Next deliverable and acceptance |
 | --- | --- | --- |
-| ACT-01 | P1 | Validate the 21 Act 2 area codes, eight event prompts and encounter variants against observed English labels. Resolve The Forgotten Prisoner and Back in the Bottle before adding bearings. |
 | GEAR-01 | P1 | Compare two real PoB2 snapshots. Check same-name changes, conditional modifiers, extra socket formats, rune occupancy, skill groups, stat deltas, requirements and independent build undo. Distinguish imported values from calculations. |
 | TREE-01 | P1 | Verify Ranger links and patch compatibility against real allocations. Check Precision Salvo, Primal Sundering and Escape Velocity. Resolve weapon-specific sets before expanding recommendations. |
 | WEB-02b | P1 | Validate an authorized real hourly report separately from the synthetic WEB-02 checks. |
@@ -58,6 +57,7 @@ Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMO
 
 | ID | Verified scope | Evidence |
 | --- | --- | --- |
+| QA-01a | Native Windows HUD checks alongside a running instance | 32 cases passed with a blank profile and no hotkeys. Real restart and click-through remain under QA-01. |
 | REL-03 | Consolidate the desktop branch stack for main | All 37 remote development tips are ancestors of or equal to 0558c05. Installation instructions now use main. |
 | REL-01 | Readiness review, decision to hold release | PRs #1–36 formed one continuous chain with passing checks through cc5f916. See project memory for test results and outstanding interactive gates. |
 | WEB-02 | Local browser check of the published build with synthetic hourly files | Two leagues and hours, duplicate rejection preserving results, search, clearing and narrow viewport widths passed |
@@ -74,6 +74,7 @@ Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMO
 
 ## Windows acceptance checklist
 
+- [x] Run `python -B -m tests.windows_smoke --hud-only` at 100% and 150% with Navigator open.
 - [ ] With Navigator closed, run the project environment command `python -B -m tests.windows_smoke` on Windows 11. Repeat in a separate shell with `QT_SCALE_FACTOR=1.5`. It temporarily registers F6–F9.
 - [ ] Check windowed and borderless modes at 100% and 150%, all corners, compact mode, opacity, click-through, language fallback, focus, hotkey conflicts and shutdown.
 - [ ] Verify manual F6 in both languages. Log expected vs actual direction and reason only. No frames, raw OCR, log lines or account data. Check absent targets, close-to-centre labels, rapid presses, F7/F9 and zone changes.
