@@ -80,3 +80,5 @@ Local Get Character JSON preview available. Verify with a consented real respons
 Official PoE2 v7 tree comparison is available locally. Verify real links and patch compatibility before suggesting allocations from link differences.
 
 Official v7 route hints now require explicit matching patch selection. Validate real character links before expanding to additional classes.
+
+PoB2 import now supports explicit update with a one-step build restore. Validate real snapshot differences, including same-name equipment modifier changes.

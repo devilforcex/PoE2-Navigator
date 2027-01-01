@@ -7,7 +7,7 @@ import tempfile
 
 from PySide6.QtCore import QObject, QRunnable, Qt, QThreadPool, Signal
 from PySide6.QtWidgets import QDialog, QFileDialog, QInputDialog, QMessageBox
-from .builds import parse_build
+from .builds import build_changes, parse_build
 from .core import ROOT
 from .advice import ranger_review, socket_review, stat_review
 from .dialogs import BuildDialog, CharacterDialog
@@ -242,11 +242,28 @@ class ProfileActions:
                 self.accept_build(build, source.page)
 
     def accept_build(self, build, source):
-        details = self.t("Импортирането създава нов профил; текущият прогрес не се променя.",
-                         "Import creates a new profile; current progress stays unchanged.")
+        from PySide6.QtWidgets import QPushButton
+        store, key = self.j.profiles, self.j.profile_id
+        profile = store.get(key)
+        old = parse_build(profile["xml"]) if profile["xml"] else None
+        lines = [self.t("Текущ профил · ", "Current profile · ") + profile["name"],
+                 self.t("Обновяването пази задачите и една предишна версия на билда.",
+                        "Updating preserves quests and one previous build."), ""]
+        lines.extend(build_changes(old, build, self.t))
+        dialog = CharacterDialog("PoB2", "\n".join(lines), self.t)
+        for result, label in ((1, self.t("Нов профил…", "New profile…")),
+                              (2, self.t("Обнови текущия билд", "Update current build"))):
+            button = QPushButton(label)
+            button.setAutoDefault(False)
+            button.clicked.connect(lambda checked=False, result=result: dialog.done(result))
+            dialog.layout().insertWidget(result, button)
+        choice = dialog.exec()
+        if choice == 2:
+            store.update_build(key, build.xml, source)
+            return
+        if choice != 1:
+            return
         name = " ".join(x for x in (build.character_class or "PoE2", f"Lv {build.level}" if build.level else "") if x)
-        self.message_box("PoB2", "\n".join(filter(None, (build.character_class, build.ascendancy,
-            f"Level {build.level}" if build.level else "", details))))
         name = self.ask_name(name[:64])
         if name:
             try:
@@ -254,6 +271,16 @@ class ProfileActions:
                 self.change_profile(key)
             except ValueError as exc:
                 self.problem(exc)
+
+    def restore_build(self):
+        key = self.j.profile_id
+        with self.modal():
+            if QMessageBox.question(None, "PoB2", self.t(
+                    "Да върна ли версията отпреди последното обновяване на билда?",
+                    "Restore the state before the last build update?"),
+                    QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                    QMessageBox.StandardButton.No) == QMessageBox.StandardButton.Yes:
+                self.j.profiles.undo_build(key)
 
     def character_details(self):
         with self.modal():
@@ -347,6 +374,8 @@ class ProfileActions:
         menu.addSeparator()
         action(menu, self.t("Импорт на PoB2 код / линк…", "Import PoB2 code / link…"), self.import_build).setEnabled(not self.import_busy)
         can_import = not (self.busy or self.reviewing or self.import_busy)
+        action(menu, self.t("Отмени обновяването на билда", "Undo build update"),
+               self.restore_build).setEnabled(can_import and self.j.profiles.can_undo_build(self.j.profile_id))
         action(menu, self.t("Сравни пасивни дървета…", "Compare passive trees…"),
                self.compare_trees).setEnabled(can_import)
         action(menu, self.t("Герой от GGG API · локален JSON…", "GGG API character · local JSON…"),

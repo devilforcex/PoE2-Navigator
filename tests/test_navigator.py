@@ -845,6 +845,30 @@ class GuiTest(unittest.TestCase):
             c.select_target("Rathbreaker")
             self.assertEqual(c.message, "")
 
+    def test_build_update_dialog(self):
+        from navigator.ui import Controller
+        from navigator.dialogs import CharacterDialog
+        from navigator.builds import parse_build
+        from PySide6.QtWidgets import QPushButton
+        c = Controller(":memory:")
+        self.addCleanup(c.close)
+        key = c.j.profile_id
+        build = parse_build('<PathOfBuilding2><Build className="Ranger" level="14"/></PathOfBuilding2>')
+
+        def choose(dialog):
+            if save:
+                button = next(b for b in dialog.findChildren(QPushButton)
+                              if b.text() == c.t("Обнови текущия билд", "Update current build"))
+                button.click()
+            return dialog.result()
+
+        for c.lang in ("bg", "en"):
+            for save in (False, True):
+                with patch.object(CharacterDialog, "exec", choose):
+                    c.accept_build(build, "")
+                self.assertEqual(c.j.profiles.get(key)["xml"], build.xml if save else "")
+                self.assertEqual(c.j.profiles.undo_build(key), save)
+
     def test_tree_link_dialog(self):
         from navigator.dialogs import TreeDialog
         from PySide6.QtWidgets import QPlainTextEdit, QPushButton

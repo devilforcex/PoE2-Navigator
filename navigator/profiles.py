@@ -86,6 +86,8 @@ class ProfileStore:
             source TEXT NOT NULL DEFAULT '')""")
         db.execute("""CREATE TABLE IF NOT EXISTS progress_undo(
             profile_id TEXT PRIMARY KEY, progress TEXT NOT NULL)""")
+        db.execute("""CREATE TABLE IF NOT EXISTS build_undo(
+            profile_id TEXT PRIMARY KEY, build_xml TEXT NOT NULL, source TEXT NOT NULL)""")
         # Migrate the original single-profile data once. Keep legacy tables intact.
         if not db.execute("SELECT 1 FROM profiles LIMIT 1").fetchone():
             prefs = dict(db.execute("SELECT key,value FROM prefs"))
@@ -176,12 +178,40 @@ class ProfileStore:
             self.db.execute("DELETE FROM progress_undo WHERE profile_id=?", (key,))
         return True
 
+    def can_undo_build(self, key):
+        return bool(self.db.execute("SELECT 1 FROM build_undo WHERE profile_id=?", (key,)).fetchone())
+
+    def previous_build(self, key):
+        return self.db.execute("SELECT build_xml,source FROM build_undo WHERE profile_id=?", (key,)).fetchone()
+
+    def update_build(self, key, xml, source=""):
+        xml = parse_build(xml).xml
+        source = share_link(source).page if source else ""
+        old = self.get(key)
+        if (old["xml"], old["source"]) == (xml, source):
+            return False
+        with self.db:
+            self.db.execute("INSERT OR REPLACE INTO build_undo VALUES(?,?,?)",
+                            (key, old["xml"], old["source"]))
+            self.db.execute("UPDATE profiles SET build_xml=?,source=? WHERE id=?", (xml, source, key))
+        return True
+
+    def undo_build(self, key):
+        previous = self.previous_build(key)
+        if previous is None:
+            return False
+        with self.db:
+            self.db.execute("UPDATE profiles SET build_xml=?,source=? WHERE id=?", (*previous, key))
+            self.db.execute("DELETE FROM build_undo WHERE profile_id=?", (key,))
+        return True
+
     def delete(self, key):
         if len(self.list()) <= 1:
             raise ValueError("Keep at least one profile.")
         was_current = self.current() == key
         with self.db:
             self.db.execute("DELETE FROM profiles WHERE id=?", (key,))
+            self.db.execute("DELETE FROM build_undo WHERE profile_id=?", (key,))
             self.db.execute("DELETE FROM progress_undo WHERE profile_id=?", (key,))
         if was_current:
             self.select(self.list()[0][0])

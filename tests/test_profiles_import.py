@@ -20,6 +20,47 @@ XML = '<PathOfBuilding2><Build className="Ranger" ascendClassName="Deadeye" leve
 
 
 class BuildTest(unittest.TestCase):
+    def test_build_history(self):
+        from navigator.core import ROOT
+        with tempfile.TemporaryDirectory(dir=ROOT) as folder:
+            path = Path(folder) / "build.sqlite"
+            j = Journal(path)
+            key = j.create_profile("Ranger", xml=XML)
+            j.save_progress({"lute"}, {"altars"}, True)
+            before = j.profiles.get(key)["progress"]
+            updated = XML.replace('level="23"', 'level="25"')
+            self.assertTrue(j.profiles.update_build(key, updated))
+            self.assertFalse(j.profiles.update_build(key, updated))
+            j.close()
+            j = Journal(path)
+            try:
+                self.assertEqual(j.profiles.get(key)["progress"], before)
+                self.assertEqual(j.profiles.get(key)["xml"], updated)
+                self.assertTrue(j.profiles.undo_build(key))
+                self.assertEqual(j.profiles.get(key)["xml"], XML)
+                self.assertFalse(j.profiles.undo_build(key))
+                self.assertTrue(j.undo_progress())
+                self.assertFalse(j.done)
+                j.profiles.update_build(key, updated)
+                j.profiles.delete(key)
+                self.assertFalse(j.profiles.can_undo_build(key))
+            finally:
+                j.close()
+
+    def test_build_changes(self):
+        from navigator.builds import build_changes
+        xml = """<PathOfBuilding2><Build className="Ranger" level="23">
+        <PlayerStat stat="Life" value="210"/></Build>
+        <Tree activeSpec="1"><Spec nodes="63888" treeVersion="1_0"/></Tree>
+        <Items activeItemSet="1"><Item id="2">Old Bow</Item>
+        <ItemSet id="1"><Slot name="Weapon 1" itemId="2"/></ItemSet></Items>
+        </PathOfBuilding2>"""
+        new = xml.replace("210", "240").replace("63888", "63888,9275").replace("Old Bow", "New Bow")
+        for language in (0, 1):
+            changes = build_changes(parse_build(xml), parse_build(new), lambda bg, en: (bg, en)[language])
+            self.assertIn("Life · 210 → 240 (+30)", changes)
+            self.assertIn("Weapon 1 · Old Bow → New Bow", changes)
+            self.assertIn("9275", str(changes))
     def test_selected_armour_runes(self):
         xml = """<PathOfBuilding2><Build>
         <PlayerStat stat="FireResist" value="15"/><PlayerStat stat="ColdResist" value="24"/>

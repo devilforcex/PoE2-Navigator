@@ -247,3 +247,7 @@ Checked the GGG version 7 layout and official five-node example. Covered class m
 ## Official link route hints
 
 Checked Ranger integerId 2 in pinned PoB2 TreeData for 0_5 and 1_0 and the class encoding in PassiveSpec.lua. Tested all prefixes in both languages and missing patch, gap, set and class guards. No live allocation tested.
+
+## Build progress
+
+Added explicit update alongside new profile import, with one local build restore slot independent of journal undo. BG/EN offscreen tests cover initial assignment and cancel. Synthetic tests cover reopen, duplicate update, separate journal undo, deletion, stats, equipment names and passive changes.

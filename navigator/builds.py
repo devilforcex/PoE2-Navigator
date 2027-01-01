@@ -135,6 +135,48 @@ class Build:
                 "tree": tree, "stats": player_stats(root.find("Build"))}
 
 
+def build_changes(previous, current, t):
+    def identity(build):
+        return " · ".join(filter(None, (build.character_class, build.ascendancy,
+                                       f"Lv {build.level}" if build.level else ""))) or "—"
+
+    result = [t("Нов билд", "New build") + " · " + identity(current)]
+    if not previous:
+        return result
+    result.insert(0, t("Стар билд", "Previous build") + " · " + identity(previous))
+    a, b = previous.overview(), current.overview()
+    result.append(t("Сравнени са само наличните данни от двата импорта.",
+                    "Only reported data from both imports is compared."))
+    for key in sorted(a["stats"].keys() & b["stats"].keys()):
+        x, y = a["stats"][key], b["stats"][key]
+        if x != y:
+            result.append(f"{key} · {x:g} → {y:g} ({y-x:+g})")
+    left, right = a["tree"], b["tree"]
+    if left and right and left["version"] and left["version"] == right["version"] and not (
+            left["specialised"] or right["specialised"]):
+        for heading, nodes in ((t("Добавени възли", "Added nodes"), right["nodes"] - left["nodes"]),
+                               (t("Премахнати възли", "Removed nodes"), left["nodes"] - right["nodes"])):
+            if nodes:
+                result.append(f"{heading} ({len(nodes)}) · " + ", ".join(map(str, sorted(nodes))))
+    else:
+        result.append(t("Дърветата не могат да се сравнят надеждно.", "Trees cannot be compared reliably."))
+    old, new = dict(a["equipment"]), dict(b["equipment"])
+    for slot in sorted(old.keys() & new.keys()):
+        if old[slot] != new[slot]:
+            result.append(f"{slot} · {old[slot]} → {new[slot]}")
+        if a["sockets"].get(slot) != b["sockets"].get(slot):
+            result.append(slot + t(" · провери променените сокети", " · check changed sockets"))
+    if not (a["truncated"] or b["truncated"]):
+        def groups(view):
+            return {" + ".join(name + (" " + level if level else "") for name, level in zip(names, levels))
+                    for names, levels in zip(view["skills"], view["gem_levels"])}
+        before, after = groups(a), groups(b)
+        if before and after:
+            result.extend("− " + group for group in sorted(before - after))
+            result.extend("+ " + group for group in sorted(after - before))
+    return result
+
+
 def parse_build(value: str) -> Build:
     """Accept an unmodified PoB2 XML document or its compressed share code."""
     if not isinstance(value, str) or len(value) > MAX_INPUT:
