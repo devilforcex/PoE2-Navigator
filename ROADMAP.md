@@ -22,7 +22,7 @@ Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMO
 | JRN-01 | P0 | Validate manual journal recognition in both acts. Synthetic Windows OCR passed for all 39 unique titles. | Check live shared titles, partial lists, active-only filtering, explicit selection, cancellation and undo across restart. Never mark completion from travel. |
 | NAV-01 | P0 | Verify missing arrow fix in Act 2. Select Checkpoint as a landmark only. | Manual F6 with a visible isolated label on a centred Tab map. Compare expected and actual direction. Repeat without that label and confirm the explicit neutral reason. |
 | NAV-02 | P0 | Verify incorrect bearings independently. | Test town and Freythorn at 0 and 3 altars, duplicate labels, focus loss and panned map limitations. Reproduce mismatches before changing matching rules. |
-| REL-02 | P0 | Exercise install.py in a clean Windows runner and check the fresh HUD, fingerprint and single-instance lock. | Confirm CI, interactive Install.cmd launch, real tray restart and hotkey release. Recheck PRs before merging. |
+| REL-02 | P0 | Exercise install.py in a clean Windows runner and check the fresh HUD, fingerprint and single-instance lock. | Confirm interactive Install.cmd launch, real tray restart and hotkey release. Recheck PRs before merging. |
 | QA-01 | P0 | Validate the running Windows HUD and tray restart. | Complete the Windows checklist below and confirm one instance after restart. |
 
 ## Failed attempts and unresolved observations
@@ -60,6 +60,7 @@ Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMO
 | --- | --- | --- |
 | JRN-01a | Keep active-only navigation consistent when reopening a completed quest | Controller and database reopen tests cover partial selection, cancellation, save and undo in BG and EN. 87 tests per scale. |
 | QA-01b | Run full Windows smoke with Navigator closed | 16 cases per scale and F6-F9 registration passed. Start.cmd launched one instance afterward. |
+| REL-02a | Clean Windows installer and lock check | [Run 53192780266](https://github.com/devilforcex/PoE2-Navigator/actions/runs/53192780266) passed 87 tests, fresh Act 2 HUD and second-process rejection on 4f9dca62bc. |
 | QA-01a | Native Windows HUD checks alongside a running instance | 32 cases passed with a blank profile and no hotkeys. Real restart and click-through remain under QA-01. |
 | REL-03 | Consolidate the desktop branch stack for main | All 37 remote development tips are ancestors of or equal to 0558c05. Installation instructions now use main. |
 | REL-01 | Readiness review, decision to hold release | PRs #1–36 formed one continuous chain with passing checks through cc5f916. See project memory for test results and outstanding interactive gates. |
