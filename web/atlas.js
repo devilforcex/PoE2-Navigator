@@ -182,7 +182,7 @@ function buildView(data){
   add(a,"b","Запазени показатели в PoB2");
   const grid=add(a,"div","");grid.style.cssText="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:16px 0";
   for(const [key,value] of data.stats){
-   const card=add(grid,"div","");card.style.cssText="background:#1b3031;border-radius:8px;padding:14px";
+   const card=add(grid,"div","");card.style.cssText="background:#28191f;border-radius:8px;padding:14px";
    add(card,"span",key);add(card,"strong",value+(/Resist$|HitChance/.test(key)?"%":""));
   }
  }

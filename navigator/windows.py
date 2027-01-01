@@ -33,7 +33,7 @@ free = bind(gdi, "DeleteDC", I, P)
 register = bind(user, "RegisterHotKey", I, P, I, w.UINT, w.UINT)
 unregister = bind(user, "UnregisterHotKey", I, P, I)
 HOTKEY = 0x0312
-KEYS = {1000+n: n for n in range(6, 10)}
+KEYS = {1000+n: n for n in range(6, 11)}
 
 
 class Monitor(c.Structure):

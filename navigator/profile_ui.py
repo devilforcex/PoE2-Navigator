@@ -356,6 +356,7 @@ class ProfileActions:
                 CompareDialog(self.t, stats).exec()
 
     def profile_menu(self, menu):
+        from .site_link import open_site
         def action(parent, title, fn):
             item = parent.addAction(title)
             item.triggered.connect(lambda checked=False: fn())
@@ -384,4 +385,6 @@ class ProfileActions:
         action(menu, self.t("Преглед на задачи от JSON…", "Review quests from JSON…"),
                lambda: self.import_profile(journal_only=True)).setEnabled(can_import)
         action(menu, self.t("Експорт на профил…", "Export profile…"), self.export_profile)
+        action(menu, self.t("Отвори сайта…", "Open website…"), lambda: open_site(self))
+        action(menu, self.t("Профил към сайта…", "Send profile to website…"), lambda: open_site(self, with_profile=True)).setEnabled(can_import)
         action(menu, self.t("Експорт на PoB2 код…", "Export PoB2 code…"), self.export_build)

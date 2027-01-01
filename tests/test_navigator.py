@@ -269,7 +269,6 @@ class GuiTest(unittest.TestCase):
 
     def test_act2_bearings(self):
         from navigator.ui import Controller
-        from unittest.mock import patch
         c = Controller(":memory:")
         self.addCleanup(c.close)
         c.choose(c.j.ids.index("a2_trail"))
@@ -279,12 +278,32 @@ class GuiTest(unittest.TestCase):
             self.assertEqual(c.targets(), [label])
             for lang in ("bg", "en"):
                 self.assertTrue(c.j.quest["guidance"][c.zone][lang])
-        c.choose(c.j.ids.index("a2_back_in_the_bottle"))
-        self.assertEqual(c.targets(), [])
-        with patch("navigator.ui.win.game_window") as window:
-            c.handle(6)
-            window.assert_not_called()
-        self.assertIn("F6", c.status())
+
+    def test_act2_unconfirmed_objectives_skip_capture(self):
+        from navigator.ui import Controller
+        c = Controller(":memory:")
+        self.addCleanup(c.close)
+        for key in ("a2_the_forgotten_prisoner", "a2_back_in_the_bottle"):
+            for c.lang in ("bg", "en"):
+                with self.subTest(key=key, lang=c.lang):
+                    c.choose(c.j.ids.index("a2_pass"))
+                    c.select_target("Checkpoint")
+                    c.choose(c.j.ids.index(key))
+                    self.assertEqual(c.targets(), [])
+                    self.assertIn("журнала" if c.lang == "bg" else "journal", c.description())
+                    with patch("navigator.ui.win.game_window") as window:
+                        c.handle(6)
+                        window.assert_not_called()
+                    self.assertIn("F6", c.status())
+                    self.assertFalse(c.j.done)
+
+    def test_act2_area_variants(self):
+        for name, codes in (("The Halani Gates", ("G2_3", "G2_3a", "G2_3s")),
+                            ("Deshar", ("G2_8", "G2_8a"))):
+            for code in codes:
+                with self.subTest(code=code):
+                    self.assertEqual(zone_line(f'Generating level 21 area "{code}"'), name)
+                    self.assertEqual(zone_line(f"You have entered {name}."), name)
 
     def test_restart_releases_lock_before_launch(self):
         import main
@@ -424,6 +443,18 @@ class GuiTest(unittest.TestCase):
         self.assertEqual(c.zone, "Freythorn")
         self.assertEqual(c.generation, 1)
 
+    def test_journal_ocr_full_phrase_only(self):
+        from navigator.vision import visible_titles, label_spans
+        words = [dict(text=text, x=i*50, y=0, w=45, h=20, line=1)
+                 for i, text in enumerate(("Vimat", "Lies", "Sealed"))]
+        titles = ["What Lies Sealed"]
+        self.assertEqual(visible_titles(words, titles), set(titles))
+        self.assertFalse(visible_titles(words[1:], titles))
+        self.assertFalse(visible_titles(words, ["The Lost Lute"]))
+        self.assertFalse(list(label_spans(words, titles)))
+        words[-1]["line"] = 2
+        self.assertFalse(visible_titles(words, titles))
+
     def test_scan_pipeline(self):
         import numpy as np
         import cv2
@@ -467,11 +498,14 @@ class GuiTest(unittest.TestCase):
                 for count in range(4):
                     c.set_count(count)
                     image = c.panel.grab().toImage()
-                    ratio = scale * image.devicePixelRatio()
-                    w = int(c.panel.width()/scale)
+                    from navigator.hud_paint import layout_size
+                    base_w, base_h = layout_size(c.hud)
+                    ratio = min(c.panel.width()/base_w, c.panel.height()/base_h) * image.devicePixelRatio()
                     for i in range(3):
-                        color = image.pixelColor(round((w-160+i*20)*ratio), round(84*ratio))
-                        self.assertEqual(color, QColor(GOLD if i < count else "#574a37"))
+                        from navigator.hud_paint import altar_segments
+                        x, y = altar_segments(420)[i]
+                        color = image.pixelColor(round((x+4)*ratio), round((y+2)*ratio))
+                        self.assertEqual(color, QColor(GOLD if i < count else "#4b252a"))
 
     def test_overlay(self):
         from navigator.ui import Controller, Qt
@@ -515,7 +549,7 @@ class GuiTest(unittest.TestCase):
         actions = Actions(owner)
         with patch.object(windows, "register", return_value=True) as register, patch.object(windows, "unregister") as release:
             actions.start()
-            self.assertEqual(register.call_count, 4)
+            self.assertEqual(register.call_count, len(windows.KEYS))
             for key, n in windows.KEYS.items():
                 register.assert_any_call(None, key, 0x4000, 0x70+n-1)
                 msg = ctypes.wintypes.MSG()
@@ -524,7 +558,7 @@ class GuiTest(unittest.TestCase):
                 self.assertTrue(handled)
                 owner.handle.assert_called_with(n)
             actions.close()
-            self.assertEqual(release.call_count, 4)
+            self.assertEqual(release.call_count, len(windows.KEYS))
 
     def test_journal_scan(self):
         from navigator.ui import Controller
@@ -548,6 +582,69 @@ class GuiTest(unittest.TestCase):
             review.assert_called_once_with({"The Lost Lute"})
             self.assertFalse(c.journal_scan)
             self.assertFalse(c.j.done)
+
+    def test_reopen_preview_respects_active_filter_across_restart(self):
+        from navigator.ui import Controller
+        from contextlib import closing
+        with tempfile.TemporaryDirectory(dir=ROOT) as folder:
+            for lang in ("bg", "en"):
+                db = Path(folder) / f"{lang}.sqlite"
+                with closing(Controller(db)) as c:
+                    c.lang = lang
+                    c.set_act(2)
+                    c.j.save_progress({"a2_water"}, {"a2_pass", "altars"}, True)
+                    c.choose(c.j.ids.index("a2_water"), preview=True)
+                    c.toggle_complete()
+                    self.assertEqual(c.j.quest["id"], "a2_pass")
+                    self.assertFalse(c.j.done)
+                    self.assertEqual(c.j.active, {"a2_pass", "altars"})
+                with closing(Controller(db)) as c:
+                    self.assertEqual(c.j.quest["id"], "a2_pass")
+                    c.undo_progress()
+                    self.assertEqual(c.j.done, {"a2_water"})
+                    self.assertTrue(c.j.only_active)
+                    self.assertEqual(c.j.quest["id"], "a2_pass")
+                with closing(Controller(db)) as c:
+                    self.assertEqual(c.j.done, {"a2_water"})
+                    self.assertEqual(c.j.active, {"a2_pass", "altars"})
+                    self.assertEqual(c.j.quest["id"], "a2_pass")
+
+    def test_partial_journal_follow_and_undo_after_restart(self):
+        from contextlib import closing
+        from PySide6.QtWidgets import QComboBox, QDialog, QPushButton
+        from navigator.ui import Controller
+
+        def review(dialog):
+            title = c.t("Добави разпознатите без замяна", "Add matches without replacing")
+            next(b for b in dialog.findChildren(QPushButton) if b.text() == title).click()
+            follow = dialog.findChild(QComboBox, "followQuest")
+            follow.setCurrentIndex(follow.findData("a2_water"))
+            self.assertEqual(follow.currentData(), "a2_water")
+            return save
+
+        with tempfile.TemporaryDirectory(dir=ROOT) as folder:
+            for lang in ("bg", "en"):
+                db = Path(folder) / f"{lang}.sqlite"
+                with closing(Controller(db)) as c:
+                    c.set_act(2)
+                    c.j.save_progress({"a2_ivory"}, {"a2_pass", "altars"}, True)
+                for save in (False, True):
+                    with closing(Controller(db)) as c:
+                        c.lang = lang
+                        with patch.object(QDialog, "exec", review):
+                            c.review({"The City of Seven Waters", "A Theft of Ivory",
+                                      "The Trail of Corruption", "The Lost Lute"})
+                    with closing(Controller(db)) as c:
+                        self.assertEqual(c.j.quest["id"], "a2_water" if save else "a2_pass")
+                        self.assertEqual(c.j.done, {"a2_ivory"})
+                        self.assertTrue(c.j.only_active)
+                        self.assertEqual(c.j.active, {"altars", "a2_pass"} | ({"a2_water"} if save else set()))
+                        if save:
+                            c.undo_progress()
+                with closing(Controller(db)) as c:
+                    self.assertEqual(c.j.quest["id"], "a2_pass")
+                    self.assertEqual(c.j.active, {"altars", "a2_pass"})
+                    self.assertEqual(c.j.done, {"a2_ivory"})
 
     def test_follow_active_after_journal(self):
         from navigator.ui import Controller

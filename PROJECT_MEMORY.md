@@ -277,3 +277,77 @@ Baseline cc5f916 passed 81 tests per scale. Synthetic F6 total median/p95 ms: 10
 ## REL-03 consolidation
 
 User requested consolidation on main and deletion of superseded branches. Verified 37 remote development tips reachable from 0558c05 with 40 commits beyond the original main. PR #37 CI passed. Preserve history by fast-forward and remove only verified merged refs. Live acceptance remains separate.
+
+## JRN-01 full-window recognition
+
+Run the project Python with `-B -m tests.journal_ocr` on native Windows Qt with English OCR. This opt-in test renders synthetic text in memory without capturing desktop pixels. Offscreen Qt rendered missing glyphs here, so the test checks the platform first.
+
+At 1280x720 Windows returned Vimat Lies Sealed instead of What Lies Sealed. Global thresholding failed four frames and removing the contrast adjustment failed two. A journal-only whole-phrase alias corrected the one baseline failure without relaxing map matching. All 14 frames passed at 1280x720 and 1920x1080 combined, including blank and mixed-act lists. The independent main-based branch passed 83 tests at each of 100% and 150%. Real game typography and live journal review remain unverified.
+
+## ACT-01 source and regression check
+
+The [Act 2 index](https://poe2db.tw/Act_2) lists all 18 distinct names used by the 21 configured area codes. Three Halani Gates entries and two Deshar entries do not prove the suffixes. Confirm codes with paired opt-in zone events before changing aliases.
+
+The eight extra prompts agree in scope with the index. The Trial of Time uses the Confluence, Ancient Beacons involves nearby monsters and The Runeseeker involves Runestones. Desert Omens and Ash and Bone depend on the journal's area list. A Call to Arms and Taming the Serpents point to Varric at the caravan. What Lies Sealed asks for a summon. Objective wording alone cannot establish visible map labels.
+
+[The Forgotten Prisoner](https://poe2db.tw/The_Forgotten_Prisoner) (KillTheTraitor) and [Back in the Bottle](https://poe2db.tw/Back_in_the_Bottle) (DjinnHunter) have no actionable steps in the checked entries. Keep both neutral until the journal and a matching visible label establish a target.
+
+84 tests passed at each of 100% and 150% offscreen after correcting a test literal damaged by shell encoding. New cases cover the five variant codes and both neutral quests after a manual landmark in both languages. These are synthetic inputs. Live NAV and ACT checks remain open.
+
+## QA-01a native Windows checks
+
+Preview b242626fd4 passed 16 isolated HUD cases per scale at Qt DPR 1 and 1.5. Verified visibility, quadrant, height, containment, native transparent and no-activate styles and 75% opacity for four corners, two layouts and both languages. The HUD-only command skips profile copying and global hotkey registration. The original process held the same lock before and after the test. Its start time predates the journal fix.
+
+Synthetic F6 passed 20/20 per scale without misses or wrong bearings. Median and p95 in milliseconds were 940.70 and 1003.34 at 1x, 964.27 and 1109.14 at 1.5x. The combined suite passed 85 tests per scale. Actual game focus, click-through, text fit, hotkey release, tray restart and real bearings remain open.
+Follow-up QA-01b: after the earlier instance exited, full Windows 11 smoke passed all 16 cases at each scale. F6-F9 registered in both processes and cleanup ran. Start.cmd then launched one Navigator process chain with a live lock owner. This was a cold launch, not a tray restart. Actual F6 input remains manual.
+JRN-01a preview 4f9dca62bc. Before the fix a reopened City of Seven Waters remained visible instead of Earning Passage under active-only filtering. Selection now uses the same pending set as F7. File-backed controller tests reopen the database after cancellation, explicit selection and undo with mixed-act titles in both languages. All 87 tests passed at 1x and 1.5x. The dialog acceptance result is mocked. Live F6 and tray restart remain open.
+REL-02: CI now exports tracked files to an absent installation directory on its disposable Windows runner and invokes install.py directly. Local tests.install_smoke passed on the existing environment with an isolated profile, offscreen Act 2 HUD, preview 4f9dca62bc and real second-process lock rejection. Message boxes are mocked in the child. No interactive first-run prompt, tray restart or hotkey release claim.
+REL-02a Windows run 53192780266 confirmed install.py completed all 87 tests, dependency imports, offscreen HUD and duplicate rejection on preview 4f9dca62bc. Interactive Install.cmd and tray checks remain under REL-02.
+QA-01c: python -B -m tests.restart_smoke passed on native Windows in BG and EN. The actual QAction and QProcess.startDetached ran in isolated profiles. The new process restored a2_water and language, then exited and released its lock. An early cleanup race was corrected by waiting for the interpreter and venv launcher. Dialogs and notifications were suppressed, the key map was empty and logs disabled. The live instance was unchanged. Interactive tray and hotkey handoff checks remain open.
+WEB-04a public build checked locally. Only the HTML page, atlas, catalogue and markets scripts are included. No profiles, private data or desktop binaries. WEB-04 requires authenticated hosting access. No DNS or deployment changes. Act 3 deferred.
+WEB-04 completed. Vercel deploys web from main in a separate project. Both aliases moved together. HTTPS www redirects to the apex. Verified the production title, 24 and 19 quests and Earning Passage. Previous project retained. DNS updates recommended by Vercel were not required for this cutover. Mobile-specific work deferred.
+WEB-05: #42 production returned an anonymous session and reached the Steam Community sign-in page for the public domain. The official PoE 2 character link is present. Simulated OpenID checks passed. Live account confirmation remains unverified. Session cookies expire after eight hours or redeployment. No game data is obtained by Steam login.
+
+## 2027-01-02 · HUD-02 / WEB-06
+
+Added a black/red click-through HUD and an independent F10 overlay panel for
+journal, local character actions and website handoff. The panel only changes
+quest status after explicit confirmation by the user. It never sends input to
+the game; F6 still requires the game to be focused and scans one frame.
+
+The website uses the same palette. Windows can open an explicitly confirmed
+profile as a bounded URL fragment; the web page removes the fragment before
+offering acceptance. Larger profiles use JSON files. Returning to Windows
+uses the existing JSON import. No account sync, price integration or new
+dependencies were added.
+
+Local evidence: 86 Python tests passed on Windows with offscreen Qt, plus
+3 Node tests after the web build generated a temporary ignored session key.
+Synthetic HUD and panel render checks passed. The offscreen Qt font backend
+on this machine displayed missing glyphs, so visual acceptance requires a
+normal Windows session. No real-game capture, focus, DPI or live browser
+login was tested. CI and QA-02 remain separate gates.
+
+### Verification follow-up and resume
+
+The first 150% offscreen run exposed a test assumption on a small screen:
+the requested HUD scale exceeded the available geometry. The HUD now keeps
+its aspect ratio when constrained; the test samples the actual rendered scale.
+After the correction, 86 Python tests passed at both 100% and 150%, and all
+3 Node tests passed after the web build. The Windows CI workflow now checks
+both scales and the web tests. Real-game QA-02 is still pending.
+
+Resume: use main as the single long-lived branch. Keep at most one temporary
+working branch per repository, merge verified work into main and retire
+only merged branches. Do not discard unmerged work. The website and Windows
+share the profile format, not a Steam/PoE account sync. No Rust/Go rewrite
+or paid features are planned without measured evidence and an explicit request.
+
+### Integrated verification
+
+The unified work includes the prior journal/OCR branch (PR 39), which already
+contains the source-check work from PR 38. After resolving the documentation,
+workflow and smoke-test conflicts, 91 Python tests passed at 100% and 150%;
+all 3 Node tests passed after the web build. The fresh-install smoke still
+requires the CI-created project virtual environment. Real-game QA-02,
+NAV-01 and NAV-02 remain open.

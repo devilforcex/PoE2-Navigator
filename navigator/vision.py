@@ -71,7 +71,12 @@ def locate(words, width, height, labels):
 
 
 def visible_titles(words, labels):
-    return {label for label, _, _ in label_spans(words, labels, journal=True)}
+    # Windows English OCR at 720p can misread the entire first word.
+    # Only accept the complete phrase for journal review, never for a bearing.
+    titles = dict.fromkeys(labels)
+    if "What Lies Sealed" in titles:
+        titles["Vimat Lies Sealed"] = "What Lies Sealed"
+    return {titles[label] or label for label, _, _ in label_spans(words, titles, journal=True)}
 
 
 def analyse(frame, labels, *, journal=False):
