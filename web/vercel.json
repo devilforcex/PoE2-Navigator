@@ -1,7 +1,8 @@
 {
+  "installCommand": "node build.cjs",
   "buildCommand": "node build.cjs",
   "outputDirectory": "public",
-  "functions": { "api/auth.js": { "includeFiles": ".session-key" } },
+  "functions": { "api/auth.js": { "includeFiles": "session.key" } },
   "headers": [
     { "source": "/(.*)", "headers": [
       { "key": "Referrer-Policy", "value": "no-referrer" },

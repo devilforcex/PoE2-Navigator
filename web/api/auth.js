@@ -34,7 +34,7 @@ module.exports = async function auth(req,res) {
   }
   if (req.method !== 'GET') return finish(405,{error:'method'});
   try {
-    const key = readFileSync('.session-key');
+    const key = readFileSync(require('node:path').join(__dirname, '..', 'session.key'));
     if (key.length !== 32) throw Error();
     const sign = data => createHmac('sha256',key).update(data).digest('base64url');
     if (action === 'session') {
