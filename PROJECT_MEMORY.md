@@ -1,5 +1,15 @@
 # Project memory
 
+### Review visible titles as an active list
+
+Explicit staging only. No status is inferred on scan. A user can select
+matched unfinished tasks, preserve done entries, review missing tasks and
+save active-only navigation. 50 local tests passed, including BG/EN empty
+and completed-only scans, cancellation, save and undo. On the preceding
+zone-poll revision, 20 mocked F6 repetitions passed and the synthetic OCR
+benchmark recorded 20 correct bearings, median 941.48 ms and p95 1046.68 ms.
+Live game OCR quality has not been measured.
+
 ### Zone refresh during slow OCR
 
 Ran `python -B -m tests.benchmark_zone` on Windows with 20 synthetic log

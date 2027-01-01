@@ -8,7 +8,7 @@ from PySide6.QtCore import (QAbstractNativeEventFilter, QObject, QPointF, QRunna
 from PySide6.QtGui import QColor, QFont, QIcon, QLinearGradient, QPainter, QPen, QPixmap, QPolygonF
 from PySide6.QtWidgets import QApplication, QFileDialog, QMenu, QMessageBox, QSystemTrayIcon, QWidget
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox,
-                               QLabel, QTableWidget, QTableWidgetItem, QVBoxLayout)
+                               QLabel, QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout)
 from . import windows as win
 from .core import DEFAULT_LOG, Journal, ROOT, ZoneTail
 from .dialogs import HudDialog
@@ -555,6 +555,33 @@ class Controller(QObject, ProfileActions):
             controls[key] = box
         only = QCheckBox(t("F7 и Предишен · само активните", "F7 and Previous · active only"))
         only.setChecked(j.only_active)
+        if found is not None:
+            matched = {q["id"] for q in rows if q["title"] in found}
+            use_visible = QPushButton(t("Само разпознатите като активни", "Use only recognized titles as active"))
+            use_visible.setAutoDefault(False)
+            use_visible.setEnabled(bool(matched - j.done))
+            layout.addWidget(use_visible)
+            explain = QLabel(t(
+                "Бутонът запазва завършените. Останалите активни извън списъка стават неуточнени. Провери редовете преди запис.",
+                "Done entries stay done. Other active entries outside the matches become unknown. Review the rows before saving."))
+            if not matched:
+                explain.setText(t("Няма съвпадения. Покажи английския списък със задачи и опитай отново.",
+                                  "No matches. Show the English quest list and retry."))
+            elif not matched - j.done:
+                explain.setText(t("Всички разпознати задачи са завършени. Провери статуса им ръчно.",
+                                  "All matches are marked done. Check their status manually."))
+            explain.setWordWrap(True)
+            layout.addWidget(explain)
+
+            def stage_visible():
+                if not any(controls[key].currentIndex() != 2 for key in matched):
+                    return
+                for key, box in controls.items():
+                    if box.currentIndex() != 2:
+                        box.setCurrentIndex(int(key in matched))
+                only.setChecked(True)
+
+            use_visible.clicked.connect(stage_visible)
         layout.addWidget(only)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Save | QDialogButtonBox.StandardButton.Cancel)
         buttons.button(QDialogButtonBox.StandardButton.Save).setText(t("Запази", "Save"))

@@ -9,7 +9,7 @@ A small, click-through Act 1 journal for a centred Path of Exile 2 map. A single
 1. Use Windows 11 x64, an existing standard CPython 3.13 x64 with venv and pip, Windows PowerShell 5.1 and Windows English OCR. No administrator access needed. The launcher checks D:\Python\Python313\python.exe first, then python.exe on PATH. It does not install Python, Windows features or system runtimes.
 2. Place the contents of this branch directly in D:\Vault\PoE2-Navigator. Install.cmd and README.md must be at that level. In an empty folder, a checkout from PowerShell also works:
    
-       git clone --branch perf/zone-poll --single-branch https://github.com/devilforcex/PoE2-Navigator.git D:\Vault\PoE2-Navigator
+       git clone --branch feature/visible-quest-selection --single-branch https://github.com/devilforcex/PoE2-Navigator.git D:\Vault\PoE2-Navigator
 
 3. Double-click Install.cmd. The installer refuses other destinations. It creates .venv and .runtime/tmp, downloads hash-checked Windows wheels from PyPI, runs tests, and starts the program on success. PySide6-Essentials supplies QtCore, QtGui, QtTest and QtWidgets. No global installation, registry edit, startup task or PATH change. Close the app before reinstalling. The launcher opens Start.cmd for subsequent use.
 4. Choose whether to monitor Client.txt. The default Steam location is on D:. Right-click the compass in the notification area to select a different Client.txt or disable monitoring. Only area events are used. With logging disabled or unavailable, the journal remains usable.
@@ -33,6 +33,13 @@ Right-click the tray icon and open **Journal · edit progress**. Set each known 
 Optional title lookup — choose **Next F6 · journal (full window)**, focus the game with the English quest list visible and press F6 once. This explicitly includes the full visible client area, including chat and any overlapping windows. Hide private content first. The next scan returns to normal map mode. Cancel the armed mode from the same menu.
 
 Recognized Act 1 titles appear first with a star. Verify their status against the game before saving. A star does not mean active or complete. Missing entries retain their status. Cancel discards edits. No account sync, background scans or quest inference from travel.
+
+If the visible list contains all your active tasks, **Use only recognized
+titles as active** stages a replacement for the active list. It keeps done
+entries, changes unmatched active entries to unknown and selects active-only
+navigation. Review partial matches and add any missed tasks before Save.
+The button is unavailable when no unfinished titles matched. Cancel discards
+the draft, and Undo restores the previous saved statuses and filter.
 
 ## Ranger build review
 

@@ -338,6 +338,35 @@ class GuiTest(unittest.TestCase):
             self.assertFalse(c.journal_scan)
             self.assertFalse(c.j.done)
 
+    def test_review_visible_selection(self):
+        from navigator.ui import Controller, QDialog, QPushButton, QCheckBox
+        c = Controller(":memory:")
+        self.addCleanup(c.close)
+        c.j.save_progress({"miller"}, {"altars"}, False)
+        titles = {q["id"]: q["title"] for q in c.j.items}
+
+        def edit(dialog):
+            button = next(b for b in dialog.findChildren(QPushButton)
+                          if b.text() in ("Само разпознатите като активни", "Use only recognized titles as active"))
+            self.assertEqual(button.isEnabled(), enabled)
+            button.click()
+            self.assertEqual(dialog.findChild(QCheckBox).isChecked(), enabled)
+            self.assertEqual(c.j.active, {"altars"})
+            return save
+
+        for c.lang in ("bg", "en"):
+            for matched, enabled, save in ((set(), False, False), ({"miller"}, False, False),
+                                            ({"lute"}, True, False), ({"lute", "miller"}, True, True)):
+                with patch.object(QDialog, "exec", edit):
+                    c.review({titles[key] for key in matched})
+                self.assertEqual(c.j.done, {"miller"})
+                if save:
+                    self.assertEqual(c.j.pending(), {"lute"})
+                    self.assertEqual(c.j.quest["id"], "lute")
+                    c.undo_progress()
+                self.assertEqual(c.j.active, {"altars"})
+                self.assertFalse(c.j.only_active)
+
     def test_review_progress(self):
         from navigator.ui import Controller, QDialog, QTableWidget, QCheckBox
         c = Controller(":memory:")
