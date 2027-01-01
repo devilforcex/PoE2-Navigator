@@ -48,7 +48,7 @@ Track missing and incorrect bearings separately. Reproduce each before changing 
 - Validate encounter variants and unresolved area codes against player-observed labels. Check language fallback and high DPI.
 
 ## Later
-- Add data/act2.json and further act catalogues with stable unique IDs. Extend grouping by act, zone aliases and source notes before release.
+- Add further act catalogues with stable unique IDs. Extend grouping by act, zone aliases and source notes before release.
 - Build Assistant preview checks explicit Ranger level and active Lightning Arrow
   groups against a local reference. Extend to passive and equipment context.
 - Item Comparison preview accepts two manually provided English descriptions.
@@ -63,4 +63,4 @@ Track missing and incorrect bearings separately. Reproduce each before changing 
 
 ## Act 2 follow-up
 
-Verify named area mappings, remaining event routes and live F6 labels against the current game.
+Validate 21 mapped area codes and event prompts in game. Resolve The Forgotten Prisoner and Back in the Bottle before enabling map targets.

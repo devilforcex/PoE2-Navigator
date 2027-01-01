@@ -33,7 +33,7 @@ class CoreTest(unittest.TestCase):
     def test_log_codes(self):
         self.assertEqual(zone_line('2026 [DEBUG Client 123] Generating level 11 area "G1_12" with seed 42'), "Freythorn")
         self.assertEqual(zone_line('You have entered Hunting Grounds.'), "Hunting Grounds")
-        self.assertEqual(zone_line('Generating level 27 area "G2_2"'), "G2_2")
+        self.assertEqual(zone_line('Generating level 27 area "G2_2"'), "Traitor's Passage")
         self.assertIsNone(zone_line('[INFO Client 43] #User: You have entered Freythorn.'))
         self.assertIsNone(zone_line('[INFO Client 43] #User: [INFO Client 1] You have entered Freythorn.'))
 
@@ -74,7 +74,7 @@ class CoreTest(unittest.TestCase):
         self.assertEqual(j.quest["id"], "altars")
         self.assertEqual(j.targets("Clearfell Encampment"), ["Waypoint"])
         for q in j.items:
-            self.assertTrue(q["bg"] and q["en"] and q["targets"]["*"])
+            self.assertTrue(q["bg"] and q["en"] and (q["targets"]["*"] or q["kind"] == "event"))
             if q["boss"]:
                 self.assertTrue(q["boss"]["en"] and q["boss"]["bg"])
         self.assertEqual(len({(q["act"], q["title"]) for q in j.items}), 43)
@@ -201,6 +201,25 @@ class GuiTest(unittest.TestCase):
         while c.polling is not None and time.monotonic() < deadline:
             QTest.qWait(10)
         self.assertIsNone(c.polling)
+
+    def test_act2_bearings(self):
+        from navigator.ui import Controller
+        from unittest.mock import patch
+        c = Controller(":memory:")
+        self.addCleanup(c.close)
+        c.choose(c.j.ids.index("a2_trail"))
+        for code, label in [("G2_10_1", "Mawdun Mine"), ("G2_10_2", "Rudja"),
+                            ("G2_3a", "Jamanra"), ("G2_12", "Dreadnought Vanguard")]:
+            c.zone = zone_line(f'Generating level 21 area "{code}"')
+            self.assertEqual(c.targets(), [label])
+            for lang in ("bg", "en"):
+                self.assertTrue(c.j.quest["guidance"][c.zone][lang])
+        c.choose(c.j.ids.index("a2_back_in_the_bottle"))
+        self.assertEqual(c.targets(), [])
+        with patch("navigator.ui.win.game_window") as window:
+            c.handle(6)
+            window.assert_not_called()
+        self.assertIn("F6", c.status())
 
     def test_act_startup(self):
         from navigator.ui import Controller

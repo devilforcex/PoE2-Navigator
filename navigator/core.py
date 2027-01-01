@@ -19,11 +19,18 @@ EVENT = re.compile(r'^(?:[^\[\r\n]{0,160}\[(?:INFO|DEBUG) Client \d+\] )?(?:Gene
 KNOWN = set(ZONES.values()) | {"Tomb of the Consort", "Mausoleum of the Praetor", "Lost Catacombs", "Root Hollow"}
 
 
-ACT2 = {"Vastiri Outskirts", "The Ardura Caravan", "Mawdun Quarry", "Mawdun Mine",
-        "Traitor's Passage", "The Halani Gates", "Keth", "The Lost City", "Buried Shrines",
-        "Mastodon Badlands", "The Bone Pits", "Valley of the Titans", "The Titan Grotto",
-        "Deshar", "Path of Mourning", "The Spires of Deshar", "The Dreadnought",
-        "Dreadnought Vanguard", "Trial of the Sekhemas", "Lightless Passage"}
+ACT2_CODES = {
+    "G2_town": "The Ardura Caravan", "G2_1": "Vastiri Outskirts", "G2_2": "Traitor's Passage",
+    "G2_3": "The Halani Gates", "G2_3a": "The Halani Gates", "G2_3s": "The Halani Gates",
+    "G2_4_1": "Keth", "G2_4_2": "The Lost City", "G2_4_3": "Buried Shrines",
+    "G2_5_1": "Mastodon Badlands", "G2_5_2": "The Bone Pits", "G2_6": "Valley of the Titans",
+    "G2_7": "The Titan Grotto", "G2_8": "Deshar", "G2_8a": "Deshar",
+    "G2_9_1": "Path of Mourning", "G2_9_2": "The Spires of Deshar",
+    "G2_10_1": "Mawdun Quarry", "G2_10_2": "Mawdun Mine",
+    "G2_12": "Dreadnought", "G2_13": "Trial of the Sekhemas",
+}
+ZONES.update(ACT2_CODES)
+ACT2 = set(ACT2_CODES.values()) | {"The Dreadnought", "Dreadnought Vanguard", "Lightless Passage"}
 KNOWN.update(ACT2)
 
 

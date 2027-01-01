@@ -51,6 +51,9 @@
       ],
       "Dreadnought Vanguard": [
         "Jamanra"
+      ],
+      "Dreadnought": [
+        "Dreadnought Vanguard"
       ]
     },
     "bg": "Избери Mawdun Quarry на Desert Map. През Mawdun Mine стигни до Rudja. После потърси Traitor's Passage.",
@@ -93,6 +96,10 @@
       "Dreadnought Vanguard": {
         "bg": "Победи Jamanra the Abomination.",
         "en": "Defeat Jamanra the Abomination."
+      },
+      "Dreadnought": {
+        "bg": "Продължи към авангарда.",
+        "en": "Advance to the vanguard."
       }
     }
   },
@@ -214,9 +221,7 @@
     "title": "The Forgotten Prisoner",
     "area": "Act 2",
     "targets": {
-      "*": [
-        "The Forgotten Prisoner"
-      ]
+      "*": []
     },
     "bg": "Само ако задачата е в журнала. Провери текущата цел там. Няма потвърден маршрут.",
     "en": "Only if listed in your journal. Check the current objective there. No verified route.",
@@ -229,9 +234,7 @@
     "title": "Back in the Bottle",
     "area": "Act 2",
     "targets": {
-      "*": [
-        "Back in the Bottle"
-      ]
+      "*": []
     },
     "bg": "Само ако задачата е в журнала. Провери текущата цел там. Няма потвърден маршрут.",
     "en": "Only if listed in your journal. Check the current objective there. No verified route.",
@@ -245,11 +248,11 @@
     "area": "Act 2",
     "targets": {
       "*": [
-        "The Trial of Time"
+        "Confluence"
       ]
     },
-    "bg": "Само ако задачата е в журнала. Провери текущата цел там. Няма потвърден маршрут.",
-    "en": "Only if listed in your journal. Check the current objective there. No verified route.",
+    "bg": "Влез в Confluence, за да започнеш изпитанието.",
+    "en": "Start the trial by entering the Confluence.",
     "boss": null,
     "kind": "event"
   },
@@ -260,11 +263,11 @@
     "area": "Act 2",
     "targets": {
       "*": [
-        "Ancient Beacons"
+        "Ancient Beacon"
       ]
     },
-    "bg": "Само ако задачата е в журнала. Провери текущата цел там. Няма потвърден маршрут.",
-    "en": "Only if listed in your journal. Check the current objective there. No verified route.",
+    "bg": "Победи чудовищата около древния маяк, за да ги принесеш в жертва.",
+    "en": "Kill the monsters surrounding the beacon to offer them as sacrifices.",
     "boss": null,
     "kind": "event"
   },
@@ -275,11 +278,11 @@
     "area": "Act 2",
     "targets": {
       "*": [
-        "The Runeseeker"
+        "Runestone"
       ]
     },
-    "bg": "Само ако задачата е в журнала. Провери текущата цел там. Няма потвърден маршрут.",
-    "en": "Only if listed in your journal. Check the current objective there. No verified route.",
+    "bg": "Претърси района за още рунически камъни.",
+    "en": "Look for additional Runestones in this region.",
     "boss": null,
     "kind": "event"
   },
@@ -290,11 +293,11 @@
     "area": "Act 2",
     "targets": {
       "*": [
-        "Desert Omens"
+        "Ritual Altar"
       ]
     },
-    "bg": "Само ако задачата е в журнала. Провери текущата цел там. Няма потвърден маршрут.",
-    "en": "Only if listed in your journal. Check the current objective there. No verified route.",
+    "bg": "Виж зоните за Desert Omens в журнала. Завърши ритуалите там.",
+    "en": "Check the areas listed under Desert Omens and finish the Rituals there.",
     "boss": null,
     "kind": "event"
   },
@@ -305,11 +308,11 @@
     "area": "Act 2",
     "targets": {
       "*": [
-        "Ash and Bone"
+        "Ritual Altar"
       ]
     },
-    "bg": "Само ако задачата е в журнала. Провери текущата цел там. Няма потвърден маршрут.",
-    "en": "Only if listed in your journal. Check the current objective there. No verified route.",
+    "bg": "Провери списъка за Ash and Bone. Завърши ритуалите в посочените зони.",
+    "en": "Finish Rituals in the areas named specifically under Ash and Bone.",
     "boss": null,
     "kind": "event"
   },
@@ -317,14 +320,14 @@
     "id": "a2_a_call_to_arms",
     "act": 2,
     "title": "A Call to Arms",
-    "area": "Act 2",
+    "area": "The Ardura Caravan",
     "targets": {
       "*": [
-        "A Call to Arms"
+        "Varric"
       ]
     },
-    "bg": "Само ако задачата е в журнала. Провери текущата цел там. Няма потвърден маршрут.",
-    "en": "Only if listed in your journal. Check the current objective there. No verified route.",
+    "bg": "Върни се в The Ardura Caravan и говори с Varric за A Call to Arms.",
+    "en": "Return to The Ardura Caravan and ask Varric about A Call to Arms.",
     "boss": null,
     "kind": "event"
   },
@@ -332,14 +335,14 @@
     "id": "a2_taming_the_serpents",
     "act": 2,
     "title": "Taming the Serpents",
-    "area": "Act 2",
+    "area": "The Ardura Caravan",
     "targets": {
       "*": [
-        "Taming the Serpents"
+        "Varric"
       ]
     },
-    "bg": "Само ако задачата е в журнала. Провери текущата цел там. Няма потвърден маршрут.",
-    "en": "Only if listed in your journal. Check the current objective there. No verified route.",
+    "bg": "В The Ardura Caravan говори с Varric за Taming the Serpents.",
+    "en": "Talk to Varric about Taming the Serpents at The Ardura Caravan.",
     "boss": null,
     "kind": "event"
   },
@@ -349,12 +352,10 @@
     "title": "What Lies Sealed",
     "area": "Act 2",
     "targets": {
-      "*": [
-        "What Lies Sealed"
-      ]
+      "*": []
     },
-    "bg": "Само ако задачата е в журнала. Провери текущата цел там. Няма потвърден маршрут.",
-    "en": "Only if listed in your journal. Check the current objective there. No verified route.",
+    "bg": "Призови Varric според указанията в журнала.",
+    "en": "Follow the journal prompt to summon Varric.",
     "boss": null,
     "kind": "event"
   }

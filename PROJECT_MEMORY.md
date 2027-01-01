@@ -180,3 +180,7 @@ Scope: independent, one-frame, user-triggered assistance. Support UI languages B
 ## Act 2 catalogue
 
 Added 19 entries, act selection and scoped review, Q&A and progress. Tested initial G2 selection and manual override. Windows unittest discovery passed 53 tests. Live F6 and event routes remain unverified.
+
+## Act 2 zone resolution
+
+Mapped 21 codes from PoE2DB Quest and added eight Act 2 event prompts. Normal F6 skips capture when no label exists. Windows unittest discovery passed 54 tests with simulated zone changes. Actual label visibility remains unverified.

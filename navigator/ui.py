@@ -196,7 +196,7 @@ class Panel(QWidget):
             label(78, 201, w-96, 25, c.status(), 14, GOLD, True)
             label(78, 232, w-96, 23, t("Зона · ", "Area · ") + (c.zone or t("без данни", "no data")), 13, MUTED)
             if c.hud.targets:
-                label(19, 275, w-38, 22, t("Цел · ", "Target · ") + " / ".join(c.targets()), 13)
+                label(19, 275, w-38, 22, t("Цел · ", "Target · ") + (" / ".join(c.targets()) or "—"), 13)
             if c.hud.shortcuts:
                 label(19, 314 if c.hud.targets else 280, w-34, 24,
                       t("F6 Карта     F7 Следващ     F8 Бос     F9 Скрий",
@@ -348,6 +348,8 @@ class Controller(QObject, ProfileActions):
             return self.t("F6 · прочети целия прозорец", "F6 · scan full game window")
         if not self.message and not self.j.pending() and not self.preview:
             return self.t("Няма задачи · виж журнала", "No matches · check journal")
+        if not self.message and not self.targets():
+            return self.t("Няма цел за F6 · виж журнала", "No F6 target · check journal")
         if self.angle is not None:
             return self.message
         return {"busy": self.t("Разчитам надписите…", "Reading labels…"),
@@ -397,6 +399,8 @@ class Controller(QObject, ProfileActions):
             if not self.journal_scan and not self.j.pending() and not self.preview:
                 return
             self.clear()
+            if not self.journal_scan and not self.targets():
+                return
             hwnd = win.game_window()
             if not hwnd:
                 self.message = "focus"
@@ -652,7 +656,7 @@ class Controller(QObject, ProfileActions):
             t("Следващ F6 · журнал (цял прозорец)", "Next F6 · journal (full window)"), self.arm_journal)
         targets = menu.addMenu(t("Цел за F6", "F6 target"))
         has_selection = self.preview or bool(self.j.pending())
-        targets.setEnabled(has_selection)
+        targets.setEnabled(has_selection and bool(self.available_targets()))
         for item in [None, *self.available_targets()]:
             title = item or t("Всички надписи", "All labels")
             add(targets, ("✓ " if item == self.target else "") + title, lambda item=item: self.select_target(item))
