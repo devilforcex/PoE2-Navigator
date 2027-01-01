@@ -17,9 +17,9 @@
 <main>
 <section id="access" class="row" aria-label="Вход">
 <div class="row"><button id="steam" disabled>Вход със Steam ↗</button>
-<button id="poe" disabled aria-describedby="poeNote">Path of Exile · недостъпен</button></div>
+<a href="https://pathofexile2.com/my-account/characters" target="_blank" rel="noopener noreferrer">Моите герои в PoE 2 ↗</a></div>
 <div><span id="loginStatus" role="status">Можеш да използваш журнала без вход.</span>
-<span id="poeNote">Официалният вход изисква одобрение от GGG.</span></div>
+<span id="poeNote">Влез в официалния сайт за преглед на героите. Няма автоматичен импорт.</span></div>
 </section><div id="msg" role="alert"></div><div class="banner">
 <svg class="art" viewBox="0 0 560 240" aria-hidden="true"><defs><pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="#abd3bd" opacity=".14"/></pattern></defs><path fill="url(#grid)" d="M0 0h560v240H0z"/><g stroke="#d7cc90" fill="none"><circle cx="380" cy="112" r="95" opacity=".5"/><circle cx="380" cy="112" r="82" stroke-dasharray="1 5" stroke-width="5"/><path d="M380 0v225M269 112h222M310 42l140 140M450 42L310 182" opacity=".55"/></g><path fill="#dabb78" d="M380 12l18 82 82 18-82 18-18 82-18-82-82-18 82-18z"/><path fill="#244847" d="M380 22v90l17-17zm0 90h91l-74 17zm0 0v90l-17-73zm0 0h-91l74-17z"/><path fill="#173535" d="M0 240l160-69 45 12 86-47 99 57 70-41 32 7 68-48v129z"/><path fill="#10272b" d="M92 240l171-59 92 38 114-43 24 11 67-36v89z"/></svg>
 <div><small><select id="act" aria-label="Акт"><option value="1">Акт 1</option><option value="2">Акт 2</option></select> /　 АТЛАС НА ГЕРОЯ</small><h1 id="name"></h1><p id="subtitle"></p><div id="total"></div><progress id="bar" aria-label="Прогрес"></progress></div></div>
