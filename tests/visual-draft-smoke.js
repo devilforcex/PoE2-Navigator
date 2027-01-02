@@ -25,7 +25,7 @@
     render(wide,variants.select(choices,null));render(narrow,variants.select(choices,null));
     const tab=key=>[...wide.querySelectorAll('[role=tab]')].find(b=>b.textContent===key);
     const selected=()=>wide.querySelector('[role=tab][aria-selected=true]');
-    const visiblePanels=()=>[...wide.querySelectorAll('[role=tabpanel]')].filter(p=>!p.hidden);
+    const visiblePanels=()=>[...wide.querySelectorAll('[role=tabpanel]')].filter(p=>!p.closest('[hidden]'));
     check(selected()===tab('Инвентар')&&visiblePanels().length===1,'inventory is the default section');
     tab('Умения').click();
     check(selected()===tab('Умения')&&!!visiblePanels()[0].querySelector('.nbv-skill-card'),'skills tab shows skills only');
