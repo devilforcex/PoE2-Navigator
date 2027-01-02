@@ -4,6 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="../web/build-view.css">
 <link rel="stylesheet" href="../web/passive-view.css">
+<link rel="stylesheet" href="../web/site-ui.css">
 <style>
 body{background:#0b0b0d;color:#f6edef;font:16px system-ui;margin:16px}
 *{box-sizing:border-box}.fixture{max-width:100%;margin:16px 0}
@@ -15,6 +16,11 @@ body{background:#0b0b0d;color:#f6edef;font:16px system-ui;margin:16px}
 <pre id="result" role="status">Running…</pre>
 <div id="wide" class="fixture"></div><div id="narrow" class="fixture"></div>
 <div id="tree-test" class="npv"></div>
+<div id="ui-test" class="site-shell" data-view="hero" style="position:fixed;left:-10000px;top:0">
+  <nav class="site-nav"><button class="on">Журнал</button></nav>
+  <button class="site-action primary" id="open">Импорт</button>
+  <div class="banner">Journal banner</div>
+</div>
 <script src="../web/art-catalog.js"></script>
 <script src="../web/item-detail.js"></script>
 <script src="../web/build-view.js"></script>

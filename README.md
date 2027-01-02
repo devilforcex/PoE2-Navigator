@@ -328,3 +328,14 @@ In the passive tree, hover or focus a node to preview its details beside the
 pointer or list. Click the node or **Задръж** to keep the panel open. Scroll
 inside the panel for longer descriptions; press Escape or **Затвори** to
 dismiss it. The panel stays within the viewport.
+
+The **Насоки** tab shows review cards based on the saved build and the
+currently selected journal entry. Resistance cards require all three recorded
+elemental values; Ranger comparisons use the existing reference, not live
+calculations. Open a card's section to inspect it. Journal links do not change
+quest status, and a different preview stage does not recalculate stats.
+
+The site header separates profile actions from navigation. Primary text is
+white, secondary text is light grey, and red marks the active view and
+primary actions. External destinations remain links; action controls are
+buttons. The journal banner is shown only in the journal view.

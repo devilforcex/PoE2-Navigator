@@ -10,6 +10,14 @@ Windows HUD and in-game overlay work is deferred
 by the owner; QA-02/03 remain open, not passed. Cloud sync remains opt-in.
 No paid features are planned.
 
+UI-01 refreshes the site chrome with white text, true-red accents, clearer
+actions and a compact account strip. GUIDE-01 adds contextual review cards
+without inferring game progress.
+
+GUIDE-01 now provides contextual review cards for saved resistances,
+reference skill comparisons, guarded tree hints and the selected journal
+entry. Named item recommendations and broader authored guides remain planned.
+
 TREE-06 moves passive-node details into a viewport-bounded floating panel.
 Hover or focus previews a node; selecting it pins the panel for reading.
 
@@ -34,6 +42,8 @@ Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMO
 
 | ID | Priority | Work | Evidence still needed |
 | --- | --- | --- | --- |
+| UI-01 | P1 | Make site actions, navigation and links visually distinct. | Check white text, red selection, responsive layout and semantic controls in Chrome CI. |
+| GUIDE-01 | P2 | Add a beginner review entry point, building on WEB-09. | Contextual cards link saved evidence and the selected journal/boss note. Verify card navigation in Chrome; named item recommendations and broader authored guides remain planned. |
 | TREE-06 | P1 | Show passive details beside the pointer or focused row without scrolling the page. | Verify edge placement, internal scrolling, pinning and Escape in Chrome CI. |
 | WEB-17 | P1 | Make site navigation and skill-group labels clear buttons. | Verify keyboard selection and narrow layouts in Chrome CI. |
 | TREE-05 | P1 | Show passive-node symbols and optional matching game artwork. | Check safe paths, fallback and opt-in behavior; real tree display still depends on the pinned export. |
@@ -42,7 +52,6 @@ Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMO
 | WEB-14 | P1 | Responsive equipment slot map and list fallback. | Implementation maps only unique known slots; verify narrow/wide layout, duplicates and item drawer. |
 | WEB-15 | P1 | Show skill groups, recorded slot/weapon-set metadata and gem quality. | Implementation shows only explicit metadata; validate against representative authorized PoB exports. |
 | TREE-04 | P1 | Improve linked tree/list navigation and separate weapon-set records. | Implementation adds search and guarded record selection without union; verify actual PoB semantics and browser interaction. |
-| GUIDE-01 | P2 | Add a beginner review entry point, building on WEB-09. | Implementation links available sections and shows an existing review note; authored next-item/gem/quest and boss guidance remains planned. |
 | QA-04 | P1 | Verify the visual build before release. | 34 Node tests and web build pass; Windows CI runs synthetic Chrome viewport checks. Physical display, keyboard and game checks are separate. |
 
 | WEB-11a | P1 | Verify optional image loading and item inspection in a real browser. | Production Chrome smoke passed with a synthetic build; the owner confirmed icons in Firefox. A full imported build remains unverified. |

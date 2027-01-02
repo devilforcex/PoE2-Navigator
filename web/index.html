@@ -2,50 +2,66 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: https://cdn.poe2db.tw; connect-src 'self' https://raw.githubusercontent.com/grindinggear/poe2-skilltree-export/1a72b08b75823aae3110523a81f164a99511e7e7/data.json; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'">
 <title>Poe2Navigator - ДрусаНавигатор</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#0b0b0d;color:#f2e9eb;font:1rem/1.55 system-ui}main,header{width:min(1150px,93%);margin:auto}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{padding:24px 0}strong,h1,h2{font-family:Georgia,serif;font-weight:normal}strong{font-size:1.45rem}b,small{color:#ff737d}small{font-size:.875rem;letter-spacing:.08em}button,input,select{font:inherit;color:inherit;background:#191619;border:1px solid #563039;padding:9px 14px;border-radius:7px;max-width:100%}button,select{cursor:pointer}button:hover,button:focus-visible,select:hover{border-color:#ff5964}select{appearance:none;padding-right:32px;background:linear-gradient(45deg,transparent 50%,#ff737d 50%) right 17px center/6px 6px no-repeat,linear-gradient(135deg,#ff737d 50%,transparent 50%) right 11px center/6px 6px no-repeat #191619}#open{background:#b82235;color:#fff4f4;font-weight:650}p,footer{color:#c3b4b8}footer{margin:28px 0;font-size:.9rem}.banner{position:relative;overflow:hidden;background:linear-gradient(100deg,#191217,#32151d);border:1px solid #57232e;border-radius:14px;padding:32px}.banner>div{position:relative;max-width:74%}svg.art{position:absolute;height:100%;right:0;top:0}h1{font-size:clamp(2rem,4vw,3.3rem);margin:7px 0;line-height:1.2;overflow-wrap:anywhere}h2{font-size:1.65rem;margin:0 0 12px}.banner p{margin:0 0 16px;color:#ded0d3}progress{accent-color:#ff5964;width:min(330px,90%);height:12px;display:block;margin-top:8px}nav{justify-content:flex-start;border-bottom:1px solid #43262d;margin:16px 0 22px;gap:22px}nav button{background:none;border:none;border-radius:0;padding:12px 0;color:#c0aeb3}nav .on{color:#ff737d;border-bottom:2px solid}.grid{display:grid;grid-template-columns:1.1fr 1fr;gap:20px;align-items:start}article{padding:23px;border:1px solid #44272e;background:#141215;border-radius:12px;overflow-wrap:anywhere}article .row{margin-bottom:13px}#list{max-height:480px;overflow:auto}#list button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #382329;border-radius:0;padding:12px}#list button.on{background:#30181f;border-left:3px solid #ff5964}span{display:block;font-size:.89rem;color:#c0aeb3}#detail{border-top:2px solid #e34252}#detail h2{margin-top:12px}#detail p{color:#ded0d3}hr{border:0;border-top:1px solid #43262d;margin:20px 0}#msg{color:#ff8992}section[hidden]{display:none}#query{width:55%;flex:auto}#undo:disabled{opacity:.45} @media(max-width:800px){.grid{grid-template-columns:1fr}#detail{grid-row:1}.banner{padding:20px}.banner>div{max-width:100%}.art{opacity:.22}article{padding:16px}nav{gap:14px}}
+*{box-sizing:border-box}body{margin:0;background:#0b0b0d;color:#ffffff;font:1rem/1.55 system-ui}main,header{width:min(1150px,93%);margin:auto}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{padding:24px 0}strong,h1,h2{font-family:Georgia,serif;font-weight:normal}strong{font-size:1.45rem}b,small{color:#ff3b30}small{font-size:.875rem;letter-spacing:.08em}button,input,select{font:inherit;color:inherit;background:#191619;border:1px solid #493030;padding:9px 14px;border-radius:7px;max-width:100%}button,select{cursor:pointer}button:hover,button:focus-visible,select:hover{border-color:#f43b35}select{appearance:none;padding-right:32px;background:linear-gradient(45deg,transparent 50%,#ff3b30 50%) right 17px center/6px 6px no-repeat,linear-gradient(135deg,#ff3b30 50%,transparent 50%) right 11px center/6px 6px no-repeat #191619}#open{background:#b91c1c;color:#ffffff;font-weight:650}p,footer{color:#d0d1d6}footer{margin:28px 0;font-size:.9rem}.banner{position:relative;overflow:hidden;background:linear-gradient(100deg,#191415,#2b1717);border:1px solid #542626;border-radius:14px;padding:32px}.banner>div{position:relative;max-width:74%}svg.art{position:absolute;height:100%;right:0;top:0}h1{font-size:clamp(2rem,4vw,3.3rem);margin:7px 0;line-height:1.2;overflow-wrap:anywhere}h2{font-size:1.65rem;margin:0 0 12px}.banner p{margin:0 0 16px;color:#e2e3e7}progress{accent-color:#f43b35;width:min(330px,90%);height:12px;display:block;margin-top:8px}nav{justify-content:flex-start;border-bottom:1px solid #422828;margin:16px 0 22px;gap:22px}nav button{background:none;border:none;border-radius:0;padding:12px 0;color:#c7c9cf}nav .on{color:#ff3b30;border-bottom:2px solid}.grid{display:grid;grid-template-columns:1.1fr 1fr;gap:20px;align-items:start}article{padding:23px;border:1px solid #44272e;background:#141215;border-radius:12px;overflow-wrap:anywhere}article .row{margin-bottom:13px}#list{max-height:480px;overflow:auto}#list button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #332525;border-radius:0;padding:12px}#list button.on{background:#301717;border-left:3px solid #f43b35}span{display:block;font-size:.89rem;color:#c7c9cf}#detail{border-top:2px solid #d9272e}#detail h2{margin-top:12px}#detail p{color:#e2e3e7}hr{border:0;border-top:1px solid #422828;margin:20px 0}#msg{color:#ff5147}section[hidden]{display:none}#query{width:55%;flex:auto}#undo:disabled{opacity:.45} @media(max-width:800px){.grid{grid-template-columns:1fr}#detail{grid-row:1}.banner{padding:20px}.banner>div{max-width:100%}.art{opacity:.22}article{padding:16px}nav{gap:14px}}
 @media(max-width:440px){header strong{font-size:clamp(1rem,4.7vw,1.25rem);overflow-wrap:anywhere}}
 #access{border-top:1px solid #44272e;margin-bottom:20px;padding-top:14px}
-#access a{color:#ff8992}#access button{background:#321922;border-color:#67313c}
-#access button:disabled{background:transparent;color:#b9a7ab;cursor:default}
+#access a{color:#ff5147}#access button{background:#2b1919;border-color:#593030}
+#access button:disabled{background:transparent;color:#c9cbd1;cursor:default}
 #access span{max-width:530px}#access [hidden]{display:none}
 
 /* Navigator shared palette: near-black surfaces, readable red accents. */
-body{background:#0b0b0d;color:#f2e9eb}
-b,small,h1,h2{color:#ff737d}
-button,input,select{background-color:#191619;border-color:#563039;color:#f2e9eb}
-button:hover,button:focus-visible,select:hover{border-color:#ff5964}
-select{background:linear-gradient(45deg,transparent 50%,#ff737d 50%) right 17px center/6px 6px no-repeat,linear-gradient(135deg,#ff737d 50%,transparent 50%) right 11px center/6px 6px no-repeat #191619}
-#open{background:#b82235;color:#fff4f4;border-color:#e34252}
-p,footer{color:#c3b4b8}
-.banner{background:linear-gradient(100deg,#191217,#32151d);border-color:#57232e}
-.banner p,#detail p{color:#ded0d3}
-progress{accent-color:#ff5964}
-nav,hr,#access{border-color:#43262d}
-nav button,span{color:#c0aeb3}
-nav .on{color:#ff737d}
+body{background:#0b0b0d;color:#ffffff}
+b,small,h1,h2{color:#ff3b30}
+button,input,select{background-color:#191619;border-color:#493030;color:#ffffff}
+button:hover,button:focus-visible,select:hover{border-color:#f43b35}
+select{background:linear-gradient(45deg,transparent 50%,#ff3b30 50%) right 17px center/6px 6px no-repeat,linear-gradient(135deg,#ff3b30 50%,transparent 50%) right 11px center/6px 6px no-repeat #191619}
+#open{background:#b91c1c;color:#ffffff;border-color:#d9272e}
+p,footer{color:#d0d1d6}
+.banner{background:linear-gradient(100deg,#191415,#2b1717);border-color:#542626}
+.banner p,#detail p{color:#e2e3e7}
+progress{accent-color:#f43b35}
+nav,hr,#access{border-color:#422828}
+nav button,span{color:#c7c9cf}
+nav .on{color:#ff3b30}
 article,#export{background:#141215;border-color:#44272e}
-#detail{border-top-color:#e34252}
-#list button{border-color:#382329}
-#list button.on{background:#30181f;border-left-color:#ff5964}
-#access a{color:#ff8992}
-#access button{background:#321922;border-color:#67313c}
-#msg{color:#ff8992}
-#handoff{margin:0 0 16px;padding:16px;background:#23151a;border:1px solid #70303a;border-radius:10px}
+#detail{border-top-color:#d9272e}
+#list button{border-color:#332525}
+#list button.on{background:#301717;border-left-color:#f43b35}
+#access a{color:#ff5147}
+#access button{background:#2b1919;border-color:#593030}
+#msg{color:#ff5147}
+#handoff{margin:0 0 16px;padding:16px;background:#211818;border:1px solid #652929;border-radius:10px}
 #handoff[hidden]{display:none}
 .site-nav{gap:7px;border:0;margin:16px 0 20px}
 .site-nav button{display:inline-flex;align-items:center;justify-content:center;gap:7px;
-  border:1px solid #563039;border-radius:9px;background:#191619;padding:9px 14px;color:#d7c6cb;font-weight:600}
+  border:1px solid #493030;border-radius:9px;background:#191619;padding:9px 14px;color:#eeeeef;font-weight:600}
 .site-nav button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.site-nav button.on{border-color:#ff737d;background:#3a202a;color:#fff;box-shadow:inset 0 -2px #e34252}
-.site-nav button:focus-visible{outline:2px solid #ff737d;outline-offset:3px}
+.site-nav button.on{border-color:#ff3b30;background:#331717;color:#fff;box-shadow:inset 0 -2px #d9272e}
+.site-nav button:focus-visible{outline:2px solid #ff3b30;outline-offset:3px}
 @media(max-width:520px){.site-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.site-nav button{padding:9px 6px}}
-</style><link rel="stylesheet" href="build-view.css"><link rel="stylesheet" href="passive-view.css">
-<header><strong><b>✧</b> Poe2Navigator - ДрусаНавигатор</strong><div class="row"><button id="inspect">Преглед на JSON</button><button id="save">Запази JSON</button><button id="open">Импорт на профил</button><input id="file" type="file" accept=".json" hidden></div></header>
-<dialog id="export" style="background:#141215;color:#f2e9eb;width:min(640px,95vw);border:1px solid #57232e;border-radius:12px;padding:24px">
+</style><link rel="stylesheet" href="build-view.css"><link rel="stylesheet" href="passive-view.css"><link rel="stylesheet" href="site-ui.css">
+<header class="site-header">
+  <div class="site-brand">
+    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 2 20 12 30 16 20 20 16 30 12 20 2 16 12 12Z"/><path d="M16 8v16M8 16h16"/></svg></span>
+    <div><strong>ДрусаНавигатор</strong><small>Path of Exile 2 · Navigator</small></div>
+  </div>
+  <div class="site-actions" aria-label="Действия с профила">
+    <button type="button" class="site-action" id="inspect">Преглед на JSON</button>
+    <button type="button" class="site-action" id="save"><span id="saveLabel">Запази JSON</span></button>
+    <button type="button" class="site-action primary" id="open">Импорт на профил</button>
+    <input id="file" type="file" accept=".json" hidden>
+  </div>
+</header>
+<dialog id="export" style="background:#141215;color:#ffffff;width:min(640px,95vw);border:1px solid #542626;border-radius:12px;padding:24px">
 <h2>Профил за Navigator</h2><p>Това е съдържанието на файла за експорт. Може да включва лични данни от билда. Не го публикувай.</p>
-<textarea aria-label="JSON профил" id="json" readonly style="width:100%;height:35vh;background:#0b0b0d;color:#f2e9eb;padding:12px"></textarea>
+<textarea aria-label="JSON профил" id="json" readonly style="width:100%;height:35vh;background:#0b0b0d;color:#ffffff;padding:12px"></textarea>
 <form method="dialog" class="row"><button id="select" type="button">Избери текста</button><button>Затвори</button></form></dialog>
-<main>
+<main id="siteShell" class="site-shell" data-view="journal">
+<nav class="site-nav" aria-label="Основна навигация">
+<button type="button" class="on" id="journal" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4h13v16H5zM8 8h7M8 12h7M8 16h5"/></svg>Журнал</button>
+<button type="button" id="hero" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 3-8 8-8s8 3 8 8"/></svg>Герой и умения</button>
+<button type="button" id="exchange" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8h17l-4-4M21 16H4l4 4"/></svg>Валути</button>
+<button type="button" id="faq" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2c-2 1-2 2-2 3m0 3h.01"/></svg>Помощ</button></nav>
 <details id="syncPanel" hidden><summary>Облачни профили · Steam</summary>
 <p>По избор: запази профила в личния си облак. Не се качва автоматично. Входът със Steam не чете герои от PoE.</p>
 <div class="row"><button id="syncList">Покажи профилите</button><select id="syncProfiles" aria-label="Облачни профили"></select><button id="syncLoad">Зареди</button><button id="syncNew">Нов облачен профил</button><button id="syncSave">Запиши промените</button></div>
@@ -54,19 +70,17 @@ article,#export{background:#141215;border-color:#44272e}
   <p id="handoffMessage" role="status"></p>
   <div class="row"><button id="handoffAccept">Зареди профила</button><button id="handoffReject">Откажи</button></div>
 </section>
-<section id="access" class="row" aria-label="Вход">
-<div class="row"><button id="steam" disabled>Вход със Steam ↗</button>
-<a href="https://pathofexile2.com/my-account/characters" target="_blank" rel="noopener noreferrer">Моите герои в PoE 2 ↗</a></div>
-<div><span id="loginStatus" role="status">Можеш да използваш журнала без вход.</span>
-<span id="poeNote">Влез в официалния сайт за преглед на героите. Няма автоматичен импорт.</span></div>
+<section id="access" class="account-strip" aria-label="Вход">
+  <div class="account-actions"><button type="button" id="steam" class="site-action" disabled>Вход със Steam ↗</button>
+    <a class="ui-link-action" href="https://pathofexile2.com/my-account/characters" target="_blank" rel="noopener noreferrer">Моите герои в PoE 2 <span aria-hidden="true">↗</span></a>
+  </div>
+  <div class="account-info"><span id="loginStatus" role="status">Можеш да използваш журнала без вход.</span>
+    <details class="account-help"><summary>За входа</summary><span id="poeNote">Влез в официалния сайт за преглед на героите. Няма автоматичен импорт.</span></details>
+  </div>
 </section><div id="msg" role="alert"></div><div class="banner">
-<svg class="art" viewBox="0 0 560 240" aria-hidden="true"><defs><pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="#e57c85" opacity=".14"/></pattern></defs><path fill="url(#grid)" d="M0 0h560v240H0z"/><g stroke="#e88189" fill="none"><circle cx="380" cy="112" r="95" opacity=".5"/><circle cx="380" cy="112" r="82" stroke-dasharray="1 5" stroke-width="5"/><path d="M380 0v225M269 112h222M310 42l140 140M450 42L310 182" opacity=".55"/></g><path fill="#ff5964" d="M380 12l18 82 82 18-82 18-18 82-18-82-82-18 82-18z"/><path fill="#441b25" d="M380 22v90l17-17zm0 90h91l-74 17zm0 0v90l-17-73zm0 0h-91l74-17z"/><path fill="#30151c" d="M0 240l160-69 45 12 86-47 99 57 70-41 32 7 68-48v129z"/><path fill="#1c1015" d="M92 240l171-59 92 38 114-43 24 11 67-36v89z"/></svg>
+<svg class="art" viewBox="0 0 560 240" aria-hidden="true"><defs><pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="#e84b42" opacity=".14"/></pattern></defs><path fill="url(#grid)" d="M0 0h560v240H0z"/><g stroke="#f04a40" fill="none"><circle cx="380" cy="112" r="95" opacity=".5"/><circle cx="380" cy="112" r="82" stroke-dasharray="1 5" stroke-width="5"/><path d="M380 0v225M269 112h222M310 42l140 140M450 42L310 182" opacity=".55"/></g><path fill="#f43b35" d="M380 12l18 82 82 18-82 18-18 82-18-82-82-18 82-18z"/><path fill="#421919" d="M380 22v90l17-17zm0 90h91l-74 17zm0 0v90l-17-73zm0 0h-91l74-17z"/><path fill="#2e1717" d="M0 240l160-69 45 12 86-47 99 57 70-41 32 7 68-48v129z"/><path fill="#1c1111" d="M92 240l171-59 92 38 114-43 24 11 67-36v89z"/></svg>
 <div><small><select id="act" aria-label="Акт"><option value="1">Акт 1</option><option value="2">Акт 2</option></select> /　 АТЛАС НА ГЕРОЯ</small><h1 id="name"></h1><p id="subtitle"></p><div id="total"></div><progress id="bar" aria-label="Прогрес"></progress></div></div>
-<nav class="site-nav" aria-label="Основна навигация">
-<button type="button" class="on" id="journal" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4h13v16H5zM8 8h7M8 12h7M8 16h5"/></svg>Журнал</button>
-<button type="button" id="hero" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 3-8 8-8s8 3 8 8"/></svg>Герой и умения</button>
-<button type="button" id="exchange" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8h17l-4-4M21 16H4l4 4"/></svg>Валути</button>
-<button type="button" id="faq" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2c-2 1-2 2-2 3m0 3h.01"/></svg>Помощ</button></nav>
+
 <section id="quests" class="grid"><article><div class="row"><input id="query" type="search" placeholder="Куест или зона" aria-label="Търсене"><select id="filter" aria-label="Филтър"><option>Всички</option><option>Активни</option><option>Завършени</option><option>Неизвестни</option></select></div><div id="list"></div></article><article id="detail"></article></section>
 <section id="market" hidden>
 <article><h2>Обмен на валути</h2>

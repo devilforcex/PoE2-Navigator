@@ -487,3 +487,23 @@ internally when its text is long. Escape and Close restore keyboard focus
 when the panel was focused. The panel flips at the viewport edge and
 repositions on resize and page scroll. Synthetic Node and Chrome checks
 cover placement, hover, internal scrolling, pinning and dismissal.
+
+## GUIDE-01: contextual review cards
+
+The guidance tab now prioritises a recorded weak elemental resistance when
+all three values are available, names only explicitly empty armour sockets,
+and compares supported Ranger skill groups against the existing reference.
+Guarded tree hints and the currently selected journal entry, including its
+existing boss note, link to their respective views. Journal information is
+refreshed when the tab opens. No quest status, gear or build is changed, and
+alternate-stage statistics are not inferred. Named item recommendations
+remain out of scope pending verified reference data.
+
+## UI-01: clearer site chrome
+
+The site uses white primary text, neutral secondary text and red selection
+accents. Header actions are native buttons; the external character link is
+styled as a labelled link action. Navigation precedes the compact account
+strip. The journal banner is shown only in the journal view, and journal entries
+have distinct selectable cards. Responsive styling and palette checks are
+covered by synthetic browser smoke and Node tests.

@@ -15,12 +15,19 @@
     gems:[{name:'Lightning Arrow',level:12,quality:20},{name:'Innervate',level:8}]},
     {label:'Boss',slot:'Weapon 2',gems:[{name:'Lightning Rod',level:10}]}],
     passive:{version:'1_0',nodes:[1,2],specialised:false},notes:['Review the recorded set.']};
+  let journal={title:'Synthetic quest',description:'Journal guidance',boss:{name:'Test boss',bg:'Existing note'}},opened=0;
   function render(panel,selection){
-    const view=window.NavigatorBuildView.render(panel,data);
+    const view=window.NavigatorBuildView.render(panel,data,{getJournal:()=>journal,openJournal:()=>opened++});
     window.NavigatorPassiveView.render(view.treeHost,data.passive);
     variants.render(panel,xml,choices,selection,next=>render(panel,variants.select(choices,next)));
   }
   try{
+    const ui=document.getElementById('ui-test'),active=ui.querySelector('.site-nav button');
+    check(getComputedStyle(active).color==='rgb(255, 255, 255)','navigation text is white');
+    check(getComputedStyle(active).boxShadow.includes('rgb(255, 59, 48)'),'active accent is red');
+    check(getComputedStyle(ui.querySelector('.banner')).display==='none','non-journal views hide journal banner');
+    check(getComputedStyle(ui.querySelector('.site-action')).color==='rgb(255, 255, 255)','primary action text is white');
+    ui.remove();
     const wide=document.getElementById('wide'),narrow=document.getElementById('narrow');
     render(wide,variants.select(choices,null));render(narrow,variants.select(choices,null));
     const tab=key=>[...wide.querySelectorAll('[role=tab]')].find(b=>b.textContent===key);
@@ -41,6 +48,12 @@
     tab('Показатели').click();
     check(selected()===tab('Показатели')&&visiblePanels().length===1,'stats tab selected');
     tab('Насоки').click();
+    check(visiblePanels()[0].querySelector('.nbv-guide-card')?.textContent.includes('Synthetic quest'),'journal guidance is shown');
+    [...visiblePanels()[0].querySelectorAll('button')].find(b=>b.textContent==='Отвори журнала').click();
+    check(opened===1,'journal shortcut opens without editing progress');
+    journal={title:'Another quest',description:'Updated guidance'};
+    tab('Показатели').click();tab('Насоки').click();
+    check(visiblePanels()[0].querySelector('.nbv-guide-card')?.textContent.includes('Another quest'),'journal guidance refreshes');
     [...visiblePanels()[0].querySelectorAll('button')].find(b=>b.textContent==='Пасивно дърво').click();
     check(selected()===tab('Пасивно дърво'),'review shortcut opens the tree tab');
     tab('Инвентар').click();
