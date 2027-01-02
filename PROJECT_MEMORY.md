@@ -413,5 +413,6 @@ the image CDN. Visitors must enable the external images explicitly.
 
 All 22 Node tests and the web build passed. Regenerating the catalog from the
 pinned snapshot reproduced its contents. Six representative CDN image URLs
-returned WebP responses. Live browser rendering and CDN availability for the
-owner's full build remain WEB-11a; missing or ambiguous matches fall back.
+returned WebP responses. A production Chrome smoke test decoded skill, support and unique images and
+opened the item inspector using a synthetic build. The full build, Firefox
+and narrow layouts remain WEB-11a. Missing or ambiguous matches fall back.
