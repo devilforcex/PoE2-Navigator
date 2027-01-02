@@ -507,3 +507,13 @@ styled as a labelled link action. Navigation precedes the compact account
 strip. The journal banner is shown only in the journal view, and journal entries
 have distinct selectable cards. Responsive styling and palette checks are
 covered by synthetic browser smoke and Node tests.
+
+## WEB-18: local PoB2 import
+
+The web viewer accepts a pasted PoB2 code or a local XML/TXT file. It
+decompresses zlib data in the browser with size limits, rejects XML entity
+declarations, and validates the build before enabling apply. Applying changes
+only the current profile's build; the journal and name are preserved. A
+single undo restores the previous build. No GGG request is made. Cloud save
+remains a separate explicit action. Unsupported browsers can use XML instead
+of compressed codes.

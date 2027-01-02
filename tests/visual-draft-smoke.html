@@ -16,6 +16,10 @@ body{background:#0b0b0d;color:#f6edef;font:16px system-ui;margin:16px}
 <pre id="result" role="status">Running…</pre>
 <div id="wide" class="fixture"></div><div id="narrow" class="fixture"></div>
 <div id="tree-test" class="npv"></div>
+<div id="pob-fixture">
+  <button id="pobOpen">PoB2 код</button>
+  <div id="pobUndoBar" hidden><button id="pobUndo">Undo</button><button id="pobDismissUndo">Dismiss</button></div>
+</div>
 <div id="ui-test" class="site-shell" data-view="hero" style="position:fixed;left:-10000px;top:0">
   <nav class="site-nav"><button class="on">Журнал</button></nav>
   <button class="site-action primary" id="open">Импорт</button>
@@ -26,5 +30,6 @@ body{background:#0b0b0d;color:#f6edef;font:16px system-ui;margin:16px}
 <script src="../web/build-view.js"></script>
 <script src="../web/build-variants.js"></script>
 <script src="../web/passive-view.js"></script>
+<script src="../web/pob-import.js"></script>
 <script src="visual-draft-smoke.js"></script>
 </html>

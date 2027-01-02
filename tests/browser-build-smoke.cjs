@@ -4,6 +4,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const http=require('node:http');
 const path=require('node:path');
+const {deflateSync}=require('node:zlib');
 const {chromium,firefox}=require('playwright');
 const root=path.resolve(__dirname,'../web/public');
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8',
@@ -88,6 +89,29 @@ async function run(){
       assert.equal(await cards.first().evaluate(b=>b===document.activeElement),true);
       const after=await cards.first().boundingBox();
       assert.equal(after.width,before.width,'opening drawer must not resize cards');
+      if(width===390&&zoom===1){
+        const nextXml=xml.replace('className="Ranger"','className="Warrior"').replace('Dusk Crown','Red Crown');
+        const code=deflateSync(Buffer.from(nextXml)).toString('base64url');
+        await page.locator('#pobOpen').click();
+        const importer=page.locator('.pob-dialog');
+        await importer.locator('textarea').fill('<PathOfBuilding><Build/></PathOfBuilding>');
+        await importer.getByRole('button',{name:'Преглед',exact:true}).click();
+        await page.waitForFunction(()=>document.querySelector('.pob-status').textContent.length>0);
+        assert.equal(await importer.getByRole('button',{name:'Зареди в текущия профил'}).isEnabled(),false);
+        await importer.locator('textarea').fill(code);
+        await importer.getByRole('button',{name:'Преглед',exact:true}).click();
+        await page.waitForFunction(()=>!document.querySelector('.pob-dialog button.primary').disabled);
+        assert.equal(await importer.getByRole('button',{name:'Зареди в текущия профил'}).isEnabled(),true);
+        await importer.getByRole('button',{name:'Зареди в текущия профил'}).click();
+        assert.match(await page.locator('.nbv-intro h2').innerText(),/Warrior/);
+        await page.locator('#pobUndo').click();
+        assert.match(await page.locator('.nbv-intro h2').innerText(),/Ranger/);
+        await page.locator('#inspect').click();
+        const restored=JSON.parse(await page.locator('#json').inputValue());
+        assert.deepEqual(restored.progress,profile.progress);
+        assert.equal(restored.build.xml,xml);
+        await page.locator('#export').getByRole('button',{name:'Затвори'}).click();
+      }
       assert.deepEqual(errors,[]);
       console.log(`PASS ${width}x${height} @ ${zoom}`);
       await page.close();

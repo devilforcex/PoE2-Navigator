@@ -1,5 +1,5 @@
 /* Local synthetic browser check for the visual draft. Never loads a profile. */
-(function(){
+(async function(){
   'use strict';
   const result=document.getElementById('result'),checks=[];
   function check(condition,label){if(!condition)throw Error(label);checks.push(label);}
@@ -103,6 +103,25 @@
     document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
     check(popup.hidden&&document.activeElement===row,'Escape closes and restores focus');
     tree.remove();
+    check(await window.NavigatorPoBImport.decode('eJyzCUgsyfBPcyrNzEnJzEs3srMBM_XtbPTRZQBLpA8B')===
+      '<PathOfBuilding2><Build/></PathOfBuilding2>','compressed PoB code decodes in browser');
+    let applied=null,undone=false;
+    window.NavigatorPoBImport.bind({
+      preview:value=>({title:'Synthetic Ranger',skillGroups:[{}],gear:[{}],profileName:'Test',context:'same'}),
+      apply:(value,context)=>{applied={value,context};return {valid:()=>!undone,undo:()=>{undone=true;}};}
+    });
+    document.getElementById('pobOpen').click();
+    const dialog=document.querySelector('.pob-dialog'),input=dialog.querySelector('textarea');
+    input.value='<PathOfBuilding2><Build/></PathOfBuilding2>';input.dispatchEvent(new Event('input'));
+    const buttons=[...dialog.querySelectorAll('button')];
+    buttons.find(b=>b.textContent==='Преглед').click();
+    await new Promise(resolve=>setTimeout(resolve,0));
+    const commit=buttons.find(b=>b.textContent==='Зареди в текущия профил');
+    check(!commit.disabled&&dialog.querySelector('.pob-preview').textContent.includes('Synthetic Ranger'),'PoB preview is explicit');
+    commit.click();
+    check(applied?.context==='same'&&!document.getElementById('pobUndoBar').hidden,'PoB apply offers undo');
+    document.getElementById('pobUndo').click();
+    check(undone&&document.getElementById('pobUndoBar').hidden,'PoB undo works');
     for(const panel of [wide,narrow])check(panel.scrollWidth<=panel.clientWidth+1,'no horizontal overflow at '+panel.clientWidth);
     result.dataset.status='pass';result.textContent='PASS\n'+checks.join('\n');
   }catch(e){result.dataset.status='fail';result.textContent='FAIL: '+e.message+'\n'+checks.join('\n');}

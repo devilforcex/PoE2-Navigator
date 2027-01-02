@@ -339,3 +339,9 @@ The site header separates profile actions from navigation. Primary text is
 white, secondary text is light grey, and red marks the active view and
 primary actions. External destinations remain links; action controls are
 buttons. The journal banner is shown only in the journal view.
+
+Use **PoB2 код** to paste a Path of Building 2 share code or choose an XML/TXT
+file. Preview first, then load the build into the current Navigator profile.
+The profile name and journal progress remain unchanged. The undo bar restores
+the previous build; use **Запази JSON** to keep the result. Decoding happens
+locally and does not sign in to GGG or upload the code.
