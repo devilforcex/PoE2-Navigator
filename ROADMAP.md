@@ -2,7 +2,7 @@
 
 ## Resume here
 
-**Current priority: QA-02.** Validate the new black/red HUD and interactive F10 panel in a real windowed/borderless game session. Cloud profile sync is opt-in; real Steam login and cross-device acceptance remain SYNC-02. The earlier NAV-01/02 and release gates still require live checks; No paid features are planned.
+**Current priority: QA-02.** Validate the new black/red HUD and interactive F10 panel in a real windowed/borderless game session. Cloud profile sync is opt-in; real Steam login and cross-device acceptance remain SYNC-02. The earlier NAV-01/02 and release gates still require live checks; No paid features are planned. Visual build navigation and bidirectional passive-tree highlighting are planned under WEB-07/08 and TREE-02.
 
 Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMORY.md](PROJECT_MEMORY.md) and usage in [README.md](README.md). The main branch is the installation source. Integration does not imply live acceptance.
 
@@ -51,6 +51,10 @@ Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMO
 
 | ID | Priority | Next deliverable and acceptance |
 | --- | --- | --- |
+| WEB-07 | P1 | Build a visual imported-build viewer with persistent contents, gear slots and item details, grouped skills and supports, and available saved life, mana, energy shield and resistances. | Test empty/partial imports, keyboard navigation and narrow screens; use only permitted assets and text fallbacks. |
+| WEB-08 | P1 | Add coordinated build variants and act/level stages where data exists. Keep the selected variant consistent across equipment, skills, passive tree and ascendancy. | Verify switching preserves the source profile and clearly identifies missing stages; do not infer unavailable progression. |
+| TREE-02 | P1 | Link the passive-node list and interactive tree in both directions. Hover, focus or select a node to highlight its counterpart; provide keyboard/touch selection, zoom and pan. | Test selected tree versions, absent coordinates, stale mappings and reverse highlighting. Link active skill gems to passives only with explicit mapping. |
+| WEB-09 | P2 | Add beginner-oriented guide sections for rotation by clear/rare/boss, ascendancy, story rewards, quest progress and concise FAQs. | Label authored guidance separately from imported values; never infer quest completion or live character state. |
 | PERF-02 | P2 | Measure the new panel and existing OCR on the same fixtures before considering Rust. | Keep Python/Qt unless measurements justify a bounded native module; no rewrite is committed. |
 | GEAR-01 | P1 | Compare two real PoB2 snapshots. Check same-name changes, conditional modifiers, extra socket formats, rune occupancy, skill groups, stat deltas, requirements and independent build undo. Distinguish imported values from calculations. |
 | TREE-01 | P1 | Verify Ranger links and patch compatibility against real allocations. Check Precision Salvo, Primal Sundering and Escape Velocity. Resolve weapon-specific sets before expanding recommendations. |

@@ -366,3 +366,9 @@ after the web build. Transactional SQL tests used synthetic identities and
 rolled back; they covered cross-account isolation, pairing, revocation and
 stale versions. The live Steam sign-in and device pairing still need owner
 acceptance under SYNC-02. Do not treat the synthetic checks as a real login.
+
+## 2027-01-02 · Visual build viewer research
+
+Reviewed a user-supplied interface reference. Useful patterns: persistent contents and variants; equipment arranged by slot with item details; skill/support groups and act-based gem order; separate clear, rare and boss rotations; a zoomable passive tree with a leveling list and reciprocal node highlighting; staged ascendancy and story rewards. The guide also includes filters, FAQ, summary and a changelog.
+
+These are design findings, not implemented features. WEB-07/08, TREE-02 and WEB-09 track the proposed scope and acceptance checks. Imported PoB2 data can supply selected-set names, gear text, node IDs and saved stats; visual assets, tree coordinates and ordered progression require separate permitted, versioned data. Do not equate an active gem with a passive node without an explicit relationship. No private recording, account data or third-party artwork is included.
