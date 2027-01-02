@@ -10,6 +10,9 @@ Windows HUD and in-game overlay work is deferred
 by the owner; QA-02/03 remain open, not passed. Cloud sync remains opt-in.
 No paid features are planned.
 
+WEB-18 adds a local PoB2 code/XML import with preview and reversible
+application to the current profile. It does not connect a GGG account.
+
 UI-01 refreshes the site chrome with white text, true-red accents, clearer
 actions and a compact account strip. GUIDE-01 adds contextual review cards
 without inferring game progress.
@@ -42,6 +45,7 @@ Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMO
 
 | ID | Priority | Work | Evidence still needed |
 | --- | --- | --- | --- |
+| WEB-18 | P1 | Import a PoB2 share code or XML into the web viewer. | Verify bounded decoding, explicit preview, undo and responsive controls in Chrome CI. |
 | UI-01 | P1 | Make site actions, navigation and links visually distinct. | Check white text, red selection, responsive layout and semantic controls in Chrome CI. |
 | GUIDE-01 | P2 | Add a beginner review entry point, building on WEB-09. | Contextual cards link saved evidence and the selected journal/boss note. Verify card navigation in Chrome; named item recommendations and broader authored guides remain planned. |
 | TREE-06 | P1 | Show passive details beside the pointer or focused row without scrolling the page. | Verify edge placement, internal scrolling, pinning and Escape in Chrome CI. |

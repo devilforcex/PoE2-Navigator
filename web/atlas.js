@@ -1,6 +1,6 @@
 "use strict";
 const $=id=>document.getElementById(id), ids=new Set(catalog.map(q=>q.id));
-let doc={format:"poe2-navigator-profile",version:1,name:"Нов герой",build:null,progress:{active:[],done:[],selected:catalog[0].id,only_active:false,altars:0}}, previous, dirty=false;
+let doc={format:"poe2-navigator-profile",version:1,name:"Нов герой",build:null,progress:{active:[],done:[],selected:catalog[0].id,only_active:false,altars:0}}, previous, dirty=false,pobImport=null;
 const state=q=>doc.progress.done.includes(q.id)?2:doc.progress.active.includes(q.id)?1:3;
 const labels=["","Активен","Завършен","Неизвестен"];
 function add(parent,tag,text){const el=document.createElement(tag);el.textContent=text;parent.append(el);return el}
@@ -188,6 +188,7 @@ function parseBuild(xml,requested=null){
 }
 function buildView(data){
  const panel=$("build");
+ pobImport?.refreshUndo();
  const view=window.NavigatorBuildView.render(panel,data,{
   getJournal:()=>{
    const q=catalog.find(q=>q.id===doc.progress.selected);if(!q)return null;
@@ -242,5 +243,24 @@ $("save").onclick=()=>{
 $("query").oninput=render;$("filter").onchange=render;
 const tabs={journal:"quests",hero:"build",exchange:"market",faq:"help"};
 for(const id in tabs)$(id).onclick=()=>{$("siteShell").dataset.view=id;for(const key in tabs){$(key).classList.toggle("on",key===id);$(key).setAttribute("aria-pressed",String(key===id));$(tabs[key]).hidden=key!==id}};
+pobImport=window.NavigatorPoBImport.bind({
+ preview:xml=>{
+  const data=parseBuild(xml);
+  return {title:data.title,skillGroups:data.skillGroups,gear:data.gear,profileName:doc.name,context:{profile:doc,build:doc.build}};
+ },
+ apply:(xml,context)=>{
+  if(!context||context.profile!==doc||context.build!==doc.build)throw Error("Профилът се е променил. Направи нов преглед.");
+  const data=parseBuild(xml),target=doc,old=doc.build,next={xml};
+  if(new TextEncoder().encode(JSON.stringify({...doc,build:next})).byteLength>16777216)
+   throw Error("Профилът с този билд надхвърля 16 MB.");
+  const wasDirty=dirty;target.build=next;dirty=true;
+  try{buildView(data);render();}catch(e){target.build=old;dirty=wasDirty;buildView(old?parseBuild(old.xml):null);throw e;}
+  $("hero").click();
+  return {valid:()=>doc===target&&doc.build===next,undo:()=>{
+   if(doc!==target||doc.build!==next)return;
+   target.build=old;dirty=true;buildView(old?parseBuild(old.xml):null);render();
+  }};
+ }
+});
 window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue=true}});
 buildView(null);render();
