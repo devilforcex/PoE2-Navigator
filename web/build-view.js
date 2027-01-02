@@ -118,9 +118,46 @@
       steps.push({key:'notes',label:'Насоки',hint:'Виж всички бележки към текущия преглед.'});
     return steps;
   }
+  // These are review prompts, not calculated upgrades or live game state.
+  function reviewActions(data,journal=null){
+    const cards=[],names={FireResist:'огън',ColdResist:'студ',LightningResist:'мълния'};
+    const keys=Object.keys(names),rows=Array.isArray(data.stats)?data.stats:[];
+    const values=keys.map(k=>{
+      const matches=rows.filter(r=>Array.isArray(r)&&r[0]===k);
+      return matches.length===1&&typeof matches[0][1]==='number'&&Number.isFinite(matches[0][1])
+        ?{key:k,value:matches[0][1]}:null;
+    });
+    if(values.every(Boolean)){
+      const min=Math.min(...values.map(v=>v.value)),max=Math.max(...values.map(v=>v.value));
+      if(min<max){
+        const weakest=values.filter(v=>v.value===min).map(v=>names[v.key]).join(' и ');
+        const slots=(Array.isArray(data.gear)?data.gear:[]).filter(g=>Array.isArray(g)&&
+          ['Helmet','Boots','Body Armour','Gloves'].includes(g[0])&&Array.isArray(g[2])&&g[2].includes('None'))
+          .map(g=>g[0]);
+        cards.push({key:data.gear?.length?'equipment':'stats',title:'Провери устойчивостта към '+weakest,
+          detail:'В запазения билд най-ниската стихийна устойчивост е '+min+'%.'+
+            (slots.length?' Има записан свободен сокет: '+slots.join(', ')+'.':' Сравни бонусите на бронята.')});
+      }
+    }
+    for(const hint of (Array.isArray(data.guideSkills)?data.guideSkills:[]).slice(0,2)){
+      const missing=Array.isArray(hint?.missing)?hint.missing.filter(x=>typeof x==='string').slice(0,4):[];
+      if(typeof hint?.skill!=='string'||!missing.length)continue;
+      cards.push({key:'skills',title:'Сравни '+hint.skill.slice(0,100)+' с референтния комплект',
+        detail:'В една запазена група не са записани: '+missing.join(' / ')+'. Провери изискванията и свободните сокети.'});
+    }
+    if(data.passive&&typeof data.guideTree==='string'&&data.guideTree.startsWith('Оставащи възли'))
+      cards.push({key:'tree',title:'Провери следващия пасив от референцията',detail:data.guideTree.slice(0,400)});
+    if(journal&&typeof journal.title==='string'&&typeof journal.description==='string'){
+      const boss=journal.boss&&typeof journal.boss.name==='string'&&typeof journal.boss.bg==='string'
+        ?' Бележка за '+journal.boss.name.slice(0,100)+': '+journal.boss.bg.slice(0,400):'';
+      cards.push({key:'journal',title:'Избрана задача: '+journal.title.slice(0,120),
+        detail:journal.description.slice(0,500)+boss});
+    }
+    return cards;
+  }
   function statRows(data){const map=new Map((data.stats||[]).filter(x=>Array.isArray(x)&&x.length===2));return ['Life','Mana','EnergyShield','Spirit','SpiritUnreserved','Armour','Evasion','FireResist','ColdResist','LightningResist','ChaosResist','HitChance','Str','Dex','Int'].filter(k=>map.has(k)&&map.get(k)!==null&&map.get(k)!==undefined&&String(map.get(k)).trim()!=='').map(k=>({key:k,label:statsMeta[k][0],glyph:statsMeta[k][1],value:text(map.get(k))+(/Resist$|HitChance/.test(k)&&!text(map.get(k)).endsWith('%')?'%':'')}));}
   function runeText(runes){if(runes==null)return 'Няма записани сокети';if(!Array.isArray(runes)||!runes.length)return 'Неизвестна заетост на сокетите';const used=runes.filter(x=>x!=='None');return `${runes.length-used.length}/${runes.length} свободни · ${used.length?used.join(' / '):'без руни'}`;}
-  function render(panel,data){
+  function render(panel,data,options={}){
     artUpdate=null;
     const doc=panel.ownerDocument;
     function el(parent,tag,cls,value){const n=doc.createElement(tag);if(cls)n.className=cls;if(value!==undefined)n.textContent=text(value);parent.append(n);return n;}
@@ -154,6 +191,7 @@
     const hero=el(frame,'section','nbv-hero');const stamp=el(hero,'div','nbv-emblem');icon(stamp,'diamond');const info=el(hero,'div','nbv-intro');el(info,'span','nbv-kicker','POB2 · ЗАПАЗЕН БИЛД');el(info,'h2','',data.title||'PoB2');el(info,'p','','Запазен моментен изглед на избрания комплект. Не е статистика от играта в реално време.');const counts=el(hero,'div','nbv-counts');for(const [v,k] of [[data.nodes??'—','пасивни възли'],[skills.length,'групи умения'],[gear.length,'екипирани слота']]){const n=el(counts,'div','');el(n,'strong','',v);el(n,'span','',k);}
     const nav=el(frame,'div','nbv-nav');nav.setAttribute('role','tablist');nav.setAttribute('aria-label','Раздели на билда');
     const panelsHost=el(frame,'div','nbv-panels'), tabs=new Map(),panels=new Map(),headings=new Map();
+    let guideHost=null;
     const prefix='nbv-view-'+(++viewSequence)+'-';
     const keys=sectionTabs.map(([key])=>key);
     function activate(key,focusTab=false){
@@ -161,6 +199,7 @@
       activeSections.set(panel,key);
       for(const [k,p] of panels){p.hidden=k!==key;const b=tabs.get(k);
         b.setAttribute('aria-selected',String(k===key));b.tabIndex=k===key?0:-1;}
+      if(key==='notes'&&guideHost)paintGuide();
       if(focusTab)tabs.get(key).focus();
     }
     for(const [key,label] of sectionTabs){
@@ -212,6 +251,21 @@
     clear.addEventListener('click',()=>{clearIcons();refreshIcons();iconStatus.textContent='Иконите са изчистени.';});
     const next=section('notes','Насоки','Това са стъпки за преглед, не автоматично установен прогрес в играта.');
     el(next,'h4','','Какво да проверя следващо?');
+    guideHost=el(next,'div','nbv-guide');
+    function paintGuide(){
+      guideHost.replaceChildren();
+      const journal=options.getJournal?.()||null;
+      const cards=reviewActions(data,typeof options.openJournal==='function'?journal:null);
+      if(!cards.length){el(guideHost,'p','nbv-muted','Няма достатъчно данни за конкретна следваща проверка.');return;}
+      for(const card of cards){
+        const row=el(guideHost,'article','nbv-guide-card');
+        el(row,'h4','',card.title);el(row,'p','',card.detail);
+        const button=el(row,'button','nbv-jump',card.key==='journal'?'Отвори журнала':'Покажи раздела');
+        button.type='button';button.addEventListener('click',()=>card.key==='journal'?options.openJournal():jump(card.key));
+      }
+    }
+    paintGuide();
+    el(next,'h4','','Бърз преглед');
     const steps=reviewSteps(data);
     if(!steps.length)el(next,'p','nbv-muted','Няма достатъчно записани данни за насоки.');
     else{
@@ -405,5 +459,5 @@
     if(notes.length){const list=el(n,'ul','nbv-notes');for(const note of notes)el(list,'li','',note);}else el(n,'p','nbv-muted','Няма допълнителни насоки за този комплект.');
     return {treeHost:panels.get('tree')};
   }
-  const api={render,artworkEnabled:()=>artEnabled,setArtworkEnabled,tabTarget,normalizedSkills,skillCards,slotGlyph,slotArea,inventoryPlacements,reviewSteps,statRows,runeText,iconKey,imageType,importIcons,clearIcons,itemDisplay,slotRank};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.NavigatorBuildView=api;
+  const api={render,artworkEnabled:()=>artEnabled,setArtworkEnabled,tabTarget,normalizedSkills,skillCards,slotGlyph,slotArea,inventoryPlacements,reviewSteps,reviewActions,statRows,runeText,iconKey,imageType,importIcons,clearIcons,itemDisplay,slotRank};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.NavigatorBuildView=api;
 })(typeof window!=='undefined'?window:globalThis);

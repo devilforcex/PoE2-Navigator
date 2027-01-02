@@ -24,9 +24,9 @@
     chaos:'M12 2 21 8v8l-9 6-9-6V8Z M12 2v20M3 8l9 5 9-5',
     generic:'M12 2 22 12 12 22 2 12Z M8 12h8m-4-4v8'
   };
-  const symbolColours={fire:'#ff9468',cold:'#a5ceff',lightning:'#f6d577',life:'#ff7886',
-    mana:'#8db8ff',shield:'#dfc092',bow:'#d7b18b',speed:'#a8dfcd',crit:'#f3b4df',
-    minion:'#c8b3ed',chaos:'#c5a6fa',generic:'#cbb7bb'};
+  const symbolColours={fire:'#ff9468',cold:'#a5ceff',lightning:'#f6d577',life:'#ff4038',
+    mana:'#8db8ff',shield:'#dfc092',bow:'#d7b18b',speed:'#a8dfcd',crit:'#c6a5ff',
+    minion:'#c8b3ed',chaos:'#c5a6fa',generic:'#d0d1d6'};
   // Coordinates are viewport-relative, like clientX/clientY and fixed CSS.
   function placeFloat(anchor,size,viewport,gap=14,margin=8){
     const left=viewport.left||0,top=viewport.top||0,right=left+viewport.width,bottom=top+viewport.height;
@@ -434,8 +434,8 @@
       function draw() {
         const dpr=globalThis.devicePixelRatio||1;
         ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);
-        ctx.fillStyle='#110e12';ctx.fillRect(0,0,width,height);
-        ctx.strokeStyle='#49313a';ctx.lineWidth=1;ctx.beginPath();
+        ctx.fillStyle='#111113';ctx.fillRect(0,0,width,height);
+        ctx.strokeStyle='#402c2c';ctx.lineWidth=1;ctx.beginPath();
         for(const [a,b] of graph.edges){const p=project(graph.nodes.get(a),camera,width,height),q=project(graph.nodes.get(b),camera,width,height);
           if((p.x<0&&q.x<0)||(p.x>width&&q.x>width)||(p.y<0&&q.y<0)||(p.y>height&&q.y>height))continue;
           ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);}
@@ -447,8 +447,8 @@
             ctx.moveTo(p.x+radius,p.y);ctx.arc(p.x,p.y,radius,0,Math.PI*2);}
           ctx.fill();
         }
-        dots(n=>!chosen.has(n.id),'#77616a',2);
-        dots(n=>chosen.has(n.id),'#ed5968',3.3);
+        dots(n=>!chosen.has(n.id),'#706568',2);
+        dots(n=>chosen.has(n.id),'#ed3434',3.3);
         const enabled=artState();
         if(wasArt&&!enabled){imageCache.clear();canvas.width=canvas.width;}
         wasArt=enabled;
@@ -467,7 +467,7 @@
         for(const [index,{n,p,radius}] of markers.entries()){
           const key=nodeSymbol(n),r=radius,allocated=chosen.has(n.id);
           ctx.save();ctx.translate(p.x,p.y);
-          ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fillStyle='#20151b';ctx.fill();
+          ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fillStyle='#201616';ctx.fill();
           const img=enabled?imageFor(n,index<120):null;
           if(img){
             ctx.save();ctx.beginPath();ctx.arc(0,0,r-1,0,Math.PI*2);ctx.clip();
@@ -476,7 +476,7 @@
             ctx.save();ctx.translate(-r*.72,-r*.72);ctx.scale(r*1.44/24,r*1.44/24);
             ctx.strokeStyle=symbolColours[key];ctx.lineWidth=2;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke(paths.get(key));ctx.restore();
           }
-          ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.strokeStyle=allocated?'#ff737d':'#694a54';ctx.lineWidth=allocated?2:1;ctx.stroke();ctx.restore();
+          ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.strokeStyle=allocated?'#ff3b30':'#624444';ctx.lineWidth=allocated?2:1;ctx.stroke();ctx.restore();
         }
         if(hover!=null&&graph.nodes.has(hover)){const p=project(graph.nodes.get(hover),camera,width,height);
           ctx.strokeStyle='#fff0ce';ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x,p.y,7,0,Math.PI*2);ctx.stroke();}

@@ -18,7 +18,7 @@ function list(){
   if(q.act!==Number($("act").value))continue;
   if((filter&&state(q)!==filter)||!(q.title+" "+q.area+" "+q.bg).toLowerCase().includes(term))continue;
   const b=click(root,q.title,()=>edit(p=>p.selected=q.id));
-  b.classList.toggle("on",q.id===doc.progress.selected);
+  b.classList.toggle("on",q.id===doc.progress.selected);b.setAttribute("aria-pressed",String(q.id===doc.progress.selected));
   add(b,"span",q.area+" · "+labels[state(q)]);
  }
  if(!root.childElementCount)add(root,"p","Няма съвпадения. Промени филтъра или търсенето.");
@@ -42,7 +42,7 @@ function render(){
  if(!$("list").querySelector("button.on")){
   add(d,"p","Избери задача от списъка или промени филтъра.");
   if(previous)click(d,"Отмени последната промяна",()=>{doc.progress=previous;previous=null;render()});
-  $("save").textContent=dirty?"Запази JSON *":"Запази JSON";
+  $("saveLabel").textContent=dirty?"Запази JSON *":"Запази JSON";
   return;
  }
  add(d,"small",q.area+" · "+labels[state(q)]);add(d,"h2",q.title);add(d,"p",q.bg);
@@ -57,7 +57,7 @@ function render(){
   if(i<3)x[i===1?"active":"done"].push(q.id);
  })).disabled=i===state(q);
  if(previous)click(d,"Отмени последната промяна",()=>{doc.progress=previous;previous=null;render()});
- $("save").textContent=dirty?"Запази JSON *":"Запази JSON";
+ $("saveLabel").textContent=dirty?"Запази JSON *":"Запази JSON";
 }
 function savedStats(meta){
  const result=new Map(),keys=["Life","Mana","SpiritUnreserved","EnergyShield","Armour","Evasion","Str","Dex","Int","HitChance","FireResist","ColdResist","LightningResist","ChaosResist"];
@@ -126,7 +126,8 @@ function parseBuild(xml,requested=null){
  const tree=root.querySelector(":scope > Tree"),idx=selection.values.activeSpec||get(tree,"activeSpec");
  const spec=/^[1-9]\d{0,4}$/.test(idx)?tree.querySelectorAll(":scope > Spec")[Number(idx)-1]:null;
  const passive=passiveTree(spec),stats=selection.changed?[]:savedStats(meta);
- const groups=[],skillGroups=[],gear=[],names=new Map(),links=[],notes=[];
+ const groups=[],skillGroups=[],gear=[],names=new Map(),links=[],notes=[],guideSkills=[];
+ let guideTree=null;
  if(selection.changed)notes.push("Показателите са запазени само за оригиналния комплект. Избраният преглед не се преизчислява.");
  const enabled=el=>!["false","0"].includes(get(el,"enabled").toLowerCase());
  for(const skill of skills?.querySelectorAll("Skill")||[]){
@@ -143,7 +144,9 @@ function parseBuild(xml,requested=null){
  }
  if(links.length>20)notes.push("Показани са само първите 20 групи. Провери пълния комплект в PoB2.");
  else if(get(meta,"className").toLowerCase()==="ranger"&&links.some(group=>group.includes("Lightning Arrow"))){
-  notes.push(route(passive),...routeOptions(passive));
+  const treeNote=route(passive);
+  notes.push(treeNote,...routeOptions(passive));
+  if(treeNote.startsWith("Оставащи възли"))guideTree=treeNote;
   const level=Number(get(meta,"level"));
   if(Number.isInteger(level)&&level>0&&level<=100)notes.push(level<=15?"Провери първо нивото и поддръжките на Lightning Arrow.":"Провери Lightning Rod за босове и сравни лъка си в Navigator.");
   for(const [skill,supports] of Object.entries(reference)){
@@ -151,7 +154,8 @@ function parseBuild(xml,requested=null){
    if(!matches.length&&skill==="Lightning Rod")notes.push("Lightning Rod липсва в избрания комплект. Провери дали можеш да го добавиш за босове.");
    for(const group of matches){
     const missing=supports.filter(name=>!group.includes(name));
-    if(missing.length)notes.push(skill+" · сравни с "+missing.join(" / "));
+    if(missing.length){notes.push(skill+" · сравни с "+missing.join(" / "));
+     guideSkills.push({skill,missing});}
    }
   }
   notes.push("Сравнението е по имена. Провери сокетите и изискванията преди смяна.");
@@ -180,11 +184,17 @@ function parseBuild(xml,requested=null){
    notes.push("Свободен сокет · "+available.join(", ")+". Провери "+weak.map(pair=>options[pair[0]]).join(" / ")+" за най-ниската устойчивост. Потвърди бонуса и изискванията в играта.");
   }
  }
- return {title:[get(meta,"className"),get(meta,"ascendClassName"),get(meta,"level")].filter(Boolean).join(" · "),nodes:passive?.nodes.size??"—",groups,skillGroups,gear,notes,stats,choices,selection,passive:passive?{version:passive.version,nodes:[...passive.nodes],specialised:passive.specialised,weaponSets:passive.weaponSets}:null};
+ return {title:[get(meta,"className"),get(meta,"ascendClassName"),get(meta,"level")].filter(Boolean).join(" · "),nodes:passive?.nodes.size??"—",groups,skillGroups,gear,notes,stats,choices,selection,guideSkills,guideTree,passive:passive?{version:passive.version,nodes:[...passive.nodes],specialised:passive.specialised,weaponSets:passive.weaponSets}:null};
 }
 function buildView(data){
  const panel=$("build");
- const view=window.NavigatorBuildView.render(panel,data);
+ const view=window.NavigatorBuildView.render(panel,data,{
+  getJournal:()=>{
+   const q=catalog.find(q=>q.id===doc.progress.selected);if(!q)return null;
+   return {title:q.title+" · "+labels[state(q)],description:q.bg,boss:q.boss};
+  },
+  openJournal:()=>{$("journal").click();$("journal").focus({preventScroll:true});}
+ });
  if(data){
   window.NavigatorPassiveView.render(view.treeHost,data.passive);
   if(doc.build?.xml)window.NavigatorBuildVariants.render(panel,doc.build.xml,data.choices,data.selection,requested=>{
@@ -231,6 +241,6 @@ $("save").onclick=()=>{
 };
 $("query").oninput=render;$("filter").onchange=render;
 const tabs={journal:"quests",hero:"build",exchange:"market",faq:"help"};
-for(const id in tabs)$(id).onclick=()=>{for(const key in tabs){$(key).classList.toggle("on",key===id);$(key).setAttribute("aria-pressed",String(key===id));$(tabs[key]).hidden=key!==id}};
+for(const id in tabs)$(id).onclick=()=>{$("siteShell").dataset.view=id;for(const key in tabs){$(key).classList.toggle("on",key===id);$(key).setAttribute("aria-pressed",String(key===id));$(tabs[key]).hidden=key!==id}};
 window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue=true}});
 buildView(null);render();

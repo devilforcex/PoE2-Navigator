@@ -1,6 +1,18 @@
 const test=require('node:test');const assert=require('node:assert/strict');
 const view=require('../web/build-view.js');
 const {File}=require('node:buffer');
+test('site chrome ships with semantic controls and a separate high-contrast palette',()=>{
+  const fs=require('node:fs'),path=require('node:path');
+  const read=f=>fs.readFileSync(path.join(__dirname,'../web',f),'utf8');
+  const html=read('index.html'),css=read('site-ui.css'),build=read('build.cjs');
+  assert.match(html,/href="site-ui\.css"/);
+  assert.match(build,/'site-ui\.css'/);
+  for(const id of ['inspect','save','open','journal','hero','exchange','faq'])
+    assert.match(html,new RegExp('<button[^>]*id="'+id+'"'));
+  assert.match(css,/--ui-text:\s*#ffffff/i);
+  assert.match(css,/--ui-red:\s*#ff3b30/i);
+  assert.match(html,/<a class="ui-link-action"[^>]+target="_blank"/);
+});
 test('structured gems keep level and names; old string groups work',()=>{
 assert.deepEqual(view.normalizedSkills({skillGroups:[{gems:[{name:'Lightning Arrow',level:12},{name:'Martial Tempo'}]}],groups:['ignored']}),[[{name:'Lightning Arrow',level:12},{name:'Martial Tempo',level:null}]]);
 assert.deepEqual(view.normalizedSkills({groups:['Lightning Arrow · 12 + Martial Tempo']}),[[{name:'Lightning Arrow',level:12},{name:'Martial Tempo',level:null}]]);
@@ -51,6 +63,21 @@ test('review steps only offer sections supported by the snapshot',()=>{
     passive:{nodes:[1]},notes:['Review the recorded tree.']}).map(s=>s.key),
     ['equipment','skills','tree','notes']);
   assert.deepEqual(view.reviewSteps({notes:[null,'  ']}),[]);
+});
+test('review cards use complete saved values, explicit references and the selected journal',()=>{
+  const data={stats:[['FireResist',70],['ColdResist',35],['LightningResist',55]],
+    gear:[['Boots','Boots',['None']],['Helmet','Cap',null]],
+    guideSkills:[{skill:'Lightning Arrow',missing:['Innervate']}],
+    passive:{nodes:[1]},guideTree:'Оставащи възли до Precision Salvo.'};
+  const cards=view.reviewActions(data,{title:'Quest · Активен',description:'Read the journal.',
+    boss:{name:'Boss',bg:'Existing note.'}});
+  assert.deepEqual(cards.map(c=>c.key),['equipment','skills','tree','journal']);
+  assert.match(cards[0].detail,/35%.*Boots/);
+  assert.match(cards[1].detail,/Innervate/);
+  assert.match(cards[3].detail,/Boss.*Existing note/);
+  assert.deepEqual(view.reviewActions({stats:[['FireResist',20],['ColdResist',30]]}),[]);
+  assert.deepEqual(view.reviewActions({stats:[['FireResist',20],['FireResist',30],['ColdResist',30],['LightningResist',40]]}),[]);
+  assert.deepEqual(view.reviewActions({stats:[['FireResist',50],['ColdResist',50],['LightningResist',50]]}),[]);
 });
 test('build tabs support wrapped arrows and Home/End without handling other keys',()=>{
   const keys=['equipment','skills','tree','stats','notes'];
