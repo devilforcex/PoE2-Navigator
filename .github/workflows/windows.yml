@@ -64,6 +64,9 @@ jobs:
             $process = Start-Process -FilePath $chrome -ArgumentList $arguments -Wait -PassThru -RedirectStandardOutput $output -RedirectStandardError $errors
             if ($process.ExitCode -ne 0) { throw "Chrome failed at width $width" }
             $dom = Get-Content -Raw -LiteralPath $output
-            if ($dom -notmatch 'data-status="pass"') { throw "Visual smoke failed at width $width" }
+            if ($dom -notmatch 'data-status="pass"') {
+              if ($dom -match '(?s)<pre id="result"[^>]*>.*?</pre>') { Write-Output $Matches[0] }
+              throw "Visual smoke failed at width $width"
+            }
             Write-Output "Visual smoke passed at width $width"
           }
