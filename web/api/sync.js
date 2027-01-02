@@ -9,7 +9,7 @@ module.exports = async function sync(req,res) {
   const finish = (status, data) => {res.statusCode=status;res.end(JSON.stringify(data));};
   if(req.headers.host!=='drusabot.pro') return finish(403,{error:'canonical-domain'});
   // A fixed synthetic request checks the server-to-database path without reading a user.
-  if(req.method==='GET' && req.url==='/api/sync?health=1'){
+  if((req.method==='GET' || req.method==='HEAD')){
     try {
       const key=process.env.NAVIGATOR_SYNC_SECRET, base=process.env.NAVIGATOR_SUPABASE_URL;
       const api=process.env.NAVIGATOR_SUPABASE_PUBLISHABLE_KEY;
