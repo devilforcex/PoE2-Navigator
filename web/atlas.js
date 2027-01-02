@@ -108,22 +108,25 @@ function sockets(text){
  const types=slots[0].slice(8).trim().split(/\s+/);
  return types.length===runes.length&&types.every(type=>type==="S")?runes:[];
 }
-function parseBuild(xml){
+function parseBuild(xml,requested=null){
  if(typeof xml!=="string"||xml.length>8388608||/<!DOCTYPE|<!ENTITY/i.test(xml))throw Error();
  const root=new DOMParser().parseFromString(xml,"application/xml").documentElement;
  const meta=root.querySelector(":scope > Build");
  if(root.tagName!=="PathOfBuilding2"||!meta)throw Error();
  const get=(el,key)=>el?.getAttribute(key)||"";
+ const choices=window.NavigatorBuildVariants.describe(root);
+ const selection=window.NavigatorBuildVariants.select(choices,requested);
  const active=(tag,set,key)=>{
   const parent=root.querySelector(":scope > "+tag),sets=[...parent?.querySelectorAll(":scope > "+set)||[]];
-  const id=get(parent,key),matches=id?sets.filter(el=>get(el,"id")===id):sets;
+  const id=selection.values[key]||get(parent,key),matches=id?sets.filter(el=>get(el,"id")===id):sets;
   return matches.length===1?matches[0]:null;
  };
  const skills=active("Skills","SkillSet","activeSkillSet"),items=active("Items","ItemSet","activeItemSet");
- const tree=root.querySelector(":scope > Tree"),idx=get(tree,"activeSpec");
+ const tree=root.querySelector(":scope > Tree"),idx=selection.values.activeSpec||get(tree,"activeSpec");
  const spec=/^[1-9]\d{0,4}$/.test(idx)?tree.querySelectorAll(":scope > Spec")[Number(idx)-1]:null;
- const passive=passiveTree(spec),stats=savedStats(meta);
- const groups=[],gear=[],names=new Map(),links=[],notes=[];
+ const passive=passiveTree(spec),stats=selection.changed?[]:savedStats(meta);
+ const groups=[],skillGroups=[],gear=[],names=new Map(),links=[],notes=[];
+ if(selection.changed)notes.push("Показателите са запазени само за оригиналния комплект. Избраният преглед не се преизчислява.");
  const enabled=el=>!["false","0"].includes(get(el,"enabled").toLowerCase());
  for(const skill of skills?.querySelectorAll("Skill")||[]){
   if(!enabled(skill)||["true","1"].includes(get(skill,"removed").toLowerCase()))continue;
@@ -131,6 +134,7 @@ function parseBuild(xml){
   if(!gems.length)continue;
   links.push(gems.map(g=>get(g,"nameSpec").trim()));
   if(links.length>20)break;
+  skillGroups.push({gems:gems.map(g=>({name:get(g,"nameSpec").trim(),level:/^[1-9]\d?$/.test(get(g,"level"))?Number(get(g,"level")):null}))});
   groups.push(gems.map(g=>get(g,"nameSpec").trim()+(/^[1-9]\d?$/.test(get(g,"level"))?" · "+get(g,"level"):"")).join(" + "));
  }
  if(links.length>20)notes.push("Показани са само първите 20 групи. Провери пълния комплект в PoB2.");
@@ -172,34 +176,17 @@ function parseBuild(xml){
    notes.push("Свободен сокет · "+available.join(", ")+". Провери "+weak.map(pair=>options[pair[0]]).join(" / ")+" за най-ниската устойчивост. Потвърди бонуса и изискванията в играта.");
   }
  }
- return {title:[get(meta,"className"),get(meta,"ascendClassName"),get(meta,"level")].filter(Boolean).join(" · "),nodes:passive?.nodes.size??"—",groups,gear,notes,stats};
+ return {title:[get(meta,"className"),get(meta,"ascendClassName"),get(meta,"level")].filter(Boolean).join(" · "),nodes:passive?.nodes.size??"—",groups,skillGroups,gear,notes,stats,choices,selection,passive:passive?{version:passive.version,nodes:[...passive.nodes],specialised:passive.specialised}:null};
 }
 function buildView(data){
- const panel=$("build");panel.replaceChildren();const a=add(panel,"article","");
- if(!data){add(a,"h2","Няма импортиран билд");add(a,"p","Импортирай профил с PoB2 от Navigator. В раздел „Помощ“ ще намериш стъпките.");return}
- add(a,"h2",data.title||"PoB2");add(a,"p","Пасивни възли в избраното дърво · "+data.nodes);
- if(data.stats.length){
-  add(a,"b","Запазени показатели в PoB2");
-  const grid=add(a,"div","");grid.style.cssText="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:16px 0";
-  for(const [key,value] of data.stats){
-   const card=add(grid,"div","");card.style.cssText="background:#28191f;border-radius:8px;padding:14px";
-   add(card,"span",key);add(card,"strong",value+(/Resist$|HitChance/.test(key)?"%":""));
-  }
+ const panel=$("build");
+ window.NavigatorBuildView.render(panel,data);
+ if(data){
+  window.NavigatorPassiveView.render(panel,data.passive);
+  if(doc.build?.xml)window.NavigatorBuildVariants.render(panel,doc.build.xml,data.choices,data.selection,requested=>{
+   try{buildView(parseBuild(doc.build.xml,requested));}catch{$("msg").textContent="Комплектът не може да се прегледа.";}
+  });
  }
- if(data.notes.length){add(a,"b","Препоръки по избрания комплект");for(const note of data.notes)add(a,"p",note);add(a,"hr","")}
- add(a,"b","Активни групи умения");for(const group of data.groups)add(a,"p",group);
- if(!data.groups.length)add(a,"p","Липсват данни за уменията.");
- add(a,"hr","");add(a,"b","Екипировка и сокети");
- for(const [slot,text,runes] of data.gear){
-  const details=add(a,"details","");
-  add(details,"summary",slot+" · "+text.split("\n")[0]);
-  add(details,"p",text).style.whiteSpace="pre-wrap";
-  if(runes){
-   const used=runes.filter(name=>name!=="None");
-   add(a,"span",runes.length? (runes.length-used.length)+"/"+runes.length+" свободни сокета"+(used.length?" · "+used.join(", "):""):"Неясна заетост на сокетите");
-  }
- }
- if(!data.gear.length)add(a,"p","Липсват данни за екипировката.");
 }
 function validate(obj){
  const p=obj.progress;

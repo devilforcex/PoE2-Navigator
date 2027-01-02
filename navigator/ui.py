@@ -13,6 +13,7 @@ from . import windows as win
 from .core import ACT2, DEFAULT_LOG, Journal, PREVIEW_ID, ROOT, ZoneTail
 from .dialogs import HudDialog
 from .hud import HudSettings
+from .hud_controls import HudControls
 from .hud_paint import layout_size, paint
 from .addon_panel import AddonPanel
 from .profile_ui import ProfileActions
@@ -142,6 +143,18 @@ class Panel(QWidget):
         self.move(x, y)
         self.update()
 
+    def showEvent(self, event):
+        super().showEvent(event)
+        controls = getattr(self.c, "hud_controls", None)
+        if controls is not None:
+            controls.sync_hud(True)
+
+    def hideEvent(self, event):
+        super().hideEvent(event)
+        controls = getattr(self.c, "hud_controls", None)
+        if controls is not None:
+            controls.sync_hud(False)
+
     def paintEvent(self, event):
         with QPainter(self) as painter:
             paint(painter, self.c, self.width(), self.height())
@@ -172,6 +185,8 @@ class Controller(QObject, ProfileActions):
         self.generation, self.angle, self.message = 0, None, ""
         self.panel = Panel(self)
         self.panel.place()
+        self.hud_controls = HudControls(self)
+        self.hud_controls.place()
         self.hotkeys = Actions(self)
         self.channel = Results(self)
         self.channel.ready.connect(self.finish, Qt.ConnectionType.QueuedConnection)
@@ -198,6 +213,7 @@ class Controller(QObject, ProfileActions):
         QApplication.instance().installNativeEventFilter(self.hotkeys)
         self.hotkeys.start()
         self.panel.show()
+        self.hud_controls.show()
         if self.j.get("consent") != "yes":
             msg = self.t("F6 чете един кадър за локално OCR от центъра на PoE 2 или от целия прозорец при избран прочит на журнала. "
                          "По желание чете само събития за зона от Client.txt. Няма качване или запазване на кадри. "
@@ -361,6 +377,8 @@ class Controller(QObject, ProfileActions):
         self.boss = False
         self.clear()
         self.panel.show()
+        self.hud_controls.show()
+        self.hud_controls.refresh()
 
     def activate(self, reason):
         if reason == QSystemTrayIcon.ActivationReason.Trigger:
@@ -389,13 +407,17 @@ class Controller(QObject, ProfileActions):
             self.restore_panel = False
             self.clear()
             self.panel.setVisible(not visible)
+            self.hud_controls.setVisible(not visible)
+            self.hud_controls.refresh()
         elif n == 7:
             self.choose(self.j.next_index())
         elif n == 8:
             self.boss = not self.boss
             if not self.restore_panel:
                 self.panel.show()
+                self.hud_controls.show()
             self.panel.update()
+            self.hud_controls.refresh()
         elif n == 6 and not self.busy and self.panel.isVisible():
             if not self.journal_scan and not self.j.pending() and not self.preview:
                 return
@@ -410,6 +432,7 @@ class Controller(QObject, ProfileActions):
             self.scan_window = hwnd
             self.restore_panel = True
             self.panel.hide()
+            self.hud_controls.hide()
             ticket = self.generation
             journal, self.journal_scan = self.journal_scan, False
             QTimer.singleShot(90, lambda: self.capture(hwnd, ticket, journal))
@@ -420,6 +443,7 @@ class Controller(QObject, ProfileActions):
             self.busy = False
             if not self.closed and restore:
                 self.panel.show()
+                self.hud_controls.show()
             return
         try:
             if win.game_window() != hwnd:
@@ -429,6 +453,7 @@ class Controller(QObject, ProfileActions):
             frame = win.snapshot(hwnd, journal=True) if journal else win.snapshot(hwnd)
             self.screen = win.monitor_name(hwnd)
             self.panel.place()
+            self.hud_controls.place()
             self.message = "busy"
             targets = list(dict.fromkeys(q["title"] for q in self.j.items)) if journal else self.targets()
             QThreadPool.globalInstance().start(Scan(frame, targets, ticket, self.channel, journal))
@@ -436,8 +461,10 @@ class Controller(QObject, ProfileActions):
             self.message = "capture"
             self.busy = False
         finally:
-            self.panel.show()
-            self.panel.update()
+            if not self.closed:
+                self.panel.show()
+                self.hud_controls.show()
+                self.panel.update()
 
     def finish(self, ticket, result):
         self.busy = False
@@ -472,6 +499,7 @@ class Controller(QObject, ProfileActions):
         self.lang = "en" if self.lang == "bg" else "bg"
         self.j.put("lang", self.lang)
         self.panel.update()
+        self.hud_controls.refresh()
 
     def set_count(self, value):
         self.target = None
@@ -487,6 +515,7 @@ class Controller(QObject, ProfileActions):
         self.hud = settings
         self.j.put("hud", settings.dump())
         self.panel.place()
+        self.hud_controls.place()
         self.panel.update()
 
     def hud_settings(self):
@@ -537,6 +566,7 @@ class Controller(QObject, ProfileActions):
         self.clear()
         self.journal_scan = not self.journal_scan
         self.panel.show()
+        self.hud_controls.show()
 
     def review(self, found=None, *, incoming=None):
         self.clear()
@@ -674,8 +704,10 @@ class Controller(QObject, ProfileActions):
         buttons.rejected.connect(dialog.reject)
         layout.addWidget(buttons)
         visible = self.panel.isVisible()
+        controls_visible = self.hud_controls.isVisible()
         self.reviewing = True
         self.panel.hide()
+        self.hud_controls.hide()
         try:
             if dialog.exec() and not self.closed:
                 active = {k for k, box in controls.items() if box.currentIndex() == 1}
@@ -693,6 +725,7 @@ class Controller(QObject, ProfileActions):
             self.reviewing = False
             if not self.closed:
                 self.panel.setVisible(visible)
+                self.hud_controls.setVisible(controls_visible)
                 self.panel.update()
 
     def populate(self):
@@ -788,6 +821,7 @@ class Controller(QObject, ProfileActions):
             self.addon.close()
         self.clear()
         self.panel.hide()
+        self.hud_controls.hide()
         self.timer.stop()
         self.hotkeys.close()
         QApplication.instance().removeNativeEventFilter(self.hotkeys)

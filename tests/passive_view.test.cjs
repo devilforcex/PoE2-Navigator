@@ -1,0 +1,45 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const {createHash,webcrypto}=require('node:crypto');
+const view=require('../web/passive-view.js');
+const fixture=()=>({tree:'Default',nodes:{
+  root:{out:['1']},
+  '1':{skill:1,name:'First',x:0,y:0,stats:['10% increased [Fire|Fire] Damage'],out:['2','99']},
+  '2':{skill:2,name:'Second',x:100,y:100,in:['1'],connections:[{to:'1'}],isNotable:true},
+  '3':{skill:3,name:'Ascendancy',x:2,y:3,ascendancyId:'Ranger1'},
+  '4':{skill:4,name:'Invalid',x:Infinity,y:4},
+  '5':{skill:8,name:'Wrong ID',x:1,y:2}
+}});
+test('parse accepts only matching base-tree IDs and deduplicates links',()=>{
+  const graph=view.parseExport(fixture());
+  assert.deepEqual([...graph.nodes.keys()],[1,2]);
+  assert.deepEqual(graph.edges,[[1,2]]);
+  assert.equal(graph.nodes.get(1).stats[0],'10% increased Fire Damage');
+  assert.equal(graph.nodes.get(2).kind,'notable');
+  assert.deepEqual(graph.bounds,{minX:0,maxX:100,minY:0,maxY:100});
+  assert.throws(()=>view.parseExport({tree:'Other',nodes:{}}));
+});
+test('projection, hit testing and missing allocations use stable IDs',()=>{
+  const graph=view.parseExport(fixture()),cam=view.fit(graph.bounds,232,232);
+  assert.deepEqual(view.project(graph.nodes.get(1),cam,232,232),{x:16,y:16});
+  assert.equal(view.hitTest(graph.nodes,cam,232,232,16,16),1);
+  assert.equal(view.hitTest(graph.nodes,cam,232,232,116,16),null);
+  assert.deepEqual(view.reconcile([1,'2',2,3,0,'bad'],graph),{shown:[1,2],missing:[3]});
+});
+test('Git blob verification hashes exact bytes and rejects unpinned exports',async()=>{
+  const bytes=new TextEncoder().encode('test 🧭');
+  const expected=createHash('sha1').update('blob '+bytes.byteLength+'\0').update(bytes).digest('hex');
+  assert.equal(await view.gitBlobSha(bytes,webcrypto),expected);
+  await assert.rejects(view.verifiedExport(bytes.buffer,'0_5',webcrypto),/версия/);
+  await assert.rejects(view.verifiedExport(bytes.buffer,'1_0',webcrypto),/не съвпада/);
+  await assert.rejects(view.gitBlobSha(bytes,{}),/HTTPS/);
+});
+test('remote load is opt-in, pinned, bounded and sends no profile',async()=>{
+  let call;
+  const fetch=async (url,options)=>{call={url,options};return {ok:true,headers:new Map([['content-length',view.LIMIT+1]])};};
+  await assert.rejects(view.fetchExport(fetch,webcrypto),/8 MiB/);
+  assert.equal(call.url,view.PIN.url);
+  const {signal,...options}=call.options;
+  assert.deepEqual(options,{credentials:'omit',referrerPolicy:'no-referrer',cache:'default'});
+  assert.equal(signal.aborted,false);
+});

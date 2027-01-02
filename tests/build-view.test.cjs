@@ -1,0 +1,40 @@
+const test=require('node:test');const assert=require('node:assert/strict');
+const view=require('../web/build-view.js');
+const {File}=require('node:buffer');
+test('structured gems keep level and names; old string groups work',()=>{
+assert.deepEqual(view.normalizedSkills({skillGroups:[{gems:[{name:'Lightning Arrow',level:12},{name:'Martial Tempo'}]}],groups:['ignored']}),[[{name:'Lightning Arrow',level:12},{name:'Martial Tempo',level:null}]]);
+assert.deepEqual(view.normalizedSkills({groups:['Lightning Arrow · 12 + Martial Tempo']}),[[{name:'Lightning Arrow',level:12},{name:'Martial Tempo',level:null}]]);
+assert.deepEqual(view.normalizedSkills({}),[]);
+});
+test('reported zero is preserved, missing stats absent, resistance rendered once',()=>{
+const rows=view.statRows({stats:[['Life','0'],['Mana',null],['FireResist','75%'],['ColdResist',55],['Unknown',24]]});
+assert.deepEqual(rows.map(x=>[x.key,x.value]),[['Life','0'],['FireResist','75%'],['ColdResist','55%']]);
+});
+test('socket/slot fallback labels do not imply unreported data',()=>{
+assert.equal(view.runeText(null),'Няма записани сокети');assert.match(view.runeText([]),/Неизвестна/);
+assert.match(view.runeText(['None','Iron Rune']),/1\/2 свободни/);
+assert.equal(view.slotGlyph('Weapon 1'),'weapon');assert.equal(view.slotGlyph('Unknown slot'),'diamond');
+assert.equal(view.slotArea('Body Armour'),'body');assert.equal(view.slotArea('Weapon 1'),'weapon');
+assert.equal(view.slotArea('Unrecognised'),'');
+});
+test('local icons are normalized, bounded, and only accept raster signatures',async()=>{
+  assert.equal(view.iconKey('  LIGHTNING   Arrow '),'lightning arrow');
+  assert.equal(view.imageType(new Uint8Array([137,80,78,71,13,10,26,10])),'png');
+  assert.equal(view.imageType(new TextEncoder().encode('<svg>bad</svg>')),null);
+  const made=[],revoked=[],urls={createObjectURL(){const u='blob:'+made.length;made.push(u);return u;},revokeObjectURL(u){revoked.push(u);}};
+  const png=new File([new Uint8Array([137,80,78,71,13,10,26,10])],'Lightning Arrow.png',{type:'image/png'});
+  assert.equal(await view.importIcons([png],urls),1);
+  await assert.rejects(view.importIcons([new File(['<svg/>'],'unsafe.svg')],urls),/Няма валидни/);
+  assert.equal(await view.importIcons([png],urls),1);
+  assert.deepEqual(revoked,['blob:0']);view.clearIcons(urls);assert.deepEqual(revoked,['blob:0','blob:1']);
+});
+// A minimal DOM double verifies text-only rendering and native interactive controls.
+class Node{constructor(d,tag){this.ownerDocument=d;this.tagName=tag;this.children=[];this.dataset={};this.attrs={};this.textContent='';}append(n){this.children.push(n);}replaceChildren(){this.children=[];}setAttribute(k,v){this.attrs[k]=v;}addEventListener(k,v){this[k]=v;}focus(){}scrollIntoView(){}}
+const doc={createElement(tag){return new Node(doc,tag);},createElementNS(ns,tag){return new Node(doc,tag);}};
+function walk(n){return [n,...n.children.flatMap(walk)];}
+test('rendered snapshot keeps untrusted strings as text and exposes details/buttons',()=>{
+const panel=doc.createElement('div');const unsafe='<img onerror=alert(1)>';
+view.render(panel,{title:unsafe,nodes:9,stats:[['Life',10]],notes:[unsafe],groups:[unsafe],gear:[['Weapon 1',unsafe+'\n+10 damage',['None']]]});
+const nodes=walk(panel);assert.ok(nodes.some(n=>n.textContent===unsafe));assert.ok(nodes.some(n=>n.tagName==='details'));assert.ok(nodes.some(n=>n.tagName==='button'&&typeof n.click==='function'));assert.ok(!nodes.some(n=>n.tagName==='img'));
+view.render(panel,null);assert.ok(walk(panel).some(n=>n.textContent==='Няма импортиран билд'));
+});

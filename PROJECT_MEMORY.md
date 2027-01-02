@@ -372,3 +372,29 @@ acceptance under SYNC-02. Do not treat the synthetic checks as a real login.
 Reviewed a user-supplied interface reference. Useful patterns: persistent contents and variants; equipment arranged by slot with item details; skill/support groups and act-based gem order; separate clear, rare and boss rotations; a zoomable passive tree with a leveling list and reciprocal node highlighting; staged ascendancy and story rewards. The guide also includes filters, FAQ, summary and a changelog.
 
 These are design findings, not implemented features. WEB-07/08, TREE-02 and WEB-09 track the proposed scope and acceptance checks. Imported PoB2 data can supply selected-set names, gear text, node IDs and saved stats; visual assets, tree coordinates and ordered progression require separate permitted, versioned data. Do not equate an active gem with a passive node without an explicit relationship. No private recording, account data or third-party artwork is included.
+
+
+## 2027-01-02 · Visual viewer and HUD controls
+
+Implemented WEB-07/08, TREE-02 and HUD-03 in the preview. The viewer uses
+safe text rendering, optional local raster icons, explicit PoB set selection
+and session-only named variants. Alternate sets do not reuse saved stats.
+The tree uses only a user-requested, hash-pinned official GGG export; no game
+artwork or account data is bundled. The official 1.0.1 geometry was checked
+against the PoB 1_0 node layout. Other versions and weapon sets are guarded.
+The list and schematic share node IDs for reciprocal highlighting.
+
+Local checks: 17 Node tests, a synthetic DOM integration smoke with the
+pinned export and variant switching, and 45 selected Python tests (44 passed,
+one skipped), including offscreen Qt/controller tests with Windows calls
+simulated. The official export hash and 4,952 base nodes / 5,940 links were
+verified locally. Native Windows focus, game click-through and DPI are not
+verified; QA-03 remains open. No real profile or recording was included.
+
+Automatic Vercel Git deployments are disabled in configuration pending an
+explicit release decision. GitHub visibility is independent of the live
+site. Do not publish game art, private profiles or source exports. Before any
+commercial use or broader distribution, review GGG's current developer and
+IP terms and any asset permissions.
+
+Windows CI [run 53232296116](https://github.com/devilforcex/PoE2-Navigator/actions/runs/53232296116) passed 101 Python tests at both scales and 17 Node tests on the implementation commit. The following commit only records this evidence. No physical game focus or click-through test was performed.
