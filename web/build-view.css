@@ -99,3 +99,43 @@
   .nbv .nbv-item-art .nbv-gear-art,.nbv .nbv-item-art .nbv-art-image,.nbv .nbv-item-art .nbv-local-icon{width:54px;height:54px}
   .nbv .nbv-item-body{padding:14px;gap:12px}
 }
+
+/* A stage is an explicit combination of PoB sets, never an inferred level. */
+.nbvar .nbvar-stages{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}
+.nbvar .nbvar-stages button{border:1px solid #59323c;border-radius:8px;background:#251920;color:#e8dce0;padding:8px 12px;font:550 .9rem/1.35 system-ui}
+.nbvar .nbvar-stages button[aria-pressed=true]{border-color:#ff737d;background:#3a202a;color:#fff}
+.nbvar .nbvar-stages span{color:#c6b5ba;font-size:.85rem}
+
+/* The slot map is a view, not an assertion that unrecorded slots are empty.
+   Unknown and duplicate slots stay in the separate, accessible card list. */
+.nbv .nbv-equipment{container-type:inline-size;container-name:equipment}
+.nbv .nbv-gear-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.nbv .nbv-layout-button{margin:0;padding:7px 12px;border:1px solid #59323c;border-radius:8px;background:#251920;color:#e8dce0}
+.nbv .nbv-layout-button[aria-pressed=true]{border-color:#ff737d;background:#3a202a;color:#fff}
+.nbv .nbv-layout-hint{font-size:.78rem;color:var(--nbv-muted)}
+.nbv .nbv-gear-extra-section{margin-top:16px}
+.nbv .nbv-gear-extra-section .nbv-gear-grid{margin-top:8px}
+@container equipment (min-width: 680px){
+  .nbv .nbv-gear-grid[data-layout=inventory]{
+    grid-template-columns:repeat(6,minmax(0,1fr));
+    grid-auto-rows:minmax(145px,auto);align-items:stretch;max-width:900px;margin-inline:auto
+  }
+  .nbv .nbv-gear-grid[data-layout=inventory] .nbv-gear-card[data-slot-area=weapon]{grid-column:1 / 3;grid-row:1 / 3}
+  .nbv .nbv-gear-grid[data-layout=inventory] .nbv-gear-card[data-slot-area=helmet]{grid-column:3 / 5;grid-row:1}
+  .nbv .nbv-gear-grid[data-layout=inventory] .nbv-gear-card[data-slot-area=offhand]{grid-column:5 / 7;grid-row:1 / 3}
+  .nbv .nbv-gear-grid[data-layout=inventory] .nbv-gear-card[data-slot-area=ring1]{grid-column:3;grid-row:2}
+  .nbv .nbv-gear-grid[data-layout=inventory] .nbv-gear-card[data-slot-area=ring2]{grid-column:4;grid-row:2}
+  .nbv .nbv-gear-grid[data-layout=inventory] .nbv-gear-card[data-slot-area=body]{grid-column:3 / 5;grid-row:3 / 5}
+  .nbv .nbv-gear-grid[data-layout=inventory] .nbv-gear-card[data-slot-area=gloves]{grid-column:1 / 3;grid-row:3}
+  .nbv .nbv-gear-grid[data-layout=inventory] .nbv-gear-card[data-slot-area=boots]{grid-column:5 / 7;grid-row:3}
+  .nbv .nbv-gear-grid[data-layout=inventory] .nbv-gear-card[data-slot-area=belt]{grid-column:1 / 3;grid-row:4}
+  .nbv .nbv-gear-grid[data-layout=inventory] .nbv-gear-card[data-slot-area=amulet]{grid-column:5 / 7;grid-row:4}
+  .nbv .nbv-gear-grid[data-layout=inventory] .nbv-gear-card{justify-content:center}
+  .nbv .nbv-gear-grid[data-layout=inventory] .nbv-gear-card[data-slot-area=ring1],
+  .nbv .nbv-gear-grid[data-layout=inventory] .nbv-gear-card[data-slot-area=ring2]{padding:6px;gap:3px}
+}
+.nbv .nbv-skill-meta{font-size:.8rem;margin:5px 0 0;color:var(--nbv-muted)}
+.nbv .nbv-review-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px;margin:12px 0}
+.nbv .nbv-review-step{display:grid;justify-items:start;gap:5px;padding:10px;border:1px solid #39252d;border-radius:8px;background:var(--nbv-card)}
+.nbv .nbv-review-step span{font-size:.82rem}
+.nbv .nbv-review-note{margin-top:5px;padding:10px;background:#24191e;border-left:2px solid var(--nbv-red);border-radius:5px}

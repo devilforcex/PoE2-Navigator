@@ -2,7 +2,13 @@
 
 ## Resume here
 
-**Current priorities: QA-03 / QA-02.** Validate the new HUD control bar on Windows in the game. The visual build preview and linked tree have automated coverage, not live acceptance. The visual build is deployed to drusabot.pro; keep native HUD checks separate. Validate the new black/red HUD and interactive F10 panel in a real windowed/borderless game session. Cloud profile sync is opt-in; real Steam login and cross-device acceptance remain SYNC-02. The earlier NAV-01/02 and release gates still require live checks; No paid features are planned. Visual build navigation and bidirectional highlighting are implemented under WEB-07/08 and TREE-02; historical versions and authored guidance remain planned.
+**Current priority: visual build review (WEB-13–15, TREE-04, GUIDE-01).**
+The web implementation covers explicit stage shortcuts, a responsive slot
+inventory, skill metadata, separate recorded weapon-set lists and review
+navigation. QA-04 requires browser and Windows CI verification before release.
+Windows HUD and in-game overlay work is deferred
+by the owner; QA-02/03 remain open, not passed. Cloud sync remains opt-in.
+No paid features are planned.
 
 Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMORY.md](PROJECT_MEMORY.md) and usage in [README.md](README.md). The main branch is the installation source. Integration does not imply live acceptance.
 
@@ -14,6 +20,15 @@ Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMO
 - Update this file and the project memory after each task, including new issues, tests actually run and outstanding checks. Keep the resume paragraph current. Never record private game data.
 
 ## Current
+
+| ID | Priority | Work | Evidence still needed |
+| --- | --- | --- | --- |
+| WEB-13 | P1 | One explicit stage selection for skills, items and tree. | Implementation provides session-only named shortcuts and original selection; validate switching and missing sets in a browser. |
+| WEB-14 | P1 | Responsive equipment slot map and list fallback. | Implementation maps only unique known slots; verify narrow/wide layout, duplicates and item drawer. |
+| WEB-15 | P1 | Show skill groups, recorded slot/weapon-set metadata and gem quality. | Implementation shows only explicit metadata; validate against representative authorized PoB exports. |
+| TREE-04 | P1 | Improve linked tree/list navigation and separate weapon-set records. | Implementation adds search and guarded record selection without union; verify actual PoB semantics and browser interaction. |
+| GUIDE-01 | P2 | Add a beginner review entry point, building on WEB-09. | Implementation links available sections and shows an existing review note; authored next-item/gem/quest and boss guidance remains planned. |
+| QA-04 | P1 | Verify the visual build before release. | 34 Node tests and web build pass; Windows CI runs synthetic Chrome viewport checks. Physical display, keyboard and game checks are separate. |
 
 | WEB-11a | P1 | Verify optional image loading and item inspection in a real browser. | Production Chrome smoke passed with a synthetic build; the owner confirmed icons in Firefox. A full imported build remains unverified. |
 
@@ -51,6 +66,10 @@ Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMO
 | WEB-01 | Hosted browser validation reached private sign-in. | Verify the authenticated deployment with owner access. Keep the existing Sites instance private. WEB-04 is a separate public deployment. Local browser verification is recorded separately. |
 
 ## Planned
+
+| ID | Priority | Next deliverable and acceptance |
+| --- | --- | --- |
+| HUD-04 | Deferred by owner | Revisit Windows overlay improvements only after the visual web work. No overlay changes or game tests in the current draft. |
 
 | ID | Priority | Next deliverable and acceptance |
 | --- | --- | --- |

@@ -1,0 +1,48 @@
+/* Local synthetic browser check for the visual draft. Never loads a profile. */
+(function(){
+  'use strict';
+  const result=document.getElementById('result'),checks=[];
+  function check(condition,label){if(!condition)throw Error(label);checks.push(label);}
+  const xml=new DOMParser().parseFromString(`<PathOfBuilding2>
+    <Skills activeSkillSet="1"><SkillSet id="1" title="First"/><SkillSet id="2" title="Second"/></Skills>
+    <Items activeItemSet="1"><ItemSet id="1"/><ItemSet id="2"/></Items>
+    <Tree activeSpec="1"><Spec/><Spec><WeaponSet1 nodes="1,2"/><WeaponSet2 nodes="3,4"/></Spec></Tree>
+  </PathOfBuilding2>`,'application/xml').documentElement;
+  const variants=window.NavigatorBuildVariants,choices=variants.describe(xml);
+  const gear=['Weapon 1','Helmet','Body Armour','Gloves','Boots','Ring 1','Ring 2','Amulet','Belt','Charm 1']
+    .map(slot=>[slot,'Rarity: RARE\nTest '+slot+'\nItem Level: 10\nImplicits: 0',null]);
+  const data={title:'Synthetic build',gear,skillGroups:[{label:'Clear',slot:'Weapon 1',weaponSets:[1],
+    gems:[{name:'Lightning Arrow',level:12,quality:20},{name:'Innervate',level:8}]}],
+    passive:{version:'1_0',nodes:[1,2],specialised:false},notes:['Review the recorded set.']};
+  function render(panel,selection){
+    window.NavigatorBuildView.render(panel,data);
+    window.NavigatorPassiveView.render(panel,data.passive);
+    variants.render(panel,xml,choices,selection,next=>render(panel,variants.select(choices,next)));
+  }
+  try{
+    const wide=document.getElementById('wide'),narrow=document.getElementById('narrow');
+    render(wide,variants.select(choices,null));render(narrow,variants.select(choices,null));
+    const grid=wide.querySelector('.nbv-gear-grid');
+    check(grid.dataset.layout==='inventory','inventory defaults on');
+    check(wide.querySelectorAll('.nbv-gear-card').length===10,'all items remain reachable');
+    check(!!wide.querySelector('.nbv-gear-extra .nbv-gear-card'),'unknown slot stays separate');
+    const card=grid.querySelector('[data-slot-area=helmet]');card.click();
+    check(wide.querySelector('dialog').open,'item drawer opens');
+    wide.querySelector('.nbv-item-close').click();
+    check(!wide.querySelector('dialog').open&&document.activeElement===card,'drawer closes and restores focus');
+    const modes=wide.querySelectorAll('.nbv-layout-button');modes[1].click();
+    check(grid.dataset.layout==='list'&&modes[1].getAttribute('aria-pressed')==='true','list toggle works');
+    modes[0].click();
+    const selects=wide.querySelectorAll('.nbvar-controls select');
+    selects[0].value='2';selects[1].value='2';selects[2].value='2';selects[0].dispatchEvent(new Event('change'));
+    check(wide.querySelector('.nbvar-stages span')?.textContent==='Ръчно съчетание','explicit stage selection works');
+    wide.querySelector('input[aria-label="Име на вариант"]').value='Campaign';
+    [...wide.querySelectorAll('button')].find(b=>b.textContent==='Запази вариант').click();
+    const stage=[...wide.querySelectorAll('.nbvar-stages button')].find(b=>b.textContent==='Campaign');
+    check(!!stage,'named stage is available');stage.click();
+    check([...wide.querySelectorAll('.nbvar-stages button')].some(b=>b.textContent==='Campaign'&&b.getAttribute('aria-pressed')==='true'),'named stage is selected');
+    check(window.NavigatorPassiveView.readWeaponSets(xml.querySelector('Spec:last-child')).length===2,'weapon records parse separately');
+    for(const panel of [wide,narrow])check(panel.scrollWidth<=panel.clientWidth+1,'no horizontal overflow at '+panel.clientWidth);
+    result.dataset.status='pass';result.textContent='PASS\n'+checks.join('\n');
+  }catch(e){result.dataset.status='fail';result.textContent='FAIL: '+e.message+'\n'+checks.join('\n');}
+})();

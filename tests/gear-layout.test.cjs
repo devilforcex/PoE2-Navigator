@@ -30,3 +30,24 @@ test('selecting gear opens a separate inspector without changing the card grid',
   cards[1].click();assert.equal(cards[0].attrs['aria-expanded'],'false');assert.equal(cards[1].attrs['aria-expanded'],'true');
   cards[1].click();assert.equal(inspector.hidden,true);
 });
+test('inventory placement never conflates duplicate or unknown slots',()=>{
+  assert.deepEqual(view.inventoryPlacements(['Weapon 1','Helmet','Ring 1','Ring 2','Body Armour','Charm 1']),
+    ['weapon','helmet','ring1','ring2','body','']);
+  assert.deepEqual(view.inventoryPlacements(['Weapon 2','Off Hand','Helmet','Body Armor']),
+    ['','','helmet','body']);
+});
+test('inventory and list controls preserve access to all items and inspector',()=>{
+  const panel=doc.createElement('div');
+  view.render(panel,{gear:[['Weapon 1','Bow'],['Helmet','Cap'],['Body Armour','Robe'],['Charm 1','Charm']]});
+  const all=walk(panel),grid=all.find(n=>n.className==='nbv-gear-grid');
+  const controls=all.filter(n=>n.className==='nbv-layout-button');
+  const cards=all.filter(n=>n.className==='nbv-gear-card');
+  assert.equal(grid.dataset.layout,'inventory');assert.equal(cards.length,4);
+  assert.equal(cards.filter(n=>n.dataset.slotArea).length,3);
+  assert.equal(controls[0].attrs['aria-pressed'],'true');
+  controls[1].click();assert.equal(grid.dataset.layout,'list');
+  assert.equal(controls[1].attrs['aria-pressed'],'true');
+  cards.find(n=>!n.dataset.slotArea).click();
+  assert.equal(cards.find(n=>!n.dataset.slotArea).attrs['aria-expanded'],'true');
+  controls[0].click();assert.equal(grid.dataset.layout,'inventory');
+});

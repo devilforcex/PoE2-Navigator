@@ -437,3 +437,24 @@ The viewer continues to use the bundled catalog without sending profiles.
 Production verification: Vercel served merge 8b1b2b4 at drusabot.pro.
 A synthetic Firefox profile opened and closed the live item drawer at
 390×844, 1366×768 and 1920×1080. No account login or profile upload was used.
+
+## Visual build review
+
+The owner reviewed Mobalytics Desktop with a Lightning Arrow guide. The useful
+patterns were level-stage selection shared by equipment, skills and tree;
+slot-based equipment; grouped gems; and a zoomable tree. The in-game overlay
+was not verified and is deferred. No game account was connected for review.
+
+The visual build review adds explicit, session-only stage shortcuts; a responsive
+slot map with list fallback and separate unknown/duplicate slots; recorded
+skill labels, slot and weapon-set flags; passive-list search and separately
+selectable, bounded WeaponSet records; and a review navigation section.
+It does not infer a leveling order, calculate alternate stats, combine weapon
+sets, upload profiles, modify Windows HUD, or access the game.
+
+All 34 Node tests, JavaScript syntax checks and the web build passed locally.
+The stage and equipment controls were tested with DOM doubles. The cloud
+browser could not reach the local preview and the browser download was blocked.
+The Windows pull-request workflow runs the synthetic visual smoke page in
+headless Chrome at four viewport widths. Real PoB weapon-set semantics,
+physical displays and in-game checks remain unverified.

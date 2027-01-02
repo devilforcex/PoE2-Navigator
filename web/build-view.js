@@ -60,10 +60,38 @@
       'body armour':'body','body armor':'body','gloves':'gloves','boots':'boots',
       'amulet':'amulet','ring 1':'ring1','ring 2':'ring2','belt':'belt'}[key]||'';
   }
+  // Never place two imported slots in the same visual position. Unknown or
+  // ambiguous slots remain available in the separate list.
+  function inventoryPlacements(slots){
+    const areas=slots.map(slotArea),counts=new Map();
+    for(const area of areas)if(area)counts.set(area,(counts.get(area)||0)+1);
+    return areas.map(area=>area&&counts.get(area)===1?area:'');
+  }
   function normalizedSkills(data){
     const group=(data.skillGroups||[]).filter(g=>Array.isArray(g?.gems)&&g.gems.length);
     if(group.length)return group.map(g=>g.gems.map(x=>({name:text(x?.name),level:x?.level??null})).filter(x=>x.name)).filter(g=>g.length);
     return (data.groups||[]).filter(x=>typeof x==='string').map(g=>g.split(' + ').map(part=>{const m=/(.*?)\s*·\s*(\d{1,2})$/.exec(part);return{name:m?m[1]:part,level:m?Number(m[2]):null};}));
+  }
+  function skillCards(data){
+    const groups=(data.skillGroups||[]).filter(g=>Array.isArray(g?.gems)&&g.gems.some(x=>text(x?.name)));
+    if(!groups.length)return normalizedSkills(data).map(gems=>({gems,label:'',slot:'',weaponSets:[]}));
+    return groups.slice(0,20).map(g=>({
+      label:text(g.label).trim().slice(0,100),slot:text(g.slot).trim().slice(0,100),
+      weaponSets:[...new Set((Array.isArray(g.weaponSets)?g.weaponSets:[]).filter(n=>n===1||n===2))],
+      gems:g.gems.filter(x=>text(x?.name)).slice(0,32).map(x=>({
+        name:text(x.name).slice(0,120),level:x.level??null,
+        quality:Number.isInteger(x.quality)&&x.quality>=0&&x.quality<=99?x.quality:null
+      }))
+    }));
+  }
+  function reviewSteps(data){
+    const steps=[];
+    if(Array.isArray(data.gear)&&data.gear.length)steps.push({key:'equipment',label:'Екипировка',hint:'Сравни записаните предмети и сокети.'});
+    if(skillCards(data).length)steps.push({key:'skills',label:'Умения',hint:'Прегледай групите и записаните поддръжки.'});
+    if(data.passive)steps.push({key:'tree',label:'Пасивно дърво',hint:'Провери избрания запис, без да приемаш ред на вземане.'});
+    if(Array.isArray(data.notes)&&data.notes.some(n=>typeof n==='string'&&n.trim()))
+      steps.push({key:'notes',label:'Насоки',hint:'Виж всички бележки към текущия преглед.'});
+    return steps;
   }
   function statRows(data){const map=new Map((data.stats||[]).filter(x=>Array.isArray(x)&&x.length===2));return ['Life','Mana','EnergyShield','Spirit','SpiritUnreserved','Armour','Evasion','FireResist','ColdResist','LightningResist','ChaosResist','HitChance','Str','Dex','Int'].filter(k=>map.has(k)&&map.get(k)!==null&&map.get(k)!==undefined&&String(map.get(k)).trim()!=='').map(k=>({key:k,label:statsMeta[k][0],glyph:statsMeta[k][1],value:text(map.get(k))+(/Resist$|HitChance/.test(k)&&!text(map.get(k)).endsWith('%')?'%':'')}));}
   function runeText(runes){if(runes==null)return 'Няма записани сокети';if(!Array.isArray(runes)||!runes.length)return 'Неизвестна заетост на сокетите';const used=runes.filter(x=>x!=='None');return `${runes.length-used.length}/${runes.length} свободни · ${used.length?used.join(' / '):'без руни'}`;}
@@ -96,7 +124,7 @@
     }
     panel.replaceChildren();const frame=el(panel,'div','nbv');
     if(!data){const empty=el(frame,'section','nbv-empty');icon(empty,'gem');el(empty,'h2','','Няма импортиран билд');el(empty,'p','','Импортирай Navigator профил с PoB2, за да видиш уменията, екипировката и показателите. Стъпките са в „Помощ“.');return;}
-    const skills=normalizedSkills(data),stats=statRows(data),gear=Array.isArray(data.gear)?data.gear:[],notes=Array.isArray(data.notes)?data.notes:[];
+    const skills=skillCards(data),stats=statRows(data),gear=Array.isArray(data.gear)?data.gear:[],notes=Array.isArray(data.notes)?data.notes:[];
     const hero=el(frame,'section','nbv-hero');const stamp=el(hero,'div','nbv-emblem');icon(stamp,'diamond');const info=el(hero,'div','nbv-intro');el(info,'span','nbv-kicker','POB2 · ЗАПАЗЕН БИЛД');el(info,'h2','',data.title||'PoB2');el(info,'p','','Запазен моментен изглед на избрания комплект. Не е статистика от играта в реално време.');const counts=el(hero,'div','nbv-counts');for(const [v,k] of [[data.nodes??'—','пасивни възли'],[skills.length,'групи умения'],[gear.length,'екипирани слота']]){const n=el(counts,'div','');el(n,'strong','',v);el(n,'span','',k);}
     const artTools=el(frame,'section','nbv-art-tools');
     el(artTools,'h4','','Игрови изображения');
@@ -125,19 +153,79 @@
     input.addEventListener('change',async()=>{try{const n=await importIcons(input.files);refreshIcons();iconStatus.textContent='Заредени икони: '+n+'. Само в тази сесия.';}catch(e){iconStatus.textContent=e.message;}finally{input.value='';}});
     clear.addEventListener('click',()=>{clearIcons();refreshIcons();iconStatus.textContent='Иконите са изчистени.';});
     const nav=el(frame,'div','nbv-nav');nav.setAttribute('role','navigation');nav.setAttribute('aria-label','Раздели на билда');
-    function section(key,label,hint){const s=el(frame,'section','nbv-section');const h=el(s,'h3','',label);h.tabIndex=-1;h.id='nbv-'+key;const b=el(nav,'button','nbv-jump',label);b.type='button';b.addEventListener('click',()=>{h.focus({preventScroll:true});h.scrollIntoView({block:'start'});});if(hint)el(s,'p','nbv-caption',hint);return s;}
+    const headings=new Map();
+    function jump(key){
+      const h=headings.get(key)||doc.getElementById?.('npv-tree');
+      if(!h)return;
+      h.focus?.({preventScroll:true});h.scrollIntoView?.({block:'start'});
+    }
+    function section(key,label,hint){const s=el(frame,'section','nbv-section');const h=el(s,'h3','',label);h.tabIndex=-1;h.id='nbv-'+key;headings.set(key,h);const b=el(nav,'button','nbv-jump',label);b.type='button';b.addEventListener('click',()=>jump(key));if(hint)el(s,'p','nbv-caption',hint);return s;}
+    const next=section('next','Какво да проверя следващо?','Това са стъпки за преглед, не автоматично установен прогрес в играта.');
+    const steps=reviewSteps(data);
+    if(!steps.length)el(next,'p','nbv-muted','Няма достатъчно записани данни за насоки.');
+    else{
+      const list=el(next,'div','nbv-review-steps');
+      for(const step of steps){
+        const row=el(list,'div','nbv-review-step'),b=el(row,'button','nbv-jump',step.label);b.type='button';
+        b.addEventListener('click',()=>jump(step.key));el(row,'span','',step.hint);
+      }
+    }
+    const firstNote=Array.isArray(data.notes)?data.notes.find(n=>typeof n==='string'&&n.trim()):null;
+    if(firstNote){el(next,'h4','','Насока от прегледа');el(next,'p','nbv-review-note',firstNote.slice(0,500));}
     const ss=section('stats','Показатели','Стойности от запазения PoB2 файл; липсващите не се изчисляват.');
     const groups=[['Основни',stats.filter(s=>!/Resist$|HitChance|^Str$|^Dex$|^Int$/.test(s.key))],['Устойчивости',stats.filter(s=>/Resist$/.test(s.key))],['Атрибути и точност',stats.filter(s=>/HitChance|^Str$|^Dex$|^Int$/.test(s.key))]];
     for(const [label,rows] of groups){const group=el(ss,'div','nbv-stat-group');el(group,'h4','',label);if(!rows.length){el(group,'p','nbv-muted','Няма запазени стойности.');continue;}const grid=el(group,'div','nbv-stat-grid');for(const st of rows){const c=el(grid,'div','nbv-stat');c.dataset.stat=st.key;icon(c,st.glyph);const t=el(c,'div','');el(t,'span','',st.label);el(t,'strong','',st.value);}}
-    const sk=section('skills','Умения и поддръжки','Редът е от импортирания комплект. Включи игровите изображения по-горе за иконите на уменията.');
-    if(!skills.length)el(sk,'p','nbv-muted','Няма запазени групи умения.');else{const grid=el(sk,'div','nbv-skill-grid');for(const [i,gems] of skills.entries()){const card=el(grid,'div','nbv-skill-card');el(card,'h4','','Група '+(i+1));const gemList=el(card,'ul','nbv-gems');for(const [j,g] of gems.entries()){const row=el(gemList,'li',j===0?'nbv-gem nbv-gem-first':'nbv-gem');icon(row,'gem',g.name,'gem');const label=el(row,'div','');el(label,'strong','',g.name);el(label,'span','',g.level!=null&&g.level!==''?'Ниво '+g.level:'Нивото не е записано');}}}
+    const sk=section('skills','Умения и поддръжки','Редът е от импортирания комплект, не е препоръчан приоритет. Показваме само записаните слотове и оръжейни набори.');
+    if(!skills.length)el(sk,'p','nbv-muted','Няма запазени групи умения.');
+    else{
+      const grid=el(sk,'div','nbv-skill-grid');
+      for(const [i,group] of skills.entries()){
+        const card=el(grid,'div','nbv-skill-card');el(card,'h4','',group.label||'Група '+(i+1));
+        const meta=[group.slot?'Слот: '+group.slot:'',group.weaponSets.length?'Оръжеен набор: '+group.weaponSets.join(' / '):''].filter(Boolean);
+        if(meta.length)el(card,'p','nbv-skill-meta',meta.join(' · '));
+        const gemList=el(card,'ul','nbv-gems');
+        for(const [j,g] of group.gems.entries()){
+          const row=el(gemList,'li',j===0?'nbv-gem nbv-gem-first':'nbv-gem');icon(row,'gem',g.name,'gem');
+          const label=el(row,'div','');el(label,'strong','',g.name);
+          const info=[g.level!=null&&g.level!==''?'Ниво '+g.level:'Нивото не е записано',
+            g.quality!==null&&g.quality!==undefined?'Качество '+g.quality+'%':''];
+          el(label,'span','',info.filter(Boolean).join(' · '));
+        }
+      }
+    }
     const eq=section('equipment','Екипировка и сокети','Избери предмет, за да видиш свойствата и руните му.');
     const items=gear.filter(Array.isArray).map((item,i)=>({slot:text(item[0]),raw:text(item[1]),runes:item[2],i}))
       .sort((a,b)=>slotRank(a.slot)-slotRank(b.slot)||a.i-b.i)
       .map(item=>({...item,detail:itemDetail.parseItem(item.raw,item.runes)}));
     if(!items.length)el(eq,'p','nbv-muted','Няма запазена екипировка.');
     else{
-      const grid=el(eq,'div','nbv-gear-grid'),inspector=el(eq,'dialog','nbv-item-inspector');
+      const areas=inventoryPlacements(items.map(item=>item.slot));
+      const useInventory=areas.filter(Boolean).length>=3;
+      eq.className+=' nbv-equipment';
+      let layoutButtons=[];
+      if(useInventory){
+        const controls=el(eq,'div','nbv-gear-controls');
+        controls.setAttribute('role','group');controls.setAttribute('aria-label','Подредба на екипировката');
+        for(const [mode,label] of [['inventory','Инвентар'],['list','Списък']]){
+          const b=el(controls,'button','nbv-layout-button',label);b.type='button';
+          b.setAttribute('aria-pressed',String(mode==='inventory'));layoutButtons.push([mode,b]);
+          b.addEventListener('click',()=>{
+            grid.dataset.layout=mode;
+            for(const [key,button] of layoutButtons)button.setAttribute('aria-pressed',String(key===mode));
+          });
+        }
+        el(controls,'span','nbv-layout-hint','На тесен екран се показва списък.');
+      }
+      const grid=el(eq,'div','nbv-gear-grid');
+      grid.dataset.layout=useInventory?'inventory':'list';
+      let extra=grid;
+      if(useInventory&&areas.some(area=>!area)){
+        const extraSection=el(eq,'div','nbv-gear-extra-section');
+        el(extraSection,'h4','','Други слотове');
+        extra=el(extraSection,'div','nbv-gear-grid nbv-gear-extra');
+        extra.dataset.layout='list';
+      }
+      const inspector=el(eq,'dialog','nbv-item-inspector');
       inspector.id='nbv-item-inspector';inspector.hidden=true;
       inspector.setAttribute('aria-labelledby','nbv-item-title');
       const buttons=[];let selected=-1,detailBinding=null;
@@ -226,7 +314,9 @@
       }
       for(const [i,item] of items.entries()){
         const d=item.detail,name=d.name||'Без име';
-        const card=el(grid,'button','nbv-gear-card');card.type='button';buttons.push(card);
+        const area=areas[i],parent=useInventory&&!area?extra:grid;
+        const card=el(parent,'button','nbv-gear-card');card.type='button';buttons.push(card);
+        if(useInventory&&area)card.dataset.slotArea=area;
         card.dataset.rarity=d.rarity.toLowerCase()||'unknown';
         card.setAttribute('aria-controls','nbv-item-inspector');card.setAttribute('aria-expanded','false');
         const binding=icon(card,slotGlyph(item.slot),name,'item',d.base);
@@ -237,5 +327,5 @@
     }
     const n=section('notes','Насоки','Сравнения и бележки по запазения комплект; не са гаранция за оптимален билд.');if(notes.length){const list=el(n,'ul','nbv-notes');for(const note of notes)el(list,'li','',note);}else el(n,'p','nbv-muted','Няма допълнителни насоки за този комплект.');
   }
-  const api={render,normalizedSkills,slotGlyph,slotArea,statRows,runeText,iconKey,imageType,importIcons,clearIcons,itemDisplay,slotRank};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.NavigatorBuildView=api;
+  const api={render,normalizedSkills,skillCards,slotGlyph,slotArea,inventoryPlacements,reviewSteps,statRows,runeText,iconKey,imageType,importIcons,clearIcons,itemDisplay,slotRank};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.NavigatorBuildView=api;
 })(typeof window!=='undefined'?window:globalThis);

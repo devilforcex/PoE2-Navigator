@@ -83,6 +83,29 @@
     return await verifiedExport(bytes.buffer, PIN.version, cryptoImpl);
     } finally {if(timeout!==null)clearTimeout(timeout);}
   }
+  // Read only explicitly named, bounded weapon-set node lists. These are
+  // separate source records; do not union them with the main allocation.
+  function readWeaponSets(spec) {
+    const found=new Map(),ambiguous=new Set();
+    for(const child of spec?.children||[]){
+      const m=/^WeaponSet([12])$/.exec(child.tagName||'');if(!m)continue;
+      const id=Number(m[1]),raw=child.getAttribute('nodes');
+      if(found.has(id)){ambiguous.add(id);continue;}
+      found.set(id,null);
+      if(raw==null||raw.length>65536)continue;
+      const parts=raw.trim()?raw.split(',').map(x=>x.trim()):[];
+      if(parts.length>20000||parts.some(x=>!validId(x)))continue;
+      const nodes=parts.map(Number);
+      if(new Set(nodes).size!==nodes.length)continue;
+      found.set(id,nodes);
+    }
+    return [...found].filter(([id,nodes])=>!ambiguous.has(id)&&nodes!==null)
+      .sort((a,b)=>a[0]-b[0]).map(([id,nodes])=>({id,nodes}));
+  }
+  function matchesNode(node,query){
+    const term=String(query??'').trim().toLocaleLowerCase();
+    return !term||[node.name,String(node.id),...(node.stats||[])].some(x=>String(x).toLocaleLowerCase().includes(term));
+  }
   function project(n, camera, width, height) {
     return {x:(n.x-camera.x)*camera.scale+width/2, y:(n.y-camera.y)*camera.scale+height/2};
   }
@@ -111,9 +134,10 @@
       if(value!==undefined)n.textContent=String(value); parent.append(n); return n;
     }
     const box=el(panel,'section','npv');
-    el(box,'h3','','Пасивно дърво');
+    const heading=el(box,'h3','','Пасивно дърво');heading.id='npv-tree';heading.tabIndex=-1;
     if(!passive) {el(box,'p','npv-muted','Няма избрано дърво в импорта.');return;}
-    if(passive.specialised) {el(box,'p','npv-muted','Този комплект има специализирани оръжейни набори. Прегледай ги в PoB2; не показваме обединено дърво като един комплект.');return;}
+    const weaponSets=Array.isArray(passive.weaponSets)?passive.weaponSets:[];
+    if(passive.specialised&&!weaponSets.length) {el(box,'p','npv-muted','Има оръжейни набори без разпознати списъци. Прегледай ги в PoB2; не обединяваме възлите.');return;}
     if(passive.version !== PIN.version) {
       el(box,'p','npv-muted','Няма проверена геометрия за версия '+(passive.version||'неизвестна')+'. Взети възли: '+passive.nodes.length+'.');
       return;
@@ -123,23 +147,36 @@
     const load=el(actions,'button','','Зареди официалното дърво');load.type='button';
     const file=el(actions,'input','');file.type='file';file.accept='.json,application/json';file.setAttribute('aria-label','Избери официалния data.json');
     const link=el(actions,'a','','Официален файл');link.href=PIN.url;link.target='_blank';link.rel='noopener noreferrer';
+    let activeNodes=passive.nodes,loadedGraph=null;
     const status=el(box,'p','npv-muted','Зареждането от GitHub става само при натискане. Можеш и да избереш вече свален файл.');
     status.setAttribute('role','status');
     const body=el(box,'div','npv-body');
+    if(weaponSets.length){
+      const label=el(actions,'label','','Запис от PoB: '),select=el(label,'select','');
+      select.setAttribute('aria-label','Отделен запис на пасивите');
+      const main=el(select,'option','','Основен запис');main.value='main';
+      for(const set of weaponSets){const opt=el(select,'option','','Оръжеен набор '+set.id);opt.value=String(set.id);}
+      el(box,'p','npv-muted','Показват се само ID от избрания запис. Наборите не се обединяват автоматично.');
+      select.addEventListener('change',()=>{
+        const set=weaponSets.find(s=>String(s.id)===select.value);
+        activeNodes=set?set.nodes:passive.nodes;
+        if(loadedGraph){body.replaceChildren();mountGraph(body,loadedGraph,activeNodes);}
+      });
+    }
     async function run(source) {
       load.disabled=true;file.disabled=true;status.textContent='Зареждам и проверявам официалния експорт…';
       try {
         const graph=source ? await verifiedExport(await source.arrayBuffer(),passive.version,globalThis.crypto)
           : cached || await fetchExport(globalThis.fetch,globalThis.crypto);
         if(!source)cached=graph;
-        body.replaceChildren(); mountGraph(body,graph,passive.nodes);
+        loadedGraph=graph;body.replaceChildren(); mountGraph(body,graph,activeNodes);
         status.textContent='Официалният файл е проверен. Изборът е само за преглед.';
       } catch(e) {status.textContent=e?.message||'Дървото не може да бъде заредено.';}
       finally {load.disabled=false;file.disabled=false;file.value='';}
     }
     load.addEventListener('click',()=>run(null));
     file.addEventListener('change',()=>{const f=file.files?.[0];if(f){if(f.size>LIMIT){status.textContent='Файлът надхвърля 8 MiB.';file.value='';}else run(f);}});
-    if(cached) {mountGraph(body,cached,passive.nodes);status.textContent='Използва се провереният файл от тази сесия.';}
+    if(cached) {loadedGraph=cached;mountGraph(body,cached,activeNodes);status.textContent='Използва се провереният файл от тази сесия.';}
     function mountGraph(target,graph,ids) {
       const {shown,missing}=reconcile(ids,graph), chosen=new Set(shown);
       if(missing.length)el(target,'p','npv-muted',missing.length+' възела не са в основното дърво (възможно ascendancy или различен пач).');
@@ -147,6 +184,11 @@
       for(const b of [plus,minus,reset])b.type='button';
       plus.setAttribute('aria-label','Приближи');minus.setAttribute('aria-label','Отдалечи');
       el(target,'p','npv-muted','Посочи или избери възел в списъка или дървото. Влачи за местене; колелцето мащабира при фокус върху дървото.');
+      const searchBar=el(target,'div','npv-actions'),search=el(searchBar,'input','npv-search');
+      search.type='search';search.placeholder='Търси име, ID или бонус';
+      search.setAttribute('aria-label','Търси сред записаните пасиви');
+      const clearSearch=el(searchBar,'button','','Изчисти');clearSearch.type='button';clearSearch.disabled=true;
+      const searchStatus=el(target,'p','npv-muted','');searchStatus.setAttribute('role','status');
       const layout=el(target,'div','npv-layout'), list=el(layout,'div','npv-list');
       list.setAttribute('aria-label','Взети пасиви');
       const canvas=el(layout,'canvas','npv-canvas');canvas.tabIndex=0;
@@ -163,19 +205,36 @@
         for(const s of n.stats)el(detail,'p','',s);
         if(!chosen.has(id))el(detail,'p','npv-muted','Не е взет в избрания комплект.');
       }
+      function reveal(id){
+        const r=rows.get(id);
+        if(r&&!r.hidden)list.scrollTop=r.offsetTop-list.clientHeight/2;
+      }
       function highlight(id, scroll=false) {
-        if(hover===id&&!scroll)return;
+        if(hover===id)return;
         if(rows.has(hover))rows.get(hover).classList.remove('npv-hot');
         hover=id;
         if(rows.has(id))rows.get(id).classList.add('npv-hot');
-        if(scroll && rows.has(id)) {const r=rows.get(id);list.scrollTop=r.offsetTop-list.clientHeight/2;}
+        if(scroll)reveal(id);
+        if(id!=null)describe(id);else if(selected!=null)describe(selected);
+        else detail.textContent='Избери пасив, за да видиш свойствата му.';
         schedule();
       }
       function select(id,scroll=false) {
         if(id==null)return;selected=id;
         for(const [key,row] of rows)row.setAttribute('aria-pressed',String(key===id));
-        describe(id);highlight(id,scroll);
+        describe(id);highlight(id,scroll);if(scroll)reveal(id);
       }
+      function filterRows(){
+        let visible=0;
+        for(const [id,row] of rows){
+          row.hidden=!matchesNode(graph.nodes.get(id),search.value);
+          if(!row.hidden)visible++;
+        }
+        clearSearch.disabled=!search.value.trim();
+        searchStatus.textContent=search.value.trim()?'Показани '+visible+' от '+rows.size+' записани възела.':'';
+      }
+      search.addEventListener('input',filterRows);
+      clearSearch.addEventListener('click',()=>{search.value='';filterRows();search.focus();});
       const sorted=shown.map(id=>graph.nodes.get(id)).sort((a,b)=>a.name.localeCompare(b.name)||a.id-b.id);
       if(!sorted.length)el(list,'p','npv-muted','Няма съвпадащи взети възли.');
       for(const n of sorted) {
@@ -222,7 +281,7 @@
       canvas.addEventListener('pointermove',e=>{const p=point(e);
         if(drag&&drag.id===e.pointerId){const dx=p.x-drag.x,dy=p.y-drag.y;if(Math.abs(dx)+Math.abs(dy)>4)drag.moved=true;
           if(drag.moved){autoFit=false;camera.x=drag.cx-dx/camera.scale;camera.y=drag.cy-dy/camera.scale;schedule();}return;}
-        highlight(hitTest(graph.nodes,camera,width,height,p.x,p.y,8));
+        highlight(hitTest(graph.nodes,camera,width,height,p.x,p.y,8),true);
       });
       canvas.addEventListener('pointerup',e=>{if(!drag||drag.id!==e.pointerId)return;const p=point(e);
         if(!drag.moved){const id=hitTest(graph.nodes,camera,width,height,p.x,p.y,8);if(id!=null)select(id,true);}
@@ -241,6 +300,6 @@
       if(typeof ResizeObserver!=='undefined'){const observer=new ResizeObserver(()=>{if(!canvas.isConnected){observer.disconnect();return;}resize(false);});observer.observe(canvas);}
     }
   }
-  const api={PIN,LIMIT,cleanText,parseExport,gitBlobSha,verifiedExport,fetchExport,project,fit,hitTest,reconcile,render};
+  const api={PIN,LIMIT,cleanText,readWeaponSets,matchesNode,parseExport,gitBlobSha,verifiedExport,fetchExport,project,fit,hitTest,reconcile,render};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.NavigatorPassiveView=api;
 })(typeof window!=='undefined'?window:globalThis);

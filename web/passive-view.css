@@ -12,3 +12,6 @@
 .npv canvas.npv-canvas:active{cursor:grabbing}.npv .npv-detail{margin-top:12px;padding:12px;background:#24191e;border:1px solid var(--line);border-radius:8px;min-height:48px}
 .npv .npv-detail p{margin:4px 0;color:var(--muted);font-size:.9rem}.npv .npv-detail strong{color:#f6edef}
 @media(max-width:720px){.npv{padding:14px}.npv .npv-layout{grid-template-columns:1fr}.npv .npv-list{max-height:180px}.npv canvas.npv-canvas{height:55vh;min-height:280px}}
+.npv .npv-search{display:block;width:min(100%,360px);margin:8px 0;padding:8px 10px}
+.npv .npv-node[hidden]{display:none}
+.npv .npv-actions label{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:.85rem;color:var(--muted)}

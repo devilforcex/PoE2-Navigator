@@ -38,3 +38,17 @@ view.render(panel,{title:unsafe,nodes:9,stats:[['Life',10]],notes:[unsafe],group
 const nodes=walk(panel);assert.ok(nodes.some(n=>n.textContent===unsafe));assert.ok(nodes.some(n=>n.tagName==='details'));assert.ok(nodes.some(n=>n.tagName==='button'&&typeof n.click==='function'));assert.ok(!nodes.some(n=>n.tagName==='img'));
 view.render(panel,null);assert.ok(walk(panel).some(n=>n.textContent==='Няма импортиран билд'));
 });
+test('skill cards retain explicit labels, slots, quality and weapon sets only',()=>{
+  const cards=view.skillCards({skillGroups:[{label:'Clear',slot:'Weapon 1',weaponSets:[1,1,3],
+    gems:[{name:'Lightning Arrow',level:12,quality:20},{name:'Innervate',quality:null}]}]});
+  assert.deepEqual(cards[0],{label:'Clear',slot:'Weapon 1',weaponSets:[1],
+    gems:[{name:'Lightning Arrow',level:12,quality:20},{name:'Innervate',level:null,quality:null}]});
+  assert.deepEqual(view.skillCards({groups:['Lightning Arrow · 12 + Innervate']})[0].weaponSets,[]);
+});
+test('review steps only offer sections supported by the snapshot',()=>{
+  assert.deepEqual(view.reviewSteps({}),[]);
+  assert.deepEqual(view.reviewSteps({gear:[['Helmet','Cap']],groups:['Lightning Arrow'],
+    passive:{nodes:[1]},notes:['Review the recorded tree.']}).map(s=>s.key),
+    ['equipment','skills','tree','notes']);
+  assert.deepEqual(view.reviewSteps({notes:[null,'  ']}),[]);
+});
