@@ -81,10 +81,8 @@
     const sk=section('skills','Умения и поддръжки','Символите са общи означения, не оригинални изображения на гемове. Редът е от импортирания комплект.');
     if(!skills.length)el(sk,'p','nbv-muted','Няма запазени групи умения.');else{const grid=el(sk,'div','nbv-skill-grid');for(const [i,gems] of skills.entries()){const card=el(grid,'div','nbv-skill-card');el(card,'h4','','Група '+(i+1));const gemList=el(card,'ul','nbv-gems');for(const [j,g] of gems.entries()){const row=el(gemList,'li',j===0?'nbv-gem nbv-gem-first':'nbv-gem');icon(row,'gem',g.name);const label=el(row,'div','');el(label,'strong','',g.name);el(label,'span','',g.level!=null&&g.level!==''?'Ниво '+g.level:'Нивото не е записано');}}}
     const eq=section('equipment','Екипировка и сокети','Разгъни слот, за да видиш оригиналния запазен текст и руни.');
-    if(!gear.length)el(eq,'p','nbv-muted','Няма запазена екипировка.');else{const grid=el(eq,'div','nbv-gear-grid');const used=new Set();
-      if(gear.filter(x=>Array.isArray(x)&&slotArea(x[0])).length>=4)grid.className+=' nbv-slot-map';
+    if(!gear.length)el(eq,'p','nbv-muted','Няма запазена екипировка.');else{const grid=el(eq,'div','nbv-gear-grid');
       for(const item of gear){if(!Array.isArray(item))continue;const [slot,itemText,runes]=item,raw=text(itemText),name=raw.split('\n')[0]||'Без име';const details=el(grid,'details','nbv-item');
-      const area=slotArea(slot);if(area&&!used.has(area)){details.dataset.area=area;used.add(area);}
       const sum=el(details,'summary','nbv-item-summary');icon(sum,slotGlyph(slot),name);const title=el(sum,'div','');el(title,'span','',slot||'Слот');el(title,'strong','',name);const expand=el(sum,'span','nbv-expand','Разгъни');expand.setAttribute('aria-hidden','true');const body=el(details,'div','nbv-item-body');el(body,'p','nbv-item-text',raw||'Няма запазени свойства.');el(body,'p','nbv-rune-text',runeText(runes));}}
     const n=section('notes','Насоки','Сравнения и бележки по запазения комплект; не са гаранция за оптимален билд.');if(notes.length){const list=el(n,'ul','nbv-notes');for(const note of notes)el(list,'li','',note);}else el(n,'p','nbv-muted','Няма допълнителни насоки за този комплект.');
   }

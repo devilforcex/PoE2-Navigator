@@ -11,14 +11,15 @@
 .nbv .nbv-icon-tools{padding:12px;border:1px solid var(--nbv-line);border-radius:8px;background:var(--nbv-card)}
 .nbv .nbv-icon-tools summary{cursor:pointer;color:var(--nbv-muted);font-size:.9rem}
 .nbv .nbv-icon-tools p,.nbv .nbv-icon-tools input,.nbv .nbv-icon-tools button{margin-top:8px}
-@media(min-width:850px){
-  .nbv .nbv-slot-map{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"weapon helmet offhand" "ring1 body amulet" "gloves belt boots";align-items:stretch}
-  .nbv .nbv-slot-map [data-area=weapon]{grid-area:weapon}.nbv .nbv-slot-map [data-area=offhand]{grid-area:offhand}
-  .nbv .nbv-slot-map [data-area=helmet]{grid-area:helmet}.nbv .nbv-slot-map [data-area=body]{grid-area:body}
-  .nbv .nbv-slot-map [data-area=amulet]{grid-area:amulet}.nbv .nbv-slot-map [data-area=ring1]{grid-area:ring1}
-  .nbv .nbv-slot-map [data-area=ring2]{grid-area:ring2}.nbv .nbv-slot-map [data-area=gloves]{grid-area:gloves}
-  .nbv .nbv-slot-map [data-area=belt]{grid-area:belt}.nbv .nbv-slot-map [data-area=boots]{grid-area:boots}
-}
+/* Use uniform, bounded tracks. Named areas for absent slots create implicit
+   tracks in CSS Grid and can squeeze adjacent cards when a detail opens. */
+.nbv .nbv-gear-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,16rem),1fr));align-items:start}
+.nbv .nbv-gear-grid .nbv-item{min-width:0}
+.nbv .nbv-gear-grid .nbv-item[open]{grid-column:1 / -1}
+.nbv .nbv-item-summary .nbv-expand{flex:none;white-space:nowrap}
+.nbv .nbv-item[open] .nbv-item-summary::after{content:"−";margin-left:auto;color:var(--nbv-red)}
+.nbv .nbv-item-body{min-width:0}
+.nbv .nbv-item-text{max-width:80ch;overflow-wrap:anywhere}
 .nbvar{background:#171217;border:1px solid #5b303a;border-radius:12px;padding:18px;margin-bottom:16px}
 .nbvar h3{margin:0;color:#ff737d;font:650 1.15rem/1.35 system-ui}.nbvar p{margin:7px 0;color:#c6b5ba;font-size:.9rem}
 .nbvar .nbvar-controls{display:flex;align-items:end;gap:8px;flex-wrap:wrap;margin-top:10px}

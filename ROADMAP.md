@@ -2,7 +2,7 @@
 
 ## Resume here
 
-**Current priority: QA-03 / QA-02.** Validate the new HUD control bar on Windows in the game. The visual build preview and linked tree have automated coverage, not live acceptance. The owner approved publishing the current main build; verify the Vercel production deployment separately. Validate the new black/red HUD and interactive F10 panel in a real windowed/borderless game session. Cloud profile sync is opt-in; real Steam login and cross-device acceptance remain SYNC-02. The earlier NAV-01/02 and release gates still require live checks; No paid features are planned. Visual build navigation and bidirectional highlighting are implemented under WEB-07/08 and TREE-02; historical versions and authored guidance remain planned.
+**Current priority: QA-03 / QA-02.** Validate the new HUD control bar on Windows in the game. The visual build preview and linked tree have automated coverage, not live acceptance. The visual build is deployed to drusabot.pro; keep native HUD checks separate. Validate the new black/red HUD and interactive F10 panel in a real windowed/borderless game session. Cloud profile sync is opt-in; real Steam login and cross-device acceptance remain SYNC-02. The earlier NAV-01/02 and release gates still require live checks; No paid features are planned. Visual build navigation and bidirectional highlighting are implemented under WEB-07/08 and TREE-02; historical versions and authored guidance remain planned.
 
 Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMORY.md](PROJECT_MEMORY.md) and usage in [README.md](README.md). The main branch is the installation source. Integration does not imply live acceptance.
 
@@ -63,6 +63,8 @@ Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMO
 | PERF-01 | P2 | Compare preparation, OCR, capture and UI latency on identical fixtures before and after performance changes. Measure median, p95, misses and wrong bearings. Check responsiveness during slow OCR and log rotation. |
 
 ## Done
+
+| WEB-10 | Stable equipment cards when expanded | Responsive bounded columns and full-row details; 19 Node tests and the web build passed. |
 
 | ID | Verified scope | Evidence |
 | --- | --- | --- |
