@@ -232,3 +232,37 @@ the decoded bytes in `navigator_private.keys.server_key_hash`. Never commit
 or print the secret. The RPC fails closed until provisioned. The two SQL
 migrations are applied in order. The private tables have RLS enabled and no
 client table grants; only the guarded RPC is exposed.
+
+## Visual build preview and HUD controls
+
+The Windows HUD has a compact, separate control bar for Journal, Character,
+Next, the current boss note when available, and HUD visibility. Collapse it
+when space is tight. F6 remains the explicit one-frame scan, and F9 hides or
+restores the overlay and controls. F7, F8 and F10 remain optional shortcuts.
+Buttons operate Navigator only: they never send input to the game or capture
+its screen. Windowed/borderless mode is recommended. Native Windows focus,
+click-through and DPI behavior still need real-game verification under QA-03.
+
+The Hero view presents the imported PoB2 snapshot as grouped skills,
+equipment slots, saved stats and notes. Generic symbols are shown by default.
+You may select your own permitted PNG, JPEG or WebP icons named after the
+exact gem or item. They stay in the current tab and are never uploaded.
+
+When the XML contains multiple skill sets, item sets or tree specs, the
+variant controls preview explicit combinations. Named combinations last only
+for the current tab and do not modify the imported profile. Saved PlayerStat
+values belong to the original selection and are hidden for other combinations;
+the site does not recalculate them.
+
+For tree version 1_0, choose Load official tree or select the pinned official
+GGG data.json file. Fetching occurs only on request, sends no profile or
+cookies, and verifies the Git blob hash before use. The allocated-node list
+and schematic tree highlight each other. Use the list for accessible selection,
+the zoom buttons and dragging to navigate. Other versions, ascendancy nodes
+and weapon-specific allocations are not silently combined. The exported node
+set does not establish a leveling order. See the [GGG data exports](https://www.pathofexile.com/developer/docs/data).
+
+Automatic Vercel Git deployments are disabled in web/vercel.json. This keeps
+the existing live deployment unchanged while work is reviewed. Re-enable
+deployment only after the owner explicitly approves a release. Making GitHub
+private does not by itself protect the live website.

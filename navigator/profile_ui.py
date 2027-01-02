@@ -60,14 +60,20 @@ class ProfileActions:
     @contextmanager
     def modal(self):
         visible, reviewing = self.panel.isVisible(), self.reviewing
+        controls = getattr(self, "hud_controls", None)
+        controls_visible = controls is not None and controls.isVisible()
         self.reviewing = True
         self.panel.hide()
+        if controls is not None:
+            controls.hide()
         try:
             yield
         finally:
             self.reviewing = reviewing
-            if visible and not self.closed:
-                self.panel.show()
+            if not self.closed:
+                self.panel.setVisible(visible)
+                if controls is not None:
+                    controls.setVisible(controls_visible)
                 self.panel.update()
 
     def message_box(self, title, text, warning=False):

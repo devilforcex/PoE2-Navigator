@@ -1,0 +1,92 @@
+/* Standalone safe presentation of the saved PoB2 snapshot. No network or live calculations. */
+(function(root){
+  'use strict';
+  const statsMeta={Life:['Живот','heart'],Mana:['Мана','drop'],EnergyShield:['Енергиен щит','shield'],Armour:['Броня','shield'],Evasion:['Укриване','wind'],Spirit:['Дух','spark'],SpiritUnreserved:['Свободен дух','spark'],FireResist:['Огън','flame'],ColdResist:['Студ','snow'],LightningResist:['Мълния','bolt'],ChaosResist:['Хаос','spark'],HitChance:['Точност','target'],Str:['Сила','diamond'],Dex:['Ловкост','diamond'],Int:['Интелект','diamond']};
+  const paths={heart:'M12 20 4 12C-1 6 7 1 12 7c5-6 13-1 8 5Z',drop:'M12 2C8 8 5 12 5 15a7 7 0 0 0 14 0c0-3-3-7-7-13Z',shield:'M12 3 21 6v7c0 4-5 7-9 9-4-2-9-5-9-9V6Z',wind:'M3 8h13a4 4 0 1 0-4-4M3 13h17a3 3 0 1 1-3 3M3 18h8',spark:'M12 2 15 9 22 12 15 15 12 22 9 15 2 12 9 9Z',flame:'M12 2c-1 7 7 8 7 13a7 7 0 1 1-14 0c0-4 3-6 4-9 0 4 3 6 3 6 3-3 0-7 0-10Z',snow:'M12 2v20M3 7l18 10M3 17 21 7M8 4l4 4 4-4M8 20l4-4 4 4',bolt:'M14 2 4 14h7l-1 8 10-13h-7Z',target:'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M8 12a4 4 0 1 0 8 0 4 4 0 1 0-8 0',diamond:'M12 2 22 12 12 22 2 12Z',weapon:'M4 20 18 6M13 5l6-3 3 3-3 6M8 13l4 4M3 21l3-3',helm:'M4 13V9a8 8 0 0 1 16 0v9h-5v-6H9v6H4Z',body:'M8 4 3 7l2 5 3-1v9h8v-9l3 1 2-5-5-3-4 3Z',glove:'M7 12V5h2v7h2V3h2v9h2V5h2v8l2-3 2 2-5 9H8l-5-8 2-2Z',boot:'M7 3h7v10l6 3v5H4v-7l3-3Z',ring:'M12 7a7 7 0 1 0 0 14 7 7 0 1 0 0-14M8 7l4-5 4 5',belt:'M3 8h18v8H3ZM9 8v8m6-8v8m-6-4h6',gem:'M4 8 8 3h8l4 5-8 13Z M4 8h16M8 3l4 18 4-18',jewel:'M12 2 21 8v8l-9 6-9-6V8Z M12 2v20M3 8l9 5 9-5'};
+  const text=v=>typeof v==='string'?v:String(v??'');
+  const iconKey=v=>text(v).normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
+  const localIcons=new Map();
+  function imageType(bytes){
+    if(bytes.length>=8&&[137,80,78,71,13,10,26,10].every((v,i)=>bytes[i]===v))return 'png';
+    if(bytes.length>=3&&bytes[0]===255&&bytes[1]===216&&bytes[2]===255)return 'jpeg';
+    if(bytes.length>=12&&String.fromCharCode(...bytes.slice(0,4))==='RIFF'&&String.fromCharCode(...bytes.slice(8,12))==='WEBP')return 'webp';
+    return null;
+  }
+  async function importIcons(files,urls=URL){
+    const list=[...files];
+    if(list.length>100||list.reduce((n,f)=>n+f.size,0)>16*1024*1024)throw Error('До 100 файла и общо 16 MiB.');
+    const pending=new Map();
+    try {
+      for(const f of list){
+        const key=iconKey(f.name.replace(/\.(png|jpe?g|webp)$/i,''));
+        if(!key||f.size>512*1024||!imageType(new Uint8Array(await f.slice(0,12).arrayBuffer())))continue;
+        if(pending.has(key))urls.revokeObjectURL(pending.get(key));
+        pending.set(key,urls.createObjectURL(f));
+      }
+      if(!pending.size)throw Error('Няма валидни PNG, JPEG или WebP файлове до 512 KiB.');
+    }catch(e){for(const url of pending.values())urls.revokeObjectURL(url);throw e;}
+    for(const url of localIcons.values())urls.revokeObjectURL(url);
+    localIcons.clear();for(const [key,url] of pending)localIcons.set(key,url);
+    return localIcons.size;
+  }
+  function clearIcons(urls=URL){for(const url of localIcons.values())urls.revokeObjectURL(url);localIcons.clear();}
+  function slotGlyph(slot){const k=text(slot).toLowerCase();return /weapon|offhand|bow|wand|staff/.test(k)?'weapon':/helmet/.test(k)?'helm':/body|armou?r/.test(k)?'body':/glove/.test(k)?'glove':/boot/.test(k)?'boot':/ring|amulet/.test(k)?'ring':/belt/.test(k)?'belt':/jewel/.test(k)?'jewel':/shield/.test(k)?'shield':'diamond';}
+  function slotArea(slot){
+    const key=iconKey(slot);
+    return {'weapon 1':'weapon','weapon 2':'offhand','off hand':'offhand','helmet':'helmet',
+      'body armour':'body','body armor':'body','gloves':'gloves','boots':'boots',
+      'amulet':'amulet','ring 1':'ring1','ring 2':'ring2','belt':'belt'}[key]||'';
+  }
+  function normalizedSkills(data){
+    const group=(data.skillGroups||[]).filter(g=>Array.isArray(g?.gems)&&g.gems.length);
+    if(group.length)return group.map(g=>g.gems.map(x=>({name:text(x?.name),level:x?.level??null})).filter(x=>x.name)).filter(g=>g.length);
+    return (data.groups||[]).filter(x=>typeof x==='string').map(g=>g.split(' + ').map(part=>{const m=/(.*?)\s*·\s*(\d{1,2})$/.exec(part);return{name:m?m[1]:part,level:m?Number(m[2]):null};}));
+  }
+  function statRows(data){const map=new Map((data.stats||[]).filter(x=>Array.isArray(x)&&x.length===2));return ['Life','Mana','EnergyShield','Spirit','SpiritUnreserved','Armour','Evasion','FireResist','ColdResist','LightningResist','ChaosResist','HitChance','Str','Dex','Int'].filter(k=>map.has(k)&&map.get(k)!==null&&map.get(k)!==undefined&&String(map.get(k)).trim()!=='').map(k=>({key:k,label:statsMeta[k][0],glyph:statsMeta[k][1],value:text(map.get(k))+(/Resist$|HitChance/.test(k)&&!text(map.get(k)).endsWith('%')?'%':'')}));}
+  function runeText(runes){if(runes==null)return 'Няма записани сокети';if(!Array.isArray(runes)||!runes.length)return 'Неизвестна заетост на сокетите';const used=runes.filter(x=>x!=='None');return `${runes.length-used.length}/${runes.length} свободни · ${used.length?used.join(' / '):'без руни'}`;}
+  function render(panel,data){
+    const doc=panel.ownerDocument;
+    function el(parent,tag,cls,value){const n=doc.createElement(tag);if(cls)n.className=cls;if(value!==undefined)n.textContent=text(value);parent.append(n);return n;}
+    function glyph(parent,glyph){
+      const ns='http://www.w3.org/2000/svg',svg=doc.createElementNS(ns,'svg'),path=doc.createElementNS(ns,'path');
+      svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');svg.setAttribute('class','nbv-glyph');path.setAttribute('d',paths[glyph]||paths.diamond);svg.append(path);parent.append(svg);
+    }
+    function paintIcon(holder,glyphName,key){
+      holder.replaceChildren();const url=localIcons.get(iconKey(key));
+      if(url){const img=doc.createElement('img');img.className='nbv-local-icon';img.src=url;img.alt='';holder.append(img);}
+      else glyph(holder,glyphName);
+    }
+    function icon(parent,glyphName,key){
+      if(!key){glyph(parent,glyphName);return;}
+      const holder=el(parent,'span','nbv-icon');holder.dataset.iconKey=key;holder.dataset.glyph=glyphName;holder.setAttribute('aria-hidden','true');
+      paintIcon(holder,glyphName,key);
+    }
+    panel.replaceChildren();const frame=el(panel,'div','nbv');
+    if(!data){const empty=el(frame,'section','nbv-empty');icon(empty,'gem');el(empty,'h2','','Няма импортиран билд');el(empty,'p','','Импортирай Navigator профил с PoB2, за да видиш уменията, екипировката и показателите. Стъпките са в „Помощ“.');return;}
+    const skills=normalizedSkills(data),stats=statRows(data),gear=Array.isArray(data.gear)?data.gear:[],notes=Array.isArray(data.notes)?data.notes:[];
+    const hero=el(frame,'section','nbv-hero');const stamp=el(hero,'div','nbv-emblem');icon(stamp,'diamond');const info=el(hero,'div','nbv-intro');el(info,'span','nbv-kicker','POB2 · ЗАПАЗЕН БИЛД');el(info,'h2','',data.title||'PoB2');el(info,'p','','Запазен моментен изглед на избрания комплект. Не е статистика от играта в реално време.');const counts=el(hero,'div','nbv-counts');for(const [v,k] of [[data.nodes??'—','пасивни възли'],[skills.length,'групи умения'],[gear.length,'екипирани слота']]){const n=el(counts,'div','');el(n,'strong','',v);el(n,'span','',k);}
+    const iconTools=el(frame,'details','nbv-icon-tools');el(iconTools,'summary','','Собствени икони · само за тази сесия');
+    el(iconTools,'p','','Избери разрешени PNG, JPEG или WebP файлове. Името без разширението трябва да съвпада с името на гема или предмета. Нищо не се качва.');
+    const input=el(iconTools,'input','');input.type='file';input.multiple=true;input.accept='image/png,image/jpeg,image/webp';input.setAttribute('aria-label','Избери собствени икони');
+    const clear=el(iconTools,'button','','Изчисти иконите');clear.type='button';
+    const iconStatus=el(iconTools,'p','','Без собствени икони се показват общи символи.');iconStatus.setAttribute('role','status');
+    function refreshIcons(){for(const holder of frame.querySelectorAll('[data-icon-key]'))paintIcon(holder,holder.dataset.glyph,holder.dataset.iconKey);}
+    input.addEventListener('change',async()=>{try{const n=await importIcons(input.files);refreshIcons();iconStatus.textContent='Заредени икони: '+n+'. Само в тази сесия.';}catch(e){iconStatus.textContent=e.message;}finally{input.value='';}});
+    clear.addEventListener('click',()=>{clearIcons();refreshIcons();iconStatus.textContent='Иконите са изчистени.';});
+    const nav=el(frame,'div','nbv-nav');nav.setAttribute('role','navigation');nav.setAttribute('aria-label','Раздели на билда');
+    function section(key,label,hint){const s=el(frame,'section','nbv-section');const h=el(s,'h3','',label);h.tabIndex=-1;h.id='nbv-'+key;const b=el(nav,'button','nbv-jump',label);b.type='button';b.addEventListener('click',()=>{h.focus({preventScroll:true});h.scrollIntoView({block:'start'});});if(hint)el(s,'p','nbv-caption',hint);return s;}
+    const ss=section('stats','Показатели','Стойности от запазения PoB2 файл; липсващите не се изчисляват.');
+    const groups=[['Основни',stats.filter(s=>!/Resist$|HitChance|^Str$|^Dex$|^Int$/.test(s.key))],['Устойчивости',stats.filter(s=>/Resist$/.test(s.key))],['Атрибути и точност',stats.filter(s=>/HitChance|^Str$|^Dex$|^Int$/.test(s.key))]];
+    for(const [label,rows] of groups){const group=el(ss,'div','nbv-stat-group');el(group,'h4','',label);if(!rows.length){el(group,'p','nbv-muted','Няма запазени стойности.');continue;}const grid=el(group,'div','nbv-stat-grid');for(const st of rows){const c=el(grid,'div','nbv-stat');c.dataset.stat=st.key;icon(c,st.glyph);const t=el(c,'div','');el(t,'span','',st.label);el(t,'strong','',st.value);}}
+    const sk=section('skills','Умения и поддръжки','Символите са общи означения, не оригинални изображения на гемове. Редът е от импортирания комплект.');
+    if(!skills.length)el(sk,'p','nbv-muted','Няма запазени групи умения.');else{const grid=el(sk,'div','nbv-skill-grid');for(const [i,gems] of skills.entries()){const card=el(grid,'div','nbv-skill-card');el(card,'h4','','Група '+(i+1));const gemList=el(card,'ul','nbv-gems');for(const [j,g] of gems.entries()){const row=el(gemList,'li',j===0?'nbv-gem nbv-gem-first':'nbv-gem');icon(row,'gem',g.name);const label=el(row,'div','');el(label,'strong','',g.name);el(label,'span','',g.level!=null&&g.level!==''?'Ниво '+g.level:'Нивото не е записано');}}}
+    const eq=section('equipment','Екипировка и сокети','Разгъни слот, за да видиш оригиналния запазен текст и руни.');
+    if(!gear.length)el(eq,'p','nbv-muted','Няма запазена екипировка.');else{const grid=el(eq,'div','nbv-gear-grid');const used=new Set();
+      if(gear.filter(x=>Array.isArray(x)&&slotArea(x[0])).length>=4)grid.className+=' nbv-slot-map';
+      for(const item of gear){if(!Array.isArray(item))continue;const [slot,itemText,runes]=item,raw=text(itemText),name=raw.split('\n')[0]||'Без име';const details=el(grid,'details','nbv-item');
+      const area=slotArea(slot);if(area&&!used.has(area)){details.dataset.area=area;used.add(area);}
+      const sum=el(details,'summary','nbv-item-summary');icon(sum,slotGlyph(slot),name);const title=el(sum,'div','');el(title,'span','',slot||'Слот');el(title,'strong','',name);const expand=el(sum,'span','nbv-expand','Разгъни');expand.setAttribute('aria-hidden','true');const body=el(details,'div','nbv-item-body');el(body,'p','nbv-item-text',raw||'Няма запазени свойства.');el(body,'p','nbv-rune-text',runeText(runes));}}
+    const n=section('notes','Насоки','Сравнения и бележки по запазения комплект; не са гаранция за оптимален билд.');if(notes.length){const list=el(n,'ul','nbv-notes');for(const note of notes)el(list,'li','',note);}else el(n,'p','nbv-muted','Няма допълнителни насоки за този комплект.');
+  }
+  const api={render,normalizedSkills,slotGlyph,slotArea,statRows,runeText,iconKey,imageType,importIcons,clearIcons};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.NavigatorBuildView=api;
+})(typeof window!=='undefined'?window:globalThis);

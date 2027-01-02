@@ -2,7 +2,7 @@
 
 ## Resume here
 
-**Current priority: QA-02.** Validate the new black/red HUD and interactive F10 panel in a real windowed/borderless game session. Cloud profile sync is opt-in; real Steam login and cross-device acceptance remain SYNC-02. The earlier NAV-01/02 and release gates still require live checks; No paid features are planned. Visual build navigation and bidirectional passive-tree highlighting are planned under WEB-07/08 and TREE-02.
+**Current priority: QA-03 / QA-02.** Validate the new HUD control bar on Windows in the game. The visual build preview and linked tree have automated coverage, not live acceptance. Automatic Vercel Git deployments are disabled pending explicit release approval. Validate the new black/red HUD and interactive F10 panel in a real windowed/borderless game session. Cloud profile sync is opt-in; real Steam login and cross-device acceptance remain SYNC-02. The earlier NAV-01/02 and release gates still require live checks; No paid features are planned. Visual build navigation and bidirectional highlighting are implemented under WEB-07/08 and TREE-02; historical versions and authored guidance remain planned.
 
 Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMORY.md](PROJECT_MEMORY.md) and usage in [README.md](README.md). The main branch is the installation source. Integration does not imply live acceptance.
 
@@ -17,6 +17,7 @@ Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMO
 
 | ID | Priority | Work | Evidence still needed |
 | --- | --- | --- | --- |
+| QA-03 | P0 | Verify the HUD control bar on Windows in windowed/borderless mode. | Check focus, click-through, collapse, Journal/Character/Next/Boss/HUD, F6/F9, placement and DPI at 100% and 150%. Do not automate game input. |
 | SYNC-02 | P0 | Verify Steam login and Windows pairing on the production site. | Check explicit upload, download, conflict rejection and device revocation with the owner's account; do not upload without consent. |
 | QA-02 | P0 | Verify black/red HUD and F10 interactive panel in a real game session. | Check windowed/borderless focus, F10 conflict/close, click-through HUD, text fit at 100% and 150%, and F6 after returning focus. |
 | ACT-01 | P1 | Cross-check Act 2 area names and eight event prompts against [PoE2DB](https://poe2db.tw/Act_2). | Verify all 21 code mappings and encounter variants in English in game. Keep The Forgotten Prisoner and Back in the Bottle neutral pending actual objectives. |
@@ -51,9 +52,7 @@ Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMO
 
 | ID | Priority | Next deliverable and acceptance |
 | --- | --- | --- |
-| WEB-07 | P1 | Build a visual imported-build viewer with persistent contents, gear slots and item details, grouped skills and supports, and available saved life, mana, energy shield and resistances. | Test empty/partial imports, keyboard navigation and narrow screens; use only permitted assets and text fallbacks. |
-| WEB-08 | P1 | Add coordinated build variants and act/level stages where data exists. Keep the selected variant consistent across equipment, skills, passive tree and ascendancy. | Verify switching preserves the source profile and clearly identifies missing stages; do not infer unavailable progression. |
-| TREE-02 | P1 | Link the passive-node list and interactive tree in both directions. Hover, focus or select a node to highlight its counterpart; provide keyboard/touch selection, zoom and pan. | Test selected tree versions, absent coordinates, stale mappings and reverse highlighting. Link active skill gems to passives only with explicit mapping. |
+| TREE-03 | P1 | Add verified historical tree versions and explicit ordered leveling paths where source data supports them. | Do not infer allocation order from a node set; keep ascendancy and weapon sets separate. |
 | WEB-09 | P2 | Add beginner-oriented guide sections for rotation by clear/rare/boss, ascendancy, story rewards, quest progress and concise FAQs. | Label authored guidance separately from imported values; never infer quest completion or live character state. |
 | PERF-02 | P2 | Measure the new panel and existing OCR on the same fixtures before considering Rust. | Keep Python/Qt unless measurements justify a bounded native module; no rewrite is committed. |
 | GEAR-01 | P1 | Compare two real PoB2 snapshots. Check same-name changes, conditional modifiers, extra socket formats, rune occupancy, skill groups, stat deltas, requirements and independent build undo. Distinguish imported values from calculations. |
@@ -67,6 +66,10 @@ Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMO
 
 | ID | Verified scope | Evidence |
 | --- | --- | --- |
+| WEB-07 | Responsive black/red build viewer, skill groups, item details, saved stats and optional local icons | Node tests and a synthetic DOM integration check passed. Generic symbols are used without user-supplied icons. |
+| WEB-08 | Read-only previews of explicit PoB skill, item and tree sets with session-only named variants | Node and synthetic DOM checks passed. Alternate stats are hidden rather than recalculated; profiles are unchanged. |
+| TREE-02 | Bidirectional list/tree highlighting, zoom and pan for the pinned 1_0 GGG export | Hash, parsing, selection and synthetic DOM checks passed against the pinned export. Other versions and weapon sets remain guarded. |
+| HUD-03 | Contextual on-screen Navigator buttons, with F6/F9 retained | Offscreen Qt tests passed with simulated Windows calls. Native focus and click-through remain QA-03. |
 | SYNC-01 | Opt-in Steam-linked cloud profiles and Windows pairing | Isolated SQL tests cover ownership, single-use codes, revocation and version conflicts; local Python/Node tests passed. Real account acceptance remains SYNC-02. |
 | HUD-02 | Black/red passive HUD and manual F10 interactive panel | Offscreen Qt tests cover selection, manual completion, undo, toggle, layout and theme rendering. Real game acceptance remains QA-02. |
 | WEB-06 | Matching black/red website and opt-in profile handoff | Local Python/Node tests cover bounded UTF-8 fragments, rejection and file return path. Website deployment requires merge; no account sync. |
