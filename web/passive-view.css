@@ -6,7 +6,10 @@
 .npv :focus-visible{outline:2px solid var(--red);outline-offset:3px}
 .npv .npv-layout{display:grid;grid-template-columns:minmax(150px,240px) minmax(0,1fr);gap:10px;align-items:stretch}
 .npv .npv-list{position:relative;max-height:min(65vh,640px);overflow:auto;background:#1a1519;border:1px solid var(--line);border-radius:9px;padding:5px}
-.npv button.npv-node{display:block;width:100%;margin:0 0 3px;padding:8px;text-align:left;border:1px solid transparent;border-radius:6px;background:#24191e;color:#eadde1;font:500 .84rem/1.35 system-ui}
+.npv button.npv-node{display:flex;align-items:center;gap:8px;width:100%;margin:0 0 3px;padding:7px;text-align:left;border:1px solid transparent;border-radius:6px;background:#24191e;color:#eadde1;font:500 .84rem/1.35 system-ui}
+.npv .npv-symbol{display:block;flex:none;width:23px;height:23px;padding:3px;border:1px solid #54323c;border-radius:5px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;background:#1a1218}
+.npv .npv-node-label{min-width:0;overflow-wrap:anywhere}
+.npv .npv-art-toggle[aria-pressed=true]{border-color:var(--red);background:#3a2029;color:#fff}
 .npv button.npv-node.npv-hot,.npv button.npv-node[aria-pressed=true]{border-color:var(--red);background:#3a2029;color:#fff}
 .npv canvas.npv-canvas{display:block;width:100%;height:min(65vh,640px);min-height:320px;background:#110e12;border:1px solid var(--line);border-radius:9px;touch-action:none;cursor:grab}
 .npv canvas.npv-canvas:active{cursor:grabbing}.npv .npv-detail{margin-top:12px;padding:12px;background:#24191e;border:1px solid var(--line);border-radius:8px;min-height:48px}

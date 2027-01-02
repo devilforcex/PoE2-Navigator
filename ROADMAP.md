@@ -10,6 +10,10 @@ Windows HUD and in-game overlay work is deferred
 by the owner; QA-02/03 remain open, not passed. Cloud sync remains opt-in.
 No paid features are planned.
 
+WEB-17 and TREE-05 improve visual navigation and passive icons. The viewer
+shows skill-group buttons beside their details and uses bounded, opt-in game
+artwork for tree nodes, with local schematic symbols as a fallback.
+
 WEB-16 groups the visual build into compact tabs. Inventory is the default;
 skills, tree, stats and guidance show only when selected. The PR workflow
 checks the tab interactions and responsive layout with synthetic data.
@@ -27,6 +31,8 @@ Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMO
 
 | ID | Priority | Work | Evidence still needed |
 | --- | --- | --- | --- |
+| WEB-17 | P1 | Make site navigation and skill-group labels clear buttons. | Verify keyboard selection and narrow layouts in Chrome CI. |
+| TREE-05 | P1 | Show passive-node symbols and optional matching game artwork. | Check safe paths, fallback and opt-in behavior; real tree display still depends on the pinned export. |
 | WEB-16 | P1 | Compact build section navigation. | Verify tab selection, keyboard navigation, review shortcuts and narrow layouts in Chrome CI. |
 | WEB-13 | P1 | One explicit stage selection for skills, items and tree. | Implementation provides session-only named shortcuts and original selection; validate switching and missing sets in a browser. |
 | WEB-14 | P1 | Responsive equipment slot map and list fallback. | Implementation maps only unique known slots; verify narrow/wide layout, duplicates and item drawer. |

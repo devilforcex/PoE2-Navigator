@@ -26,7 +26,7 @@ test('external artwork loads only after opt-in and can be disabled',async()=>{
   await toggle.click();
   assert.equal(calls.length,1);assert.equal(calls[0][0],'art-catalog.json');
   const images=walk(panel).filter(n=>n.tagName==='img');
-  assert.equal(images.length,2);assert.ok(images.every(n=>n.src.startsWith('https://cdn.poe2db.tw/image/')&&n.referrerPolicy==='no-referrer'));
+  assert.equal(images.length,3);assert.ok(images.every(n=>n.src.startsWith('https://cdn.poe2db.tw/image/')&&n.referrerPolicy==='no-referrer'));
   assert.equal(storage.get('navigator-art-enabled-v1'),'1');
   await toggle.click();assert.equal(storage.get('navigator-art-enabled-v1'),'0');
   assert.ok(!walk(panel).some(n=>n.tagName==='img'));

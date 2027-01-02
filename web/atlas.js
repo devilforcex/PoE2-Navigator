@@ -231,6 +231,6 @@ $("save").onclick=()=>{
 };
 $("query").oninput=render;$("filter").onchange=render;
 const tabs={journal:"quests",hero:"build",exchange:"market",faq:"help"};
-for(const id in tabs)$(id).onclick=()=>{for(const key in tabs){$(key).classList.toggle("on",key===id);$(tabs[key]).hidden=key!==id}};
+for(const id in tabs)$(id).onclick=()=>{for(const key in tabs){$(key).classList.toggle("on",key===id);$(key).setAttribute("aria-pressed",String(key===id));$(tabs[key]).hidden=key!==id}};
 window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue=true}});
 buildView(null);render();

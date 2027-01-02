@@ -316,3 +316,10 @@ The visual viewer uses top tabs for **Инвентар**, **Умения**, **П
 Left/Right, Home or End to navigate from the keyboard. Image settings and
 variant management are expandable; the selected tab stays open when changing
 the preview stage.
+
+Skill-group names are selectable buttons beside the details on desktop and
+above them on narrow screens. The passive tree shows local schematic symbols
+by default. Choose **Покажи игровите икони** in the tree to opt into matching
+Poe2DB artwork; the same setting also controls item and skill images. The CDN
+sees requested image paths and the visitor's IP, not the profile. Missing art
+falls back to the schematic symbol.

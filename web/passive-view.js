@@ -8,6 +8,34 @@
     url: 'https://raw.githubusercontent.com/grindinggear/poe2-skilltree-export/1a72b08b75823aae3110523a81f164a99511e7e7/data.json'
   };
   const LIMIT = 8 * 1024 * 1024;
+  const art=typeof module!=='undefined'&&module.exports?require('./art-catalog.js'):root.NavigatorArt;
+  // Original schematic symbols remain available without contacting an image host.
+  const symbols={
+    fire:'M12 2c-1 7 7 8 7 13a7 7 0 1 1-14 0c0-4 3-6 4-9 0 4 3 6 3 6 3-3 0-7 0-10Z',
+    cold:'M12 2v20M3 7l18 10M3 17 21 7M8 4l4 4 4-4M8 20l4-4 4 4',
+    lightning:'M14 2 4 14h7l-1 8 10-13h-7Z',
+    life:'M12 21 4 13C-1 7 7 2 12 8c5-6 13-1 8 5Z',
+    mana:'M12 2C8 8 5 12 5 15a7 7 0 0 0 14 0c0-3-3-7-7-13Z',
+    shield:'M12 3 21 6v7c0 4-5 7-9 9-4-2-9-5-9-9V6Z',
+    bow:'M4 3c12 2 16 6 17 17L4 3ZM4 3l17 17M3 21 17 7M13 7h4v4',
+    speed:'M3 8h13a4 4 0 1 0-4-4M3 13h17a3 3 0 1 1-3 3M3 18h8',
+    crit:'M12 2 15 9 22 12 15 15 12 22 9 15 2 12 9 9Z',
+    minion:'M5 8 3 3l6 3a9 9 0 0 1 6 0l6-3-2 5v8l-7 6-7-6Z M8 12h2m4 0h2',
+    chaos:'M12 2 21 8v8l-9 6-9-6V8Z M12 2v20M3 8l9 5 9-5',
+    generic:'M12 2 22 12 12 22 2 12Z M8 12h8m-4-4v8'
+  };
+  const symbolColours={fire:'#ff9468',cold:'#a5ceff',lightning:'#f6d577',life:'#ff7886',
+    mana:'#8db8ff',shield:'#dfc092',bow:'#d7b18b',speed:'#a8dfcd',crit:'#f3b4df',
+    minion:'#c8b3ed',chaos:'#c5a6fa',generic:'#cbb7bb'};
+  function nodeSymbol(node){
+    const s=[node?.name,...(node?.stats||[])].join(' ').toLowerCase();
+    for(const [key,re] of [['lightning',/lightning|shock/],['fire',/fire|ignite|burn/],
+      ['cold',/cold|chill|freeze/],['chaos',/chaos|poison/],['minion',/minion|companion/],
+      ['life',/\blife\b|recover/],['mana',/\bmana\b|spirit/],['bow',/\bbow\b|projectile/],
+      ['shield',/armour|armor|shield|resistan|evasion|block/],['crit',/critical|crit/],
+      ['speed',/speed|movement/]])if(re.test(s))return key;
+    return 'generic';
+  }
   const cleanText = value => String(value ?? '').replace(/\[([^\]|]*\|)?([^\]]+)\]/g, '$2').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, '').slice(0, 512);
   const validId = value => /^\d{1,10}$/.test(String(value)) && Number.isSafeInteger(Number(value)) && Number(value) > 0;
   function parseExport(raw) {
@@ -21,7 +49,8 @@
       const id = Number(key);
       nodes.set(id, {id, x:n.x, y:n.y, name:cleanText(n.name) || 'Възел #' + id,
         stats:(Array.isArray(n.stats) ? n.stats : []).slice(0, 16).map(cleanText),
-        kind:n.isKeystone ? 'keystone' : n.isNotable ? 'notable' : n.isJewelSocket ? 'socket' : 'small'});
+        kind:n.isKeystone ? 'keystone' : n.isNotable ? 'notable' : n.isJewelSocket ? 'socket' : 'small',
+        icon:art?.passivePath(n.icon)||null});
       source.set(id, n);
     }
     if (!nodes.size) throw Error('Няма валидни възли.');
@@ -147,6 +176,26 @@
     const load=el(actions,'button','','Зареди официалното дърво');load.type='button';
     const file=el(actions,'input','');file.type='file';file.accept='.json,application/json';file.setAttribute('aria-label','Избери официалния data.json');
     const link=el(actions,'a','','Официален файл');link.href=PIN.url;link.target='_blank';link.rel='noopener noreferrer';
+    const artButton=el(actions,'button','npv-art-toggle');artButton.type='button';
+    const artHint=el(box,'p','npv-muted','По избор: игровите икони се зареждат от Poe2DB. Заявките разкриват показаните икони и IP адреса ти, но не изпращат профила.');
+    const artState=()=>Boolean(root.NavigatorBuildView?.artworkEnabled());
+    function syncArt(){
+      artButton.textContent=artState()?'Изключи игровите икони':'Покажи игровите икони';
+      artButton.setAttribute('aria-pressed',String(artState()));
+    }
+    syncArt();
+    artButton.addEventListener('click',async()=>{
+      if(!root.NavigatorBuildView?.setArtworkEnabled)return;
+      artButton.disabled=true;
+      try{await root.NavigatorBuildView.setArtworkEnabled(!artState());}
+      finally{artButton.disabled=false;syncArt();}
+    });
+    const artListener=()=>{
+      if(!box.isConnected){root.removeEventListener?.('navigator-art-preference',artListener);return;}
+      syncArt();
+    };
+    root.addEventListener?.('navigator-art-preference',artListener);
+    box.addEventListener('focusin',syncArt);
     let activeNodes=passive.nodes,loadedGraph=null;
     const status=el(box,'p','npv-muted','Зареждането от GitHub става само при натискане. Можеш и да избереш вече свален файл.');
     status.setAttribute('role','status');
@@ -199,6 +248,30 @@
       if(!ctx){detail.textContent='Canvas не е достъпен.';return;}
       let width=1,height=1,camera=fit(graph.bounds,1,1),hover=null,selected=null,drag=null,frame=0,autoFit=true;
       const rows=new Map();
+      const imageCache=new Map(),paths=new Map();let pendingImages=0,wasArt=false;
+      if(root.Path2D)for(const [key,path] of Object.entries(symbols))paths.set(key,new root.Path2D(path));
+      function badge(parent,node){
+        const key=nodeSymbol(node),ns='http://www.w3.org/2000/svg',svg=doc.createElementNS(ns,'svg'),path=doc.createElementNS(ns,'path');
+        svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('class','npv-symbol');
+        svg.setAttribute('aria-hidden','true');svg.style.color=symbolColours[key];
+        path.setAttribute('d',symbols[key]);svg.append(path);parent.append(svg);
+      }
+      function imageFor(node,allowRequest){
+        const url=art?.passiveUrl(node.icon);
+        if(!url||!root.Image)return null;
+        const old=imageCache.get(url);
+        if(old)return old.state==='ready'?old.img:null;
+        if(!allowRequest||pendingImages>=6)return null;
+        if(imageCache.size>=256){
+          const evict=[...imageCache].find(([,v])=>v.state!=='loading');
+          if(!evict)return null;imageCache.delete(evict[0]);
+        }
+        const img=new root.Image(),entry={img,state:'loading'};imageCache.set(url,entry);pendingImages++;
+        img.referrerPolicy='no-referrer';
+        const finish=state=>{entry.state=state;pendingImages--;if(canvas.isConnected)schedule();};
+        img.onload=()=>finish('ready');img.onerror=()=>finish('failed');img.src=url;
+        return null;
+      }
       function describe(id) {
         const n=graph.nodes.get(id);if(!n)return;
         detail.replaceChildren();el(detail,'strong','',n.name+' · #'+id);
@@ -238,7 +311,8 @@
       const sorted=shown.map(id=>graph.nodes.get(id)).sort((a,b)=>a.name.localeCompare(b.name)||a.id-b.id);
       if(!sorted.length)el(list,'p','npv-muted','Няма съвпадащи взети възли.');
       for(const n of sorted) {
-        const row=el(list,'button','npv-node',n.name+' · '+n.id);row.type='button';row.setAttribute('aria-pressed','false');rows.set(n.id,row);
+        const row=el(list,'button','npv-node');row.type='button';row.setAttribute('aria-pressed','false');rows.set(n.id,row);
+        badge(row,n);el(row,'span','npv-node-label',n.name+' · '+n.id);
         row.addEventListener('pointerenter',()=>highlight(n.id));
         row.addEventListener('pointerleave',()=>highlight(selected));
         row.addEventListener('focus',()=>highlight(n.id));
@@ -264,6 +338,35 @@
         }
         dots(n=>!chosen.has(n.id),'#77616a',2);
         dots(n=>chosen.has(n.id),'#ed5968',3.3);
+        const enabled=artState();
+        if(wasArt&&!enabled){imageCache.clear();canvas.width=canvas.width;}
+        wasArt=enabled;
+        const zoomLevel=camera.scale/fit(graph.bounds,width,height).scale;
+        const markers=[];
+        for(const n of graph.nodes.values()){
+          const focus=n.id===hover||n.id===selected,allocated=chosen.has(n.id),major=n.kind!=='small';
+          if(!focus&&!allocated&&!major&&zoomLevel<3)continue;
+          const p=project(n,camera,width,height);
+          const radius=focus?12:n.kind==='keystone'?11:n.kind==='notable'?8:allocated?7:major?7:5;
+          if(p.x < -radius||p.y < -radius||p.x > width+radius||p.y > height+radius)continue;
+          markers.push({n,p,radius,priority:focus?3:allocated?2:major?1:0});
+        }
+        // Request only a bounded set of visible icons, prioritising selected nodes.
+        markers.sort((a,b)=>b.priority-a.priority);
+        for(const [index,{n,p,radius}] of markers.entries()){
+          const key=nodeSymbol(n),r=radius,allocated=chosen.has(n.id);
+          ctx.save();ctx.translate(p.x,p.y);
+          ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fillStyle='#20151b';ctx.fill();
+          const img=enabled?imageFor(n,index<120):null;
+          if(img){
+            ctx.save();ctx.beginPath();ctx.arc(0,0,r-1,0,Math.PI*2);ctx.clip();
+            ctx.drawImage(img,-r,-r,r*2,r*2);ctx.restore();
+          }else if(paths.has(key)){
+            ctx.save();ctx.translate(-r*.72,-r*.72);ctx.scale(r*1.44/24,r*1.44/24);
+            ctx.strokeStyle=symbolColours[key];ctx.lineWidth=2;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke(paths.get(key));ctx.restore();
+          }
+          ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.strokeStyle=allocated?'#ff737d':'#694a54';ctx.lineWidth=allocated?2:1;ctx.stroke();ctx.restore();
+        }
         if(hover!=null&&graph.nodes.has(hover)){const p=project(graph.nodes.get(hover),camera,width,height);
           ctx.strokeStyle='#fff0ce';ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x,p.y,7,0,Math.PI*2);ctx.stroke();}
       }
@@ -297,9 +400,11 @@
         if(handled){autoFit=false;e.preventDefault();schedule();}
       });
       resize(true);
+      const redrawArt=()=>{if(!canvas.isConnected){root.removeEventListener?.('navigator-art-preference',redrawArt);return;}schedule();};
+      root.addEventListener?.('navigator-art-preference',redrawArt);
       if(typeof ResizeObserver!=='undefined'){const observer=new ResizeObserver(()=>{if(!canvas.isConnected){observer.disconnect();return;}resize(false);});observer.observe(canvas);}
     }
   }
-  const api={PIN,LIMIT,cleanText,readWeaponSets,matchesNode,parseExport,gitBlobSha,verifiedExport,fetchExport,project,fit,hitTest,reconcile,render};
+  const api={PIN,LIMIT,cleanText,nodeSymbol,readWeaponSets,matchesNode,parseExport,gitBlobSha,verifiedExport,fetchExport,project,fit,hitTest,reconcile,render};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.NavigatorPassiveView=api;
 })(typeof window!=='undefined'?window:globalThis);

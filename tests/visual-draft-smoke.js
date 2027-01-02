@@ -12,7 +12,8 @@
   const gear=['Weapon 1','Helmet','Body Armour','Gloves','Boots','Ring 1','Ring 2','Amulet','Belt','Charm 1']
     .map(slot=>[slot,'Rarity: RARE\nTest '+slot+'\nItem Level: 10\nImplicits: 0',null]);
   const data={title:'Synthetic build',gear,skillGroups:[{label:'Clear',slot:'Weapon 1',weaponSets:[1],
-    gems:[{name:'Lightning Arrow',level:12,quality:20},{name:'Innervate',level:8}]}],
+    gems:[{name:'Lightning Arrow',level:12,quality:20},{name:'Innervate',level:8}]},
+    {label:'Boss',slot:'Weapon 2',gems:[{name:'Lightning Rod',level:10}]}],
     passive:{version:'1_0',nodes:[1,2],specialised:false},notes:['Review the recorded set.']};
   function render(panel,selection){
     const view=window.NavigatorBuildView.render(panel,data);
@@ -28,6 +29,13 @@
     check(selected()===tab('Инвентар')&&visiblePanels().length===1,'inventory is the default section');
     tab('Умения').click();
     check(selected()===tab('Умения')&&!!visiblePanels()[0].querySelector('.nbv-skill-card'),'skills tab shows skills only');
+    const skillTabs=[...visiblePanels()[0].querySelectorAll('.nbv-skill-tab')];
+    check(skillTabs.length===2&&skillTabs[0].getAttribute('aria-selected')==='true','skill names are buttons');
+    skillTabs[1].click();
+    check(skillTabs[1].getAttribute('aria-selected')==='true'&&
+      [...visiblePanels()[0].querySelectorAll('.nbv-skill-card')].filter(p=>!p.hidden).length===1,'skill button selects its details');
+    skillTabs[1].dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowUp',bubbles:true}));
+    check(skillTabs[0].getAttribute('aria-selected')==='true','skill keyboard navigation works');
     tab('Умения').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));
     check(selected()===tab('Пасивно дърво')&&document.activeElement===selected()&&!!visiblePanels()[0].querySelector('.npv'),'keyboard opens tree');
     tab('Показатели').click();
@@ -57,6 +65,8 @@
     check(!!stage,'named stage is available');stage.click();
     check([...wide.querySelectorAll('.nbvar-stages button')].some(b=>b.textContent==='Campaign'&&b.getAttribute('aria-pressed')==='true'),'named stage is selected');
     check(window.NavigatorPassiveView.readWeaponSets(xml.querySelector('Spec:last-child')).length===2,'weapon records parse separately');
+    check(window.NavigatorArt.passiveUrl('Art/2DArt/SkillIcons/passives/BowDamage.png')?.endsWith('/BowDamage.webp'),'tree icon path resolves');
+    check(wide.querySelector('.npv-art-toggle').getAttribute('aria-pressed')==='false','external tree art starts off');
     for(const panel of [wide,narrow])check(panel.scrollWidth<=panel.clientWidth+1,'no horizontal overflow at '+panel.clientWidth);
     result.dataset.status='pass';result.textContent='PASS\n'+checks.join('\n');
   }catch(e){result.dataset.status='fail';result.textContent='FAIL: '+e.message+'\n'+checks.join('\n');}

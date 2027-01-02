@@ -32,6 +32,13 @@ article,#export{background:#141215;border-color:#44272e}
 #msg{color:#ff8992}
 #handoff{margin:0 0 16px;padding:16px;background:#23151a;border:1px solid #70303a;border-radius:10px}
 #handoff[hidden]{display:none}
+.site-nav{gap:7px;border:0;margin:16px 0 20px}
+.site-nav button{display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  border:1px solid #563039;border-radius:9px;background:#191619;padding:9px 14px;color:#d7c6cb;font-weight:600}
+.site-nav button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.site-nav button.on{border-color:#ff737d;background:#3a202a;color:#fff;box-shadow:inset 0 -2px #e34252}
+.site-nav button:focus-visible{outline:2px solid #ff737d;outline-offset:3px}
+@media(max-width:520px){.site-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.site-nav button{padding:9px 6px}}
 </style><link rel="stylesheet" href="build-view.css"><link rel="stylesheet" href="passive-view.css">
 <header><strong><b>✧</b> Poe2Navigator - ДрусаНавигатор</strong><div class="row"><button id="inspect">Преглед на JSON</button><button id="save">Запази JSON</button><button id="open">Импорт на профил</button><input id="file" type="file" accept=".json" hidden></div></header>
 <dialog id="export" style="background:#141215;color:#f2e9eb;width:min(640px,95vw);border:1px solid #57232e;border-radius:12px;padding:24px">
@@ -55,7 +62,11 @@ article,#export{background:#141215;border-color:#44272e}
 </section><div id="msg" role="alert"></div><div class="banner">
 <svg class="art" viewBox="0 0 560 240" aria-hidden="true"><defs><pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="#e57c85" opacity=".14"/></pattern></defs><path fill="url(#grid)" d="M0 0h560v240H0z"/><g stroke="#e88189" fill="none"><circle cx="380" cy="112" r="95" opacity=".5"/><circle cx="380" cy="112" r="82" stroke-dasharray="1 5" stroke-width="5"/><path d="M380 0v225M269 112h222M310 42l140 140M450 42L310 182" opacity=".55"/></g><path fill="#ff5964" d="M380 12l18 82 82 18-82 18-18 82-18-82-82-18 82-18z"/><path fill="#441b25" d="M380 22v90l17-17zm0 90h91l-74 17zm0 0v90l-17-73zm0 0h-91l74-17z"/><path fill="#30151c" d="M0 240l160-69 45 12 86-47 99 57 70-41 32 7 68-48v129z"/><path fill="#1c1015" d="M92 240l171-59 92 38 114-43 24 11 67-36v89z"/></svg>
 <div><small><select id="act" aria-label="Акт"><option value="1">Акт 1</option><option value="2">Акт 2</option></select> /　 АТЛАС НА ГЕРОЯ</small><h1 id="name"></h1><p id="subtitle"></p><div id="total"></div><progress id="bar" aria-label="Прогрес"></progress></div></div>
-<nav><button class="on" id="journal">Журнал</button><button id="hero">Герой и умения</button><button id="exchange">Валути</button><button id="faq">Помощ</button></nav>
+<nav class="site-nav" aria-label="Основна навигация">
+<button type="button" class="on" id="journal" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4h13v16H5zM8 8h7M8 12h7M8 16h5"/></svg>Журнал</button>
+<button type="button" id="hero" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 3-8 8-8s8 3 8 8"/></svg>Герой и умения</button>
+<button type="button" id="exchange" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8h17l-4-4M21 16H4l4 4"/></svg>Валути</button>
+<button type="button" id="faq" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2c-2 1-2 2-2 3m0 3h.01"/></svg>Помощ</button></nav>
 <section id="quests" class="grid"><article><div class="row"><input id="query" type="search" placeholder="Куест или зона" aria-label="Търсене"><select id="filter" aria-label="Филтър"><option>Всички</option><option>Активни</option><option>Завършени</option><option>Неизвестни</option></select></div><div id="list"></div></article><article id="detail"></article></section>
 <section id="market" hidden>
 <article><h2>Обмен на валути</h2>
