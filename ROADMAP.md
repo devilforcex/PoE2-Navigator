@@ -10,6 +10,9 @@ Windows HUD and in-game overlay work is deferred
 by the owner; QA-02/03 remain open, not passed. Cloud sync remains opt-in.
 No paid features are planned.
 
+TREE-06 moves passive-node details into a viewport-bounded floating panel.
+Hover or focus previews a node; selecting it pins the panel for reading.
+
 WEB-17 and TREE-05 improve visual navigation and passive icons. The viewer
 shows skill-group buttons beside their details and uses bounded, opt-in game
 artwork for tree nodes, with local schematic symbols as a fallback.
@@ -31,6 +34,7 @@ Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMO
 
 | ID | Priority | Work | Evidence still needed |
 | --- | --- | --- | --- |
+| TREE-06 | P1 | Show passive details beside the pointer or focused row without scrolling the page. | Verify edge placement, internal scrolling, pinning and Escape in Chrome CI. |
 | WEB-17 | P1 | Make site navigation and skill-group labels clear buttons. | Verify keyboard selection and narrow layouts in Chrome CI. |
 | TREE-05 | P1 | Show passive-node symbols and optional matching game artwork. | Check safe paths, fallback and opt-in behavior; real tree display still depends on the pinned export. |
 | WEB-16 | P1 | Compact build section navigation. | Verify tab selection, keyboard navigation, review shortcuts and narrow layouts in Chrome CI. |

@@ -10,6 +10,13 @@ const fixture=()=>({tree:'Default',nodes:{
   '4':{skill:4,name:'Invalid',x:Infinity,y:4},
   '5':{skill:8,name:'Wrong ID',x:1,y:2}
 }});
+test('floating details flip at the edge and stay within the viewport',()=>{
+  const size={width:320,height:220},vp={left:0,top:0,width:1000,height:700};
+  assert.deepEqual(view.placeFloat({x:100,y:100},size,vp),{x:114,y:88});
+  assert.deepEqual(view.placeFloat({x:950,y:690},size,vp),{x:616,y:472});
+  assert.deepEqual(view.placeFloat({x:2,y:1},size,{left:0,top:0,width:340,height:240}),{x:12,y:8});
+  assert.deepEqual(view.placeFloat({x:60,y:70},size,{left:20,top:30,width:340,height:250}),{x:32,y:52});
+});
 test('parse accepts only matching base-tree IDs and deduplicates links',()=>{
   const graph=view.parseExport(fixture());
   assert.deepEqual([...graph.nodes.keys()],[1,2]);
