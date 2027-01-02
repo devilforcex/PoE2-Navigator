@@ -15,7 +15,7 @@ Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMO
 
 ## Current
 
-| WEB-11a | P1 | Verify optional image loading and item inspection in a real browser. | Check the user's imported build, CDN availability, narrow layouts and disabling images. No account data is needed. |
+| WEB-11a | P1 | Verify optional image loading and item inspection in a real browser. | Production Chrome smoke passed with a synthetic build: skill, support and unique artwork decoded and item inspection opened. The full imported build, Firefox and narrow layouts remain unverified. |
 
 | ID | Priority | Work | Evidence still needed |
 | --- | --- | --- | --- |
