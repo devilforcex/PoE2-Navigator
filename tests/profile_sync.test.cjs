@@ -45,7 +45,7 @@ test('health checks the database without a user identity',async t=>{
     return new Response(JSON.stringify({status:401,body:{error:'unauthorized'}}));
   });
   const res={headers:{},setHeader(k,v){this.headers[k]=v},end(s){this.body=JSON.parse(s)}};
-  await sync({method:'GET',url:'/api/sync?health=1',headers:{host:'drusabot.pro'}},res);
+  await sync({method:'GET',url:'/api/sync',headers:{host:'drusabot.pro'}},res);
   assert.equal(res.statusCode,200);assert.deepEqual(res.body,{ready:true});
   assert.equal(seen.action,'health');assert.equal(seen.steamId,undefined);assert.equal(seen.deviceToken,undefined);
 });
