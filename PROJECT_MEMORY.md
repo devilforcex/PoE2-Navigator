@@ -433,3 +433,7 @@ The Supabase catalog was verified as three RLS-protected rows: 1,842 bases,
 1,387 gems and 507 uniques, at the pinned RePoE revision. It stores metadata
 and paths, not image files. No Mobalytics pages or artwork were mirrored.
 The viewer continues to use the bundled catalog without sending profiles.
+
+Production verification: Vercel served merge 8b1b2b4 at drusabot.pro.
+A synthetic Firefox profile opened and closed the live item drawer at
+390×844, 1366×768 and 1920×1080. No account login or profile upload was used.
