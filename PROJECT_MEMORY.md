@@ -396,3 +396,5 @@ explicit release decision. GitHub visibility is independent of the live
 site. Do not publish game art, private profiles or source exports. Before any
 commercial use or broader distribution, review GGG's current developer and
 IP terms and any asset permissions.
+
+Windows CI [run 53232296116](https://github.com/devilforcex/PoE2-Navigator/actions/runs/53232296116) passed 101 Python tests at both scales and 17 Node tests on the implementation commit. The following commit only records this evidence. No physical game focus or click-through test was performed.
