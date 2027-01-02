@@ -23,7 +23,10 @@ test('selecting gear opens a separate inspector without changing the card grid',
   const all=walk(panel),cards=all.filter(n=>n.className==='nbv-gear-card'),inspector=all.find(n=>n.className==='nbv-item-inspector');
   assert.equal(cards.length,2);assert.equal(inspector.hidden,true);
   cards[0].click();assert.equal(cards[0].attrs['aria-expanded'],'true');assert.equal(inspector.hidden,false);
-  assert.ok(walk(inspector).some(n=>n.textContent==='Rare Crown\nIron Crown\n+10 Life'));
+  assert.ok(walk(inspector).some(n=>n.textContent==='Rare Crown'));
+  assert.ok(walk(inspector).some(n=>n.textContent==='Iron Crown'));
+  assert.ok(walk(inspector).some(n=>n.textContent==='Префикс'));
+  assert.ok(walk(inspector).some(n=>n.textContent==='+10'));
   cards[1].click();assert.equal(cards[0].attrs['aria-expanded'],'false');assert.equal(cards[1].attrs['aria-expanded'],'true');
   cards[1].click();assert.equal(inspector.hidden,true);
 });

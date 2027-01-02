@@ -274,3 +274,21 @@ Vercel Git deployments are enabled for main in web/vercel.json; other branches
 are disabled. A successful production build publishes the web app to the
 configured domain. Windows changes are distributed separately. Making GitHub
 private does not by itself protect the live website.
+
+## Item inspector and display sizes
+
+Select an equipment card to open the read-only item drawer. It separates
+recorded properties, requirements, tagged modifiers, item states and sockets.
+Unknown or conditional lines remain visible without guessing their effects.
+The original PoB text is collapsed by default. Close with the button or Escape;
+focus returns to the selected card. On narrow screens the drawer is a bottom
+sheet. Item values come from the imported snapshot, not live calculations.
+
+The optional browser smoke test uses synthetic data only. Build with
+`cd web && node build.cjs`, then from the repository root run
+`node tests/browser-build-smoke.cjs` with Playwright and its Chromium browser
+available in the project environment. Set `BROWSER=firefox` to test Firefox,
+or `CHROMIUM_PATH` for an existing Chromium executable. The matrix covers
+390×844, 768×1024, 1280×720, 1366×768, 1920×1080, 1920×1200,
+2560×1440, 2560×1600, 3440×1440 and 3840×2160, plus 150% CSS zoom.
+These are synthetic viewport checks, not physical monitor or in-game tests.

@@ -157,7 +157,7 @@ function parseBuild(xml,requested=null){
   if(item.parentElement.tagName==="ItemSet"&&item.parentElement!==items)continue;
   if(!get(item,"id"))continue;
   if(names.has(get(item,"id")))duplicates.add(get(item,"id"));
-  names.set(get(item,"id"),item.textContent.trim().replace(/^Rarity:.*\n/,"").trim());
+  names.set(get(item,"id"),item.textContent.trim());
  }
  for(const slot of items?.querySelectorAll("Slot")||[]){
   const id=get(slot,"itemId"),text=names.get(id),label=get(slot,"name");
