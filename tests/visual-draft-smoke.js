@@ -67,6 +67,29 @@
     check(window.NavigatorPassiveView.readWeaponSets(xml.querySelector('Spec:last-child')).length===2,'weapon records parse separately');
     check(window.NavigatorArt.passiveUrl('Art/2DArt/SkillIcons/passives/BowDamage.png')?.endsWith('/BowDamage.webp'),'tree icon path resolves');
     check(wide.querySelector('.npv-art-toggle').getAttribute('aria-pressed')==='false','external tree art starts off');
+    const tree=document.getElementById('tree-test'),pv=window.NavigatorPassiveView;
+    const graph=pv.parseExport({tree:'Default',nodes:{
+      '1':{skill:1,name:'First passive',x:0,y:0,isNotable:true,stats:Array(16).fill('10% increased Damage with a long description')},
+      '2':{skill:2,name:'Second passive',x:100,y:100,stats:['5% increased Life'],in:['1']}
+    }});
+    pv.mountGraph(tree,graph,[1,2]);
+    const canvas=tree.querySelector('canvas'),rect=canvas.getBoundingClientRect();
+    const camera=pv.fit(graph.bounds,canvas.clientWidth,canvas.clientHeight);
+    const point=pv.project(graph.nodes.get(1),camera,canvas.clientWidth,canvas.clientHeight);
+    canvas.dispatchEvent(new PointerEvent('pointermove',{pointerType:'mouse',clientX:rect.left+point.x,clientY:rect.top+point.y}));
+    const popup=tree.querySelector('.npv-float'),bounds=popup.getBoundingClientRect();
+    check(!popup.hidden&&popup.textContent.includes('First passive'),'hover opens floating details');
+    canvas.dispatchEvent(new PointerEvent('pointermove',{pointerType:'mouse',clientX:rect.left+point.x+2,clientY:rect.top+point.y+2}));
+    check(popup.getBoundingClientRect().left===bounds.left,'preview stays still while reading');
+    check(bounds.left>=0&&bounds.top>=0&&bounds.right<=innerWidth+1&&bounds.bottom<=innerHeight+1,'floating details stay inside viewport');
+    check(getComputedStyle(popup).overflowY==='auto'&&popup.scrollHeight>popup.clientHeight,'long details scroll inside popup');
+    popup.scrollTop=50;popup.dispatchEvent(new Event('scroll',{bubbles:true}));
+    check(popup.scrollTop>0,'popup scroll is retained');
+    const row=tree.querySelector('.npv-node');row.click();
+    check(!popup.hidden&&document.activeElement===popup,'keyboard selection pins and focuses details');
+    document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
+    check(popup.hidden&&document.activeElement===row,'Escape closes and restores focus');
+    tree.remove();
     for(const panel of [wide,narrow])check(panel.scrollWidth<=panel.clientWidth+1,'no horizontal overflow at '+panel.clientWidth);
     result.dataset.status='pass';result.textContent='PASS\n'+checks.join('\n');
   }catch(e){result.dataset.status='fail';result.textContent='FAIL: '+e.message+'\n'+checks.join('\n');}

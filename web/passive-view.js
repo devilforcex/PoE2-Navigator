@@ -27,6 +27,16 @@
   const symbolColours={fire:'#ff9468',cold:'#a5ceff',lightning:'#f6d577',life:'#ff7886',
     mana:'#8db8ff',shield:'#dfc092',bow:'#d7b18b',speed:'#a8dfcd',crit:'#f3b4df',
     minion:'#c8b3ed',chaos:'#c5a6fa',generic:'#cbb7bb'};
+  // Coordinates are viewport-relative, like clientX/clientY and fixed CSS.
+  function placeFloat(anchor,size,viewport,gap=14,margin=8){
+    const left=viewport.left||0,top=viewport.top||0,right=left+viewport.width,bottom=top+viewport.height;
+    const clamp=(v,min,max)=>Math.max(min,Math.min(v,Math.max(min,max)));
+    const onRight=anchor.x+gap,onLeft=anchor.x-gap-size.width;
+    const x=onRight+size.width<=right-margin?onRight:
+      onLeft>=left+margin?onLeft:clamp(onRight,left+margin,right-margin-size.width);
+    return {x:clamp(x,left+margin,right-margin-size.width),
+      y:clamp(anchor.y-12,top+margin,bottom-margin-size.height)};
+  }
   function nodeSymbol(node){
     const s=[node?.name,...(node?.stats||[])].join(' ').toLowerCase();
     for(const [key,re] of [['lightning',/lightning|shock/],['fire',/fire|ignite|burn/],
@@ -155,7 +165,7 @@
     const unique = [...new Set((Array.isArray(ids) ? ids : []).filter(validId).map(Number))];
     return {shown:unique.filter(id=>graph.nodes.has(id)), missing:unique.filter(id=>!graph.nodes.has(id))};
   }
-  let cached = null;
+  let cached = null,floatSequence=0;
   function render(panel, passive) {
     const doc=panel.ownerDocument;
     function el(parent, tag, cls, value) {
@@ -226,7 +236,14 @@
     load.addEventListener('click',()=>run(null));
     file.addEventListener('change',()=>{const f=file.files?.[0];if(f){if(f.size>LIMIT){status.textContent='Файлът надхвърля 8 MiB.';file.value='';}else run(f);}});
     if(cached) {loadedGraph=cached;mountGraph(body,cached,activeNodes);status.textContent='Използва се провереният файл от тази сесия.';}
-    function mountGraph(target,graph,ids) {
+  }
+  function mountGraph(target,graph,ids) {
+      const doc=target.ownerDocument;
+      const artState=()=>Boolean(root.NavigatorBuildView?.artworkEnabled());
+      function el(parent,tag,cls,value){
+        const n=doc.createElement(tag);if(cls)n.className=cls;
+        if(value!==undefined)n.textContent=String(value);parent.append(n);return n;
+      }
       const {shown,missing}=reconcile(ids,graph), chosen=new Set(shown);
       if(missing.length)el(target,'p','npv-muted',missing.length+' възела не са в основното дърво (възможно ascendancy или различен пач).');
       const controls=el(target,'div','npv-actions'), plus=el(controls,'button','','+'), minus=el(controls,'button','','−'), reset=el(controls,'button','','Цялото дърво');
@@ -242,12 +259,113 @@
       list.setAttribute('aria-label','Взети пасиви');
       const canvas=el(layout,'canvas','npv-canvas');canvas.tabIndex=0;
       canvas.setAttribute('role','img');canvas.setAttribute('aria-label','Схема на пасивното дърво. Използвай списъка за достъпен избор на възли.');
-      const detail=el(target,'div','npv-detail','Избери пасив, за да видиш запазените му свойства.');
-      detail.setAttribute('aria-live','polite');
+      const popup=el(target,'div','npv-float');popup.id='npv-float-'+(++floatSequence);
+      popup.hidden=true;popup.tabIndex=0;popup.setAttribute('role','dialog');
+      popup.setAttribute('aria-modal','false');popup.setAttribute('aria-label','Информация за пасива');
+      const popupHead=el(popup,'div','npv-float-head');
+      const pinButton=el(popupHead,'button','','Задръж');pinButton.type='button';
+      const closeButton=el(popupHead,'button','','Затвори');closeButton.type='button';
+      const detail=el(popup,'div','npv-detail');
       const ctx=canvas.getContext('2d');
-      if(!ctx){detail.textContent='Canvas не е достъпен.';return;}
+      if(!ctx){popup.hidden=true;el(target,'p','npv-muted','Canvas не е достъпен.');return;}
       let width=1,height=1,camera=fit(graph.bounds,1,1),hover=null,selected=null,drag=null,frame=0,autoFit=true;
       const rows=new Map();
+      let shownId=null,pinnedId=null,floatAnchor=null,floatOwner=null,hideTimer=null,returnFocus=null;
+      function viewport(){
+        const v=root.visualViewport;
+        return {left:v?.offsetLeft||0,top:v?.offsetTop||0,
+          width:v?.width||doc.documentElement.clientWidth,height:v?.height||doc.documentElement.clientHeight};
+      }
+      function anchorPoint(anchor){
+        if(!anchor)return null;
+        if(anchor.type==='point')return {x:anchor.x,y:anchor.y};
+        const element=anchor.type==='node'?canvas:anchor.element;
+        if(!element?.isConnected)return null;
+        const r=element.getBoundingClientRect();
+        if(anchor.type==='element'&&list.contains(element)){
+          const bounds=list.getBoundingClientRect();
+          if(r.bottom<bounds.top||r.top>bounds.bottom)return null;
+        }
+        if(anchor.type==='node'){
+          const n=graph.nodes.get(anchor.id);if(!n)return null;
+          const p=project(n,camera,width,height);return {x:r.left+p.x,y:r.top+p.y};
+        }
+        return {x:r.right,y:r.top+Math.min(r.height/2,24)};
+      }
+      function positionFloat(){
+        if(popup.hidden)return;
+        const a=anchorPoint(floatAnchor);if(!a)return;
+        const v=viewport();
+        popup.style.maxWidth=Math.max(1,v.width-16)+'px';
+        popup.style.maxHeight=Math.max(1,Math.min(420,v.height-16))+'px';
+        const r=popup.getBoundingClientRect(),p=placeFloat(a,{width:r.width,height:r.height},v);
+        popup.style.left=p.x+'px';popup.style.top=p.y+'px';
+      }
+      function headingToFloat(x,y){
+        if(popup.hidden||!floatAnchor)return false;
+        const a=anchorPoint(floatAnchor),r=popup.getBoundingClientRect();if(!a)return false;
+        const edge=r.left>a.x?r.left:r.right;
+        return x>=Math.min(a.x,edge)-2&&x<=Math.max(a.x,edge)+2&&y>=r.top-4&&y<=r.bottom+4;
+      }
+      function cancelHide(){if(hideTimer!==null){clearTimeout(hideTimer);hideTimer=null;}}
+      function clearOwner(owner){
+        if(!owner)return;
+        owner.removeAttribute('aria-describedby');
+        if(owner.tagName==='BUTTON')owner.setAttribute('aria-expanded','false');
+      }
+      function hideFloat(restore=false){
+        cancelHide();clearOwner(floatOwner);
+        popup.hidden=true;shownId=null;pinnedId=null;floatAnchor=null;floatOwner=null;
+        if(restore&&returnFocus?.isConnected){
+          returnFocus.focus({preventScroll:true});
+          clearOwner(floatOwner);popup.hidden=true;shownId=null;floatAnchor=null;floatOwner=null;
+        }
+        returnFocus=null;
+        highlight(selected);
+      }
+      function hideSoon(){
+        cancelHide();if(pinnedId!==null)return;
+        hideTimer=setTimeout(()=>{
+          hideTimer=null;
+          if(popup.contains(doc.activeElement)||floatAnchor?.type==='element'&&floatAnchor.element===doc.activeElement)return;
+          hideFloat();
+        },350);
+      }
+      function showFloat(id,anchor,owner,force=false){
+        if(id==null||!graph.nodes.has(id)){hideSoon();return;}
+        if(pinnedId!==null&&!force)return;
+        // Keep the preview stationary while the pointer moves within a node.
+        // This lets the user enter and scroll the panel instead of chasing it.
+        if(!force&&!popup.hidden&&popup.contains(doc.activeElement))return;
+        if(!force&&shownId===id&&anchor?.type==='point'&&floatAnchor?.type==='point'){cancelHide();return;}
+        cancelHide();
+        if(floatOwner!==owner)clearOwner(floatOwner);
+        floatAnchor=anchor;floatOwner=owner;
+        if(owner){owner.setAttribute('aria-describedby',popup.id);
+          if(owner.tagName==='BUTTON')owner.setAttribute('aria-expanded','true');}
+        if(shownId!==id){
+          shownId=id;const n=graph.nodes.get(id);detail.replaceChildren();
+          el(detail,'strong','',n.name+' · #'+id);
+          for(const s of n.stats)el(detail,'p','',s);
+          if(!chosen.has(id))el(detail,'p','npv-muted','Не е взет в избрания комплект.');
+          popup.scrollTop=0;
+        }
+        popup.hidden=false;pinButton.textContent=pinnedId===id?'Задържано':'Задръж';
+        pinButton.disabled=pinnedId===id;positionFloat();
+      }
+      function pinFloat(id,anchor,owner,keyboard=false){
+        if(id==null)return;
+        pinnedId=id;selected=id;returnFocus=owner;
+        for(const [key,row] of rows)row.setAttribute('aria-pressed',String(key===id));
+        showFloat(id,anchor,owner,true);highlight(id);
+        if(keyboard||doc.activeElement===pinButton)popup.focus({preventScroll:true});
+      }
+      popup.addEventListener('pointerenter',cancelHide);
+      popup.addEventListener('pointerleave',hideSoon);
+      popup.addEventListener('focusin',cancelHide);
+      popup.addEventListener('focusout',hideSoon);
+      pinButton.addEventListener('click',()=>{if(shownId!==null)pinFloat(shownId,floatAnchor,floatOwner);});
+      closeButton.addEventListener('click',()=>hideFloat(true));
       const imageCache=new Map(),paths=new Map();let pendingImages=0,wasArt=false;
       if(root.Path2D)for(const [key,path] of Object.entries(symbols))paths.set(key,new root.Path2D(path));
       function badge(parent,node){
@@ -272,12 +390,6 @@
         img.onload=()=>finish('ready');img.onerror=()=>finish('failed');img.src=url;
         return null;
       }
-      function describe(id) {
-        const n=graph.nodes.get(id);if(!n)return;
-        detail.replaceChildren();el(detail,'strong','',n.name+' · #'+id);
-        for(const s of n.stats)el(detail,'p','',s);
-        if(!chosen.has(id))el(detail,'p','npv-muted','Не е взет в избрания комплект.');
-      }
       function reveal(id){
         const r=rows.get(id);
         if(r&&!r.hidden)list.scrollTop=r.offsetTop-list.clientHeight/2;
@@ -288,14 +400,7 @@
         hover=id;
         if(rows.has(id))rows.get(id).classList.add('npv-hot');
         if(scroll)reveal(id);
-        if(id!=null)describe(id);else if(selected!=null)describe(selected);
-        else detail.textContent='Избери пасив, за да видиш свойствата му.';
         schedule();
-      }
-      function select(id,scroll=false) {
-        if(id==null)return;selected=id;
-        for(const [key,row] of rows)row.setAttribute('aria-pressed',String(key===id));
-        describe(id);highlight(id,scroll);if(scroll)reveal(id);
       }
       function filterRows(){
         let visible=0;
@@ -313,13 +418,19 @@
       for(const n of sorted) {
         const row=el(list,'button','npv-node');row.type='button';row.setAttribute('aria-pressed','false');rows.set(n.id,row);
         badge(row,n);el(row,'span','npv-node-label',n.name+' · '+n.id);
-        row.addEventListener('pointerenter',()=>highlight(n.id));
-        row.addEventListener('pointerleave',()=>highlight(selected));
-        row.addEventListener('focus',()=>highlight(n.id));
-        row.addEventListener('blur',()=>highlight(selected));
-        row.addEventListener('click',()=>{select(n.id);autoFit=false;camera.x=n.x;camera.y=n.y;camera.scale=Math.max(camera.scale,fit(graph.bounds,width,height).scale*5);schedule();});
+        row.setAttribute('aria-controls',popup.id);row.setAttribute('aria-expanded','false');
+        row.setAttribute('aria-label',[n.name+' · '+n.id,...n.stats].join('. '));
+        const anchor={type:'element',element:row};
+        row.addEventListener('pointerenter',()=>{highlight(n.id);showFloat(n.id,anchor,row);});
+        row.addEventListener('pointerleave',hideSoon);
+        row.addEventListener('focus',()=>{highlight(n.id);showFloat(n.id,anchor,row);});
+        row.addEventListener('blur',hideSoon);
+        row.addEventListener('click',e=>{
+          pinFloat(n.id,anchor,row,e.detail===0);autoFit=false;camera.x=n.x;camera.y=n.y;
+          camera.scale=Math.max(camera.scale,fit(graph.bounds,width,height).scale*5);schedule();
+        });
       }
-      function schedule(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;draw();});}
+      function schedule(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;draw();if(pinnedId!==null&&floatAnchor?.type==='node')positionFloat();});}
       function draw() {
         const dpr=globalThis.devicePixelRatio||1;
         ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);
@@ -371,6 +482,7 @@
           ctx.strokeStyle='#fff0ce';ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x,p.y,7,0,Math.PI*2);ctx.stroke();}
       }
       function resize(first=false) {
+        if(!canvas.getClientRects().length){hideFloat();return;}
         const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight),dpr=globalThis.devicePixelRatio||1;
         if(w===width&&h===height)return;
         width=w;height=h;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
@@ -380,18 +492,29 @@
       plus.addEventListener('click',()=>zoom(1.5));minus.addEventListener('click',()=>zoom(1/1.5));
       reset.addEventListener('click',()=>{autoFit=true;camera=fit(graph.bounds,width,height);schedule();});
       function point(e){const r=canvas.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};}
-      canvas.addEventListener('pointerdown',e=>{if(e.button!==0)return;canvas.focus({preventScroll:true});const p=point(e);drag={id:e.pointerId,x:p.x,y:p.y,cx:camera.x,cy:camera.y,moved:false};canvas.setPointerCapture(e.pointerId);});
+      canvas.addEventListener('pointerdown',e=>{
+        if(e.button!==0)return;canvas.focus({preventScroll:true});const p=point(e);
+        drag={id:e.pointerId,x:p.x,y:p.y,cx:camera.x,cy:camera.y,moved:false};canvas.setPointerCapture(e.pointerId);
+      });
       canvas.addEventListener('pointermove',e=>{const p=point(e);
-        if(drag&&drag.id===e.pointerId){const dx=p.x-drag.x,dy=p.y-drag.y;if(Math.abs(dx)+Math.abs(dy)>4)drag.moved=true;
-          if(drag.moved){autoFit=false;camera.x=drag.cx-dx/camera.scale;camera.y=drag.cy-dy/camera.scale;schedule();}return;}
-        highlight(hitTest(graph.nodes,camera,width,height,p.x,p.y,8),true);
+        if(drag&&drag.id===e.pointerId){
+          const dx=p.x-drag.x,dy=p.y-drag.y;if(Math.abs(dx)+Math.abs(dy)>4)drag.moved=true;
+          if(drag.moved){autoFit=false;camera.x=drag.cx-dx/camera.scale;camera.y=drag.cy-dy/camera.scale;
+            if(pinnedId===null)hideFloat();schedule();}return;
+        }
+        if(e.pointerType==='touch')return;
+        if(headingToFloat(e.clientX,e.clientY))return;
+        const id=hitTest(graph.nodes,camera,width,height,p.x,p.y,12);
+        highlight(id,pinnedId===null);
+        if(id===null)hideSoon();else showFloat(id,{type:'point',x:e.clientX,y:e.clientY},canvas);
       });
       canvas.addEventListener('pointerup',e=>{if(!drag||drag.id!==e.pointerId)return;const p=point(e);
-        if(!drag.moved){const id=hitTest(graph.nodes,camera,width,height,p.x,p.y,8);if(id!=null)select(id,true);}
+        if(!drag.moved){const id=hitTest(graph.nodes,camera,width,height,p.x,p.y,12);
+          if(id!=null)pinFloat(id,{type:'node',id},canvas);}
         drag=null;
       });
-      canvas.addEventListener('pointercancel',()=>{drag=null;highlight(selected);});
-      canvas.addEventListener('pointerleave',()=>{if(!drag)highlight(selected);});
+      canvas.addEventListener('pointercancel',()=>{drag=null;hideSoon();});
+      canvas.addEventListener('pointerleave',()=>{if(!drag)hideSoon();});
       canvas.addEventListener('wheel',e=>{if(doc.activeElement!==canvas||e.ctrlKey)return;e.preventDefault();zoom(e.deltaY<0?1.18:1/1.18);},{passive:false});
       canvas.addEventListener('keydown',e=>{let handled=true;
         if(e.key==='+'||e.key==='=')zoom(1.5);else if(e.key==='-')zoom(1/1.5);
@@ -399,12 +522,41 @@
         else if(e.key==='ArrowUp')camera.y-=40/camera.scale;else if(e.key==='ArrowDown')camera.y+=40/camera.scale;else handled=false;
         if(handled){autoFit=false;e.preventDefault();schedule();}
       });
+      // The panel is fixed to the viewport, so it never changes the tree's layout.
+      // Keep it open while the pointer or keyboard is inside, and remove global
+      // listeners when the build or weapon-set view is replaced.
+      const life=new AbortController(),signal=life.signal;
+      function reposition(e){
+        if(e?.target?.nodeType&&popup.contains(e.target))return;
+        if(!popup.hidden)positionFloat();
+      }
+      doc.addEventListener('scroll',reposition,{capture:true,passive:true,signal});
+      root.addEventListener('resize',reposition,{signal});
+      root.visualViewport?.addEventListener('resize',reposition,{signal});
+      root.visualViewport?.addEventListener('scroll',reposition,{signal});
+      doc.addEventListener('keydown',e=>{
+        if(e.key==='Escape'&&!popup.hidden){e.preventDefault();hideFloat(popup.contains(doc.activeElement));}
+      },{signal});
+      doc.addEventListener('pointerdown',e=>{
+        if(!popup.hidden&&!popup.contains(e.target)&&!canvas.contains(e.target)&&!list.contains(e.target))hideFloat();
+      },{capture:true,signal});
+      const redrawArt=()=>schedule();
+      root.addEventListener('navigator-art-preference',redrawArt,{signal});
+      let removalObserver=null,resizeObserver=null;
+      function dispose(){
+        cancelHide();life.abort();removalObserver?.disconnect();resizeObserver?.disconnect();
+        if(frame)cancelAnimationFrame(frame);
+      }
+      if(typeof MutationObserver!=='undefined'){
+        removalObserver=new MutationObserver(()=>{if(!canvas.isConnected)dispose();});
+        removalObserver.observe(doc.documentElement,{childList:true,subtree:true});
+      }
       resize(true);
-      const redrawArt=()=>{if(!canvas.isConnected){root.removeEventListener?.('navigator-art-preference',redrawArt);return;}schedule();};
-      root.addEventListener?.('navigator-art-preference',redrawArt);
-      if(typeof ResizeObserver!=='undefined'){const observer=new ResizeObserver(()=>{if(!canvas.isConnected){observer.disconnect();return;}resize(false);});observer.observe(canvas);}
-    }
+      if(typeof ResizeObserver!=='undefined'){
+        resizeObserver=new ResizeObserver(()=>{if(!canvas.isConnected){dispose();return;}resize(false);});
+        resizeObserver.observe(canvas);
+      }
   }
-  const api={PIN,LIMIT,cleanText,nodeSymbol,readWeaponSets,matchesNode,parseExport,gitBlobSha,verifiedExport,fetchExport,project,fit,hitTest,reconcile,render};
+  const api={PIN,LIMIT,cleanText,placeFloat,mountGraph,nodeSymbol,readWeaponSets,matchesNode,parseExport,gitBlobSha,verifiedExport,fetchExport,project,fit,hitTest,reconcile,render};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.NavigatorPassiveView=api;
 })(typeof window!=='undefined'?window:globalThis);

@@ -478,3 +478,12 @@ validated skill-icon paths in the verified tree export and the existing
 Poe2DB image opt-in. No game files or account data are read. Only a bounded
 number of visible images is requested at a time; missing images fall back.
 Sample public CDN HEAD responses were WebP; the browser smoke is run in CI.
+
+## TREE-06: floating passive details
+
+The tree no longer places node details below the canvas. A viewport-bounded
+panel previews the hovered or focused node, can be pinned, and scrolls
+internally when its text is long. Escape and Close restore keyboard focus
+when the panel was focused. The panel flips at the viewport edge and
+repositions on resize and page scroll. Synthetic Node and Chrome checks
+cover placement, hover, internal scrolling, pinning and dismissal.

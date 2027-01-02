@@ -323,3 +323,8 @@ by default. Choose **Покажи игровите икони** in the tree to o
 Poe2DB artwork; the same setting also controls item and skill images. The CDN
 sees requested image paths and the visitor's IP, not the profile. Missing art
 falls back to the schematic symbol.
+
+In the passive tree, hover or focus a node to preview its details beside the
+pointer or list. Click the node or **Задръж** to keep the panel open. Scroll
+inside the panel for longer descriptions; press Escape or **Затвори** to
+dismiss it. The panel stays within the viewport.
