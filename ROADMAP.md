@@ -2,7 +2,7 @@
 
 ## Resume here
 
-**Current priority: QA-03 / QA-02.** Validate the new HUD control bar on Windows in the game. The visual build preview and linked tree have automated coverage, not live acceptance. The visual build is deployed to drusabot.pro; keep native HUD checks separate. Validate the new black/red HUD and interactive F10 panel in a real windowed/borderless game session. Cloud profile sync is opt-in; real Steam login and cross-device acceptance remain SYNC-02. The earlier NAV-01/02 and release gates still require live checks; No paid features are planned. Visual build navigation and bidirectional highlighting are implemented under WEB-07/08 and TREE-02; historical versions and authored guidance remain planned.
+**Current priorities: WEB-12a / QA-03 / QA-02.** Verify the structured item drawer on production after merging. Validate the new HUD control bar on Windows in the game. The visual build preview and linked tree have automated coverage, not live acceptance. The visual build is deployed to drusabot.pro; keep native HUD checks separate. Validate the new black/red HUD and interactive F10 panel in a real windowed/borderless game session. Cloud profile sync is opt-in; real Steam login and cross-device acceptance remain SYNC-02. The earlier NAV-01/02 and release gates still require live checks; No paid features are planned. Visual build navigation and bidirectional highlighting are implemented under WEB-07/08 and TREE-02; historical versions and authored guidance remain planned.
 
 Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMORY.md](PROJECT_MEMORY.md) and usage in [README.md](README.md). The main branch is the installation source. Integration does not imply live acceptance.
 
@@ -15,7 +15,8 @@ Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMO
 
 ## Current
 
-| WEB-11a | P1 | Verify optional image loading and item inspection in a real browser. | Production Chrome smoke passed with a synthetic build: skill, support and unique artwork decoded and item inspection opened. The full imported build, Firefox and narrow layouts remain unverified. |
+| WEB-11a | P1 | Verify optional image loading and item inspection in a real browser. | Production Chrome smoke passed with a synthetic build; the owner confirmed icons in Firefox. A full imported build remains unverified. |
+| WEB-12a | P1 | Verify the structured item drawer on production. | After merge, check deployed assets and open the drawer using a synthetic build. |
 
 | ID | Priority | Work | Evidence still needed |
 | --- | --- | --- | --- |
@@ -65,6 +66,8 @@ Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMO
 | PERF-01 | P2 | Compare preparation, OCR, capture and UI latency on identical fixtures before and after performance changes. Measure median, p95, misses and wrong bearings. Check responsiveness during slow OCR and log rotation. |
 
 ## Done
+
+| WEB-12 | Structured item drawer and responsive layout | 26 Node tests and web build passed. Synthetic Firefox checks passed ten viewport sizes and 150% CSS zoom. Hosted reference metadata is RLS-protected; no image files are mirrored. |
 
 | WEB-11 | Optional skill and equipment artwork, stable item cards and a separate inspector | 22 Node tests and the web build passed; pinned catalog regeneration matched. Browser acceptance remains WEB-11a. |
 

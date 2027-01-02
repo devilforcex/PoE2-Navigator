@@ -18,7 +18,7 @@ test('external artwork loads only after opt-in and can be disabled',async()=>{
   const calls=[],storage=new Map(),win={localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},
     fetch:async(url,opts)=>{calls.push([url,opts]);return {ok:true,json:async()=>catalog};}};
   const ctx=vm.createContext({window:win,globalThis:win});
-  for(const file of ['art-catalog.js','build-view.js'])vm.runInContext(fs.readFileSync(path.join(dir,file),'utf8'),ctx);
+  for(const file of ['art-catalog.js','item-detail.js','build-view.js'])vm.runInContext(fs.readFileSync(path.join(dir,file),'utf8'),ctx);
   const panel=doc.createElement('div');
   win.NavigatorBuildView.render(panel,{skillGroups:[{gems:[{name:'Lightning Arrow'}]}],gear:[['Weapon 1','The Flame of Hope\nTribal Bow',[]]]});
   const toggle=walk(panel).find(n=>n.className==='nbv-art-toggle');

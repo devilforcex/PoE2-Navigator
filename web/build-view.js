@@ -3,6 +3,7 @@
   'use strict';
   const statsMeta={Life:['Живот','heart'],Mana:['Мана','drop'],EnergyShield:['Енергиен щит','shield'],Armour:['Броня','shield'],Evasion:['Укриване','wind'],Spirit:['Дух','spark'],SpiritUnreserved:['Свободен дух','spark'],FireResist:['Огън','flame'],ColdResist:['Студ','snow'],LightningResist:['Мълния','bolt'],ChaosResist:['Хаос','spark'],HitChance:['Точност','target'],Str:['Сила','diamond'],Dex:['Ловкост','diamond'],Int:['Интелект','diamond']};
   const paths={heart:'M12 20 4 12C-1 6 7 1 12 7c5-6 13-1 8 5Z',drop:'M12 2C8 8 5 12 5 15a7 7 0 0 0 14 0c0-3-3-7-7-13Z',shield:'M12 3 21 6v7c0 4-5 7-9 9-4-2-9-5-9-9V6Z',wind:'M3 8h13a4 4 0 1 0-4-4M3 13h17a3 3 0 1 1-3 3M3 18h8',spark:'M12 2 15 9 22 12 15 15 12 22 9 15 2 12 9 9Z',flame:'M12 2c-1 7 7 8 7 13a7 7 0 1 1-14 0c0-4 3-6 4-9 0 4 3 6 3 6 3-3 0-7 0-10Z',snow:'M12 2v20M3 7l18 10M3 17 21 7M8 4l4 4 4-4M8 20l4-4 4 4',bolt:'M14 2 4 14h7l-1 8 10-13h-7Z',target:'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M8 12a4 4 0 1 0 8 0 4 4 0 1 0-8 0',diamond:'M12 2 22 12 12 22 2 12Z',weapon:'M4 20 18 6M13 5l6-3 3 3-3 6M8 13l4 4M3 21l3-3',helm:'M4 13V9a8 8 0 0 1 16 0v9h-5v-6H9v6H4Z',body:'M8 4 3 7l2 5 3-1v9h8v-9l3 1 2-5-5-3-4 3Z',glove:'M7 12V5h2v7h2V3h2v9h2V5h2v8l2-3 2 2-5 9H8l-5-8 2-2Z',boot:'M7 3h7v10l6 3v5H4v-7l3-3Z',ring:'M12 7a7 7 0 1 0 0 14 7 7 0 1 0 0-14M8 7l4-5 4 5',belt:'M3 8h18v8H3ZM9 8v8m6-8v8m-6-4h6',gem:'M4 8 8 3h8l4 5-8 13Z M4 8h16M8 3l4 18 4-18',jewel:'M12 2 21 8v8l-9 6-9-6V8Z M12 2v20M3 8l9 5 9-5'};
+  const itemDetail=typeof module!=='undefined'&&module.exports?require('./item-detail.js'):root.NavigatorItemDetail;
   const text=v=>typeof v==='string'?v:String(v??'');
   const iconKey=v=>text(v).normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
   const localIcons=new Map();
@@ -132,31 +133,103 @@
     if(!skills.length)el(sk,'p','nbv-muted','Няма запазени групи умения.');else{const grid=el(sk,'div','nbv-skill-grid');for(const [i,gems] of skills.entries()){const card=el(grid,'div','nbv-skill-card');el(card,'h4','','Група '+(i+1));const gemList=el(card,'ul','nbv-gems');for(const [j,g] of gems.entries()){const row=el(gemList,'li',j===0?'nbv-gem nbv-gem-first':'nbv-gem');icon(row,'gem',g.name,'gem');const label=el(row,'div','');el(label,'strong','',g.name);el(label,'span','',g.level!=null&&g.level!==''?'Ниво '+g.level:'Нивото не е записано');}}}
     const eq=section('equipment','Екипировка и сокети','Избери предмет, за да видиш свойствата и руните му.');
     const items=gear.filter(Array.isArray).map((item,i)=>({slot:text(item[0]),raw:text(item[1]),runes:item[2],i}))
-      .sort((a,b)=>slotRank(a.slot)-slotRank(b.slot)||a.i-b.i);
+      .sort((a,b)=>slotRank(a.slot)-slotRank(b.slot)||a.i-b.i)
+      .map(item=>({...item,detail:itemDetail.parseItem(item.raw,item.runes)}));
     if(!items.length)el(eq,'p','nbv-muted','Няма запазена екипировка.');
     else{
-      const grid=el(eq,'div','nbv-gear-grid'),inspector=el(eq,'section','nbv-item-inspector');
-      inspector.id='nbv-item-inspector';inspector.hidden=true;inspector.setAttribute('aria-live','polite');
-      const buttons=[];let selected=-1;
+      const grid=el(eq,'div','nbv-gear-grid'),inspector=el(eq,'dialog','nbv-item-inspector');
+      inspector.id='nbv-item-inspector';inspector.hidden=true;
+      inspector.setAttribute('aria-labelledby','nbv-item-title');
+      const buttons=[];let selected=-1,detailBinding=null;
+      function clearDetailIcon(){
+        if(detailBinding){const i=drawn.indexOf(detailBinding);if(i>=0)drawn.splice(i,1);detailBinding=null;}
+      }
+      function dismiss(){
+        if(selected<0)return;
+        const previous=selected;selected=-1;
+        buttons[previous]?.setAttribute('aria-expanded','false');
+        if(typeof inspector.close==='function'&&inspector.open)inspector.close();
+        else inspector.removeAttribute?.('open');
+        inspector.hidden=true;clearDetailIcon();inspector.replaceChildren();buttons[previous]?.focus();
+      }
+      inspector.addEventListener('cancel',e=>{e.preventDefault();dismiss();});
+      inspector.addEventListener('close',()=>{if(!inspector.open&&selected>=0)dismiss();});
+      function numeric(parent,value){
+        // Keep the entire imported wording, highlighting numbers without interpreting them.
+        for(const part of text(value).split(/([+-]?\d+(?:\.\d+)?%?)/g)){
+          if(part)el(parent,'span',/^[+-]?\d/.test(part)?'nbv-number':'nbv-inline',part);
+        }
+      }
+      function block(parent,title,cls=''){
+        const s=el(parent,'section','nbv-item-section '+cls);el(s,'h4','',title);return s;
+      }
+      function rows(parent,title,entries){
+        if(!entries.length)return;
+        const section=block(parent,title),list=el(section,'ul','nbv-item-list');
+        for(const row of entries){
+          const li=el(list,'li','nbv-value-row');el(li,'span','nbv-value-label',row.label);
+          const val=el(li,'strong','nbv-value');numeric(val,row.value);
+        }
+      }
+      function modRows(parent,title,entries){
+        if(!entries.length)return;
+        const section=block(parent,title),list=el(section,'ul','nbv-item-list');
+        for(const row of entries){
+          const li=el(list,'li','nbv-mod-row');const body=el(li,'div','nbv-mod-text');numeric(body,row.text);
+          const labels=[...row.flags,...row.conditions];
+          if(labels.length){const tags=el(li,'div','nbv-mod-tags');for(const label of labels)el(tags,'span','nbv-mod-tag',label);}
+        }
+      }
       function choose(index){
-        selected=selected===index?-1:index;
-        for(let i=0;i<buttons.length;i++)buttons[i].setAttribute('aria-expanded',String(i===selected));
-        inspector.replaceChildren();inspector.hidden=selected<0;if(selected<0)return;
-        const item=items[selected],lines=item.raw.split('\n');
-        el(inspector,'h4','',item.slot||'Слот');el(inspector,'strong','',lines[0]||'Без име');
-        el(inspector,'p','nbv-item-text',itemDisplay(item.raw)||'Няма запазени свойства.');
-        el(inspector,'p','nbv-rune-text',runeText(item.runes));
-        const original=el(inspector,'details','nbv-raw-item');el(original,'summary','','Оригинален PoB текст');
-        el(original,'p','nbv-item-text',item.raw);
-        const close=el(inspector,'button','nbv-item-close','Затвори');close.type='button';
-        close.addEventListener('click',()=>{const prev=selected;choose(prev);buttons[prev]?.focus();});
-        inspector.scrollIntoView?.({block:'nearest'});
+        if(selected===index){dismiss();return;}
+        if(selected>=0)buttons[selected]?.setAttribute('aria-expanded','false');
+        selected=index;buttons[index].setAttribute('aria-expanded','true');
+        clearDetailIcon();inspector.replaceChildren();inspector.hidden=false;
+        const item=items[index],d=item.detail;
+        inspector.dataset.rarity=d.rarity.toLowerCase()||'unknown';
+        const top=el(inspector,'div','nbv-item-top');
+        const artBox=el(top,'div','nbv-item-art');
+        detailBinding=icon(artBox,slotGlyph(item.slot),d.name,'item',d.base);
+        const heading=el(top,'div','nbv-item-heading');
+        el(heading,'span','nbv-slot-label',item.slot||'Слот');
+        const title=el(heading,'h3','nbv-item-title',d.name||'Без име');title.id='nbv-item-title';
+        if(d.base)el(heading,'p','nbv-item-base',d.base);
+        if(d.rarityLabel)el(heading,'span','nbv-rarity',d.rarityLabel);
+        const close=el(top,'button','nbv-item-close','Затвори');close.type='button';
+        close.addEventListener('click',dismiss);
+        const body=el(inspector,'div','nbv-item-body');
+        rows(body,'Свойства',d.properties);rows(body,'Изисквания',d.requirements);
+        for(const [key,label] of [['implicit','Вградени модификатори'],['rune','Рунически бонуси'],
+          ['enchant','Подобрения'],['explicit','Модификатори'],['other','Други модификатори']])
+          modRows(body,label,d.modifiers[key]);
+        if(d.implicitCount!==null)el(body,'p','nbv-item-hint','PoB посочва '+d.implicitCount+' вградени модификатора. Нетагнатите редове не се класифицират автоматично.');
+        if(d.other.length){const s=block(body,'Други редове');const list=el(s,'ul','nbv-item-list');
+          for(const line of d.other)el(list,'li','nbv-other-line',line);}
+        if(d.flags.length){const s=block(body,'Състояние');for(const flag of d.flags)el(s,'span','nbv-state',flag);}
+        const sockets=block(body,'Сокети и руни');
+        if(!d.sockets.slots.length)el(sockets,'p','nbv-item-hint',d.sockets.state==='missing'?'Няма записани сокети.':'Заетостта на сокетите е неизвестна.');
+        else{
+          const socketGrid=el(sockets,'div','nbv-socket-grid');
+          for(const [i,socket] of d.sockets.slots.entries()){
+            const card=el(socketGrid,'div','nbv-socket');card.dataset.state=socket.name===null?'unknown':socket.name?'filled':'empty';
+            glyph(card,'diamond');const label=el(card,'div','nbv-socket-label');
+            el(label,'strong','','Сокет '+(i+1)+(socket.type==='J'?' · Jewel':''));
+            el(label,'span','',socket.name===null?'Неизвестна заетост':socket.name||'Свободен');
+          }
+        }
+        const original=el(body,'details','nbv-raw-item');el(original,'summary','','Оригинален PoB текст');
+        el(original,'pre','nbv-item-text',d.original.slice(0,65536));
+        if(d.truncated)el(original,'p','nbv-item-hint','Прегледът е ограничен до 65 536 знака.');
+        if(typeof inspector.showModal==='function'&&!inspector.open)inspector.showModal();
+        else if(typeof inspector.showModal!=='function')inspector.setAttribute('open','');
+        close.focus();
       }
       for(const [i,item] of items.entries()){
-        const lines=item.raw.split('\n'),name=lines[0]||'Без име';
+        const d=item.detail,name=d.name||'Без име';
         const card=el(grid,'button','nbv-gear-card');card.type='button';buttons.push(card);
+        card.dataset.rarity=d.rarity.toLowerCase()||'unknown';
         card.setAttribute('aria-controls','nbv-item-inspector');card.setAttribute('aria-expanded','false');
-        const binding=icon(card,slotGlyph(item.slot),name,'item',lines[1]||'');
+        const binding=icon(card,slotGlyph(item.slot),name,'item',d.base);
         el(card,'span','nbv-slot-label',item.slot||'Слот');el(card,'strong','',name);
         const badge=el(card,'span','nbv-art-tag','');if(binding){binding.note=badge;paintIcon(binding);}
         card.addEventListener('click',()=>choose(i));

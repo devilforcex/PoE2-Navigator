@@ -416,3 +416,20 @@ pinned snapshot reproduced its contents. Six representative CDN image URLs
 returned WebP responses. A production Chrome smoke test decoded skill, support and unique images and
 opened the item inspector using a synthetic build. The full build, Firefox
 and narrow layouts remain WEB-11a. Missing or ambiguous matches fall back.
+
+## WEB-12: structured item inspector
+
+The item drawer reads PoB tags before display, keeps unknown and conditional
+lines, separates known properties and requirements, and distinguishes missing,
+unknown, empty and filled sockets. Original text is collapsed. Rarity and
+base names come from the imported item header; no stats are calculated.
+A synthetic Firefox Playwright run passed ten viewport sizes and a 150% CSS
+zoom case, including drawer bounds, stable cards, Escape and focus return.
+An initial 150% test exposed a viewport-height overflow; inset-based sizing
+fixed it. All 26 Node tests and the web build passed. Physical displays and
+a full personal build remain unverified.
+
+The Supabase catalog was verified as three RLS-protected rows: 1,842 bases,
+1,387 gems and 507 uniques, at the pinned RePoE revision. It stores metadata
+and paths, not image files. No Mobalytics pages or artwork were mirrored.
+The viewer continues to use the bundled catalog without sending profiles.
