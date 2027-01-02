@@ -351,3 +351,18 @@ workflow and smoke-test conflicts, 91 Python tests passed at 100% and 150%;
 all 3 Node tests passed after the web build. The fresh-install smoke still
 requires the CI-created project virtual environment. Real-game QA-02,
 NAV-01 and NAV-02 remain open.
+
+## 2027-01-02 · SYNC-01
+
+Added explicit Steam-linked cloud profiles, one-time device pairing, current-user
+DPAPI protection for Windows credentials, revision checks and a private
+Supabase schema. The Vercel server uses a separately provisioned sensitive
+key; the database stores only its SHA-256 digest. No user profiles were
+uploaded during testing. The web page loads a single cloud profile only into
+an untouched blank page after sign-in; uploads always require a click.
+
+Local Windows tests: 96 Python tests at both 100% and 150%, and 4 Node tests
+after the web build. Transactional SQL tests used synthetic identities and
+rolled back; they covered cross-account isolation, pairing, revocation and
+stale versions. The live Steam sign-in and device pairing still need owner
+acceptance under SYNC-02. Do not treat the synthetic checks as a real login.

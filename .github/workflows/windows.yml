@@ -44,5 +44,5 @@ jobs:
             node build.cjs
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
           } finally { Pop-Location }
-          node --test tests/site_handoff.test.cjs tests/steam.test.cjs
+          node --test tests/site_handoff.test.cjs tests/steam.test.cjs tests/profile_sync.test.cjs
           if ($LASTEXITCODE) { exit $LASTEXITCODE }

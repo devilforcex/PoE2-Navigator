@@ -204,3 +204,31 @@ Use Characters and profiles > Compare passive trees. Paste an official https://p
 For two Ranger links, select the same verified game patch (0.5 or 1.0) only when known for both. The viewer suggests the next node on a continuous path toward Precision Salvo, Primal Sundering or Escape Velocity if the target contains that complete path. Ascendancy changes, overrides or weapon sets on that route suppress recommendations. Verify adjacency and available points in game.
 
 PoB2 import previews reported stat changes, equipment names in matching slots, socket changes, skill groups and compatible passive sets. Choose New profile for a separate character or Update current build to keep quest progress. Check the displayed profile before updating. Undo build update restores one previous local snapshot, including an empty build. History is excluded from profile exports. The first 30 named slots can show literal numeric, socket and rune line changes even for identical item names. The minus and plus markers indicate removed and added text, including conditional effects, not calculated character totals. At most 12 lines per direction are shown per slot. Missing slots are distinguished from explicit empty slots.
+
+## Opt-in cloud profiles
+
+Sign in with Steam at https://drusabot.pro and open Cloud profiles. Create a
+one-time pairing code, then open Characters and profiles → Cloud profiles in
+Windows and paste it. Codes expire after 10 minutes; device access expires
+after 30 days and can be revoked from the website. Windows protects its
+device token with current-user DPAPI; it is not included in profile exports.
+
+Upload the current profile explicitly as a new cloud profile, or select an
+existing one and confirm an update. Downloads create a separate local profile
+and never overwrite one. Stale versions are rejected rather than silently
+overwritten. The website loads a single cloud profile into an untouched blank
+page after sign-in; otherwise select and load it manually. Changes are never
+uploaded automatically. The cloud limit is 512 KiB per profile; use JSON
+export/import for larger builds. Steam sign-in identifies the account only;
+it does not fetch PoE characters or grant game access.
+
+### Server provisioning
+
+The Vercel production project requires the sensitive environment variables
+`NAVIGATOR_SUPABASE_PUBLISHABLE_KEY` and `NAVIGATOR_SYNC_SECRET`, plus
+`NAVIGATOR_SUPABASE_URL`. Generate the server secret with a cryptographic
+random generator (32 bytes, lowercase hex); store only its SHA-256 digest of
+the decoded bytes in `navigator_private.keys.server_key_hash`. Never commit
+or print the secret. The RPC fails closed until provisioned. The two SQL
+migrations are applied in order. The private tables have RLS enabled and no
+client table grants; only the guarded RPC is exposed.
