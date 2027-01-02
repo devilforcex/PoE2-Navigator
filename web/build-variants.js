@@ -67,7 +67,9 @@
       s.value=selection.values[key]||'';
       s.addEventListener('change',()=>onSelect(Object.fromEntries(keys.map(k=>[k,inputs[k]?.value||selection.values[k]||'']))));
     }
-    const row=el(box,'div');row.className='nbvar-controls';
+    const advanced=el(box,'details');advanced.className='nbvar-advanced';
+    el(advanced,'summary','Запазване и управление на варианти');
+    const row=el(advanced,'div');row.className='nbvar-controls';
     const preset=el(row,'select');preset.setAttribute('aria-label','Именуван вариант');
     function fill(){
       preset.replaceChildren();const blank=el(preset,'option','Избери вариант');blank.value='';

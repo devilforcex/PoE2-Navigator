@@ -458,3 +458,12 @@ browser could not reach the local preview and the browser download was blocked.
 The Windows pull-request workflow runs the synthetic visual smoke page in
 headless Chrome at four viewport widths. Real PoB weapon-set semantics,
 physical displays and in-game checks remain unverified.
+
+## WEB-16: compact build navigation
+
+The viewer now shows one section at a time using top tabs for inventory,
+skills, passive tree, stats and guidance. Arrow keys, Home and End select
+tabs; review shortcuts open the matching section. The selected section is
+preserved when switching a build stage. Image settings and variant management
+are collapsed. Node tests cover selection and keyboard targets; the Windows
+workflow runs the synthetic Chrome smoke at four viewport widths.

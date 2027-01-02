@@ -310,3 +310,9 @@ For a synthetic check of this draft, serve the repository locally with
 `python -m http.server 8765 --bind 127.0.0.1` and open
 `http://127.0.0.1:8765/tests/visual-draft-smoke.html` in a browser. The page
 reports its checks without loading a profile or requesting external assets.
+
+The visual viewer uses top tabs for **Инвентар**, **Умения**, **Пасивно дърво**,
+**Показатели** and **Насоки**. Select a tab to show its content below. Use
+Left/Right, Home or End to navigate from the keyboard. Image settings and
+variant management are expandable; the selected tab stays open when changing
+the preview stage.

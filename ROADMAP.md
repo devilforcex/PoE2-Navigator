@@ -10,6 +10,10 @@ Windows HUD and in-game overlay work is deferred
 by the owner; QA-02/03 remain open, not passed. Cloud sync remains opt-in.
 No paid features are planned.
 
+WEB-16 groups the visual build into compact tabs. Inventory is the default;
+skills, tree, stats and guidance show only when selected. The PR workflow
+checks the tab interactions and responsive layout with synthetic data.
+
 Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMORY.md](PROJECT_MEMORY.md) and usage in [README.md](README.md). The main branch is the installation source. Integration does not imply live acceptance.
 
 ## How to maintain this list
@@ -23,6 +27,7 @@ Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMO
 
 | ID | Priority | Work | Evidence still needed |
 | --- | --- | --- | --- |
+| WEB-16 | P1 | Compact build section navigation. | Verify tab selection, keyboard navigation, review shortcuts and narrow layouts in Chrome CI. |
 | WEB-13 | P1 | One explicit stage selection for skills, items and tree. | Implementation provides session-only named shortcuts and original selection; validate switching and missing sets in a browser. |
 | WEB-14 | P1 | Responsive equipment slot map and list fallback. | Implementation maps only unique known slots; verify narrow/wide layout, duplicates and item drawer. |
 | WEB-15 | P1 | Show skill groups, recorded slot/weapon-set metadata and gem quality. | Implementation shows only explicit metadata; validate against representative authorized PoB exports. |
