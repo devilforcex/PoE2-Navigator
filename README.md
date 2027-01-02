@@ -262,7 +262,7 @@ the zoom buttons and dragging to navigate. Other versions, ascendancy nodes
 and weapon-specific allocations are not silently combined. The exported node
 set does not establish a leveling order. See the [GGG data exports](https://www.pathofexile.com/developer/docs/data).
 
-Automatic Vercel Git deployments are disabled in web/vercel.json. This keeps
-the existing live deployment unchanged while work is reviewed. Re-enable
-deployment only after the owner explicitly approves a release. Making GitHub
+Vercel Git deployments are enabled for main in web/vercel.json; other branches
+are disabled. A successful production build publishes the web app to the
+configured domain. Windows changes are distributed separately. Making GitHub
 private does not by itself protect the live website.

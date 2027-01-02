@@ -391,9 +391,9 @@ simulated. The official export hash and 4,952 base nodes / 5,940 links were
 verified locally. Native Windows focus, game click-through and DPI are not
 verified; QA-03 remains open. No real profile or recording was included.
 
-Automatic Vercel Git deployments are disabled in configuration pending an
-explicit release decision. GitHub visibility is independent of the live
-site. Do not publish game art, private profiles or source exports. Before any
+The owner approved releasing the current build. Vercel Git deployments are
+enabled for main only; verify production deployment and the live domain.
+GitHub visibility is independent of the live site. Do not publish game art, private profiles or source exports. Before any
 commercial use or broader distribution, review GGG's current developer and
 IP terms and any asset permissions.
 
