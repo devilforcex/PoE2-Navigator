@@ -184,9 +184,9 @@ function parseBuild(xml,requested=null){
 }
 function buildView(data){
  const panel=$("build");
- window.NavigatorBuildView.render(panel,data);
+ const view=window.NavigatorBuildView.render(panel,data);
  if(data){
-  window.NavigatorPassiveView.render(panel,data.passive);
+  window.NavigatorPassiveView.render(view.treeHost,data.passive);
   if(doc.build?.xml)window.NavigatorBuildVariants.render(panel,doc.build.xml,data.choices,data.selection,requested=>{
    try{buildView(parseBuild(doc.build.xml,requested));}catch{$("msg").textContent="Комплектът не може да се прегледа.";}
   });

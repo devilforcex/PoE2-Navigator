@@ -7,6 +7,21 @@
   const text=v=>typeof v==='string'?v:String(v??'');
   const iconKey=v=>text(v).normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
   const localIcons=new Map();
+  const activeSections=new WeakMap();
+  const sectionTabs=[
+    ['equipment','Инвентар'],['skills','Умения'],['tree','Пасивно дърво'],
+    ['stats','Показатели'],['notes','Насоки']
+  ];
+  let viewSequence=0;
+  function tabTarget(keys,current,key){
+    const i=keys.indexOf(current);
+    if(i<0||!keys.length)return null;
+    if(key==='Home')return keys[0];
+    if(key==='End')return keys[keys.length-1];
+    if(key==='ArrowRight')return keys[(i+1)%keys.length];
+    if(key==='ArrowLeft')return keys[(i+keys.length-1)%keys.length];
+    return null;
+  }
   const art=typeof module!=='undefined'&&module.exports?require('./art-catalog.js'):root.NavigatorArt;
   const artPreference='navigator-art-enabled-v1';
   let artEnabled=false, artCatalog=null, artLoad=null;
@@ -126,7 +141,38 @@
     if(!data){const empty=el(frame,'section','nbv-empty');icon(empty,'gem');el(empty,'h2','','Няма импортиран билд');el(empty,'p','','Импортирай Navigator профил с PoB2, за да видиш уменията, екипировката и показателите. Стъпките са в „Помощ“.');return;}
     const skills=skillCards(data),stats=statRows(data),gear=Array.isArray(data.gear)?data.gear:[],notes=Array.isArray(data.notes)?data.notes:[];
     const hero=el(frame,'section','nbv-hero');const stamp=el(hero,'div','nbv-emblem');icon(stamp,'diamond');const info=el(hero,'div','nbv-intro');el(info,'span','nbv-kicker','POB2 · ЗАПАЗЕН БИЛД');el(info,'h2','',data.title||'PoB2');el(info,'p','','Запазен моментен изглед на избрания комплект. Не е статистика от играта в реално време.');const counts=el(hero,'div','nbv-counts');for(const [v,k] of [[data.nodes??'—','пасивни възли'],[skills.length,'групи умения'],[gear.length,'екипирани слота']]){const n=el(counts,'div','');el(n,'strong','',v);el(n,'span','',k);}
-    const artTools=el(frame,'section','nbv-art-tools');
+    const nav=el(frame,'div','nbv-nav');nav.setAttribute('role','tablist');nav.setAttribute('aria-label','Раздели на билда');
+    const panelsHost=el(frame,'div','nbv-panels'), tabs=new Map(),panels=new Map(),headings=new Map();
+    const prefix='nbv-view-'+(++viewSequence)+'-';
+    const keys=sectionTabs.map(([key])=>key);
+    function activate(key,focusTab=false){
+      if(!panels.has(key))return;
+      activeSections.set(panel,key);
+      for(const [k,p] of panels){p.hidden=k!==key;const b=tabs.get(k);
+        b.setAttribute('aria-selected',String(k===key));b.tabIndex=k===key?0:-1;}
+      if(focusTab)tabs.get(key).focus();
+    }
+    for(const [key,label] of sectionTabs){
+      const b=el(nav,'button','nbv-tab',label);b.type='button';b.id=prefix+'tab-'+key;
+      b.setAttribute('role','tab');b.setAttribute('aria-controls',prefix+'panel-'+key);tabs.set(key,b);
+      const p=el(panelsHost,'section','nbv-section nbv-tab-panel');p.id=prefix+'panel-'+key;
+      p.setAttribute('role','tabpanel');p.setAttribute('aria-labelledby',b.id);p.tabIndex=0;panels.set(key,p);
+      b.addEventListener('click',()=>activate(key));
+      b.addEventListener('keydown',e=>{const target=tabTarget(keys,key,e.key);
+        if(target){e.preventDefault();activate(target,true);}});
+    }
+    activate(activeSections.get(panel)||'equipment');
+    function jump(key){
+      activate(key);
+      const h=headings.get(key)||panels.get(key)?.querySelector?.('h3');
+      if(h){h.focus?.({preventScroll:true});h.scrollIntoView?.({block:'nearest'});}
+    }
+    function section(key,label,hint){
+      const s=panels.get(key),h=el(s,'h3','',label);h.tabIndex=-1;headings.set(key,h);
+      if(hint)el(s,'p','nbv-caption',hint);return s;
+    }
+    const tools=el(frame,'details','nbv-tools');el(tools,'summary','','Изображения и собствени икони');
+    const artTools=el(tools,'section','nbv-art-tools');
     el(artTools,'h4','','Игрови изображения');
     el(artTools,'p','','По избор: изображенията се зареждат от CDN на Poe2DB. Заявките разкриват кои икони се показват и IP адреса ти, но не изпращат профила или името на акаунта.');
     const credit=el(artTools,'p','','Изображения: © Grinding Gear Games, през ');
@@ -145,22 +191,15 @@
     }
     artButton.addEventListener('click',()=>applyArt(!artEnabled));
     reflectArt();if(artEnabled)applyArt(true,false);
-    const iconTools=el(frame,'details','nbv-icon-tools');el(iconTools,'summary','','Собствени икони · само за тази сесия');
+    const iconTools=el(tools,'details','nbv-icon-tools');el(iconTools,'summary','','Собствени икони · само за тази сесия');
     el(iconTools,'p','','Избери разрешени PNG, JPEG или WebP файлове. Името без разширението трябва да съвпада с името на гема или предмета. Нищо не се качва.');
     const input=el(iconTools,'input','');input.type='file';input.multiple=true;input.accept='image/png,image/jpeg,image/webp';input.setAttribute('aria-label','Избери собствени икони');
     const clear=el(iconTools,'button','','Изчисти иконите');clear.type='button';
     const iconStatus=el(iconTools,'p','','Без собствени икони се показват общи символи.');iconStatus.setAttribute('role','status');
     input.addEventListener('change',async()=>{try{const n=await importIcons(input.files);refreshIcons();iconStatus.textContent='Заредени икони: '+n+'. Само в тази сесия.';}catch(e){iconStatus.textContent=e.message;}finally{input.value='';}});
     clear.addEventListener('click',()=>{clearIcons();refreshIcons();iconStatus.textContent='Иконите са изчистени.';});
-    const nav=el(frame,'div','nbv-nav');nav.setAttribute('role','navigation');nav.setAttribute('aria-label','Раздели на билда');
-    const headings=new Map();
-    function jump(key){
-      const h=headings.get(key)||doc.getElementById?.('npv-tree');
-      if(!h)return;
-      h.focus?.({preventScroll:true});h.scrollIntoView?.({block:'start'});
-    }
-    function section(key,label,hint){const s=el(frame,'section','nbv-section');const h=el(s,'h3','',label);h.tabIndex=-1;h.id='nbv-'+key;headings.set(key,h);const b=el(nav,'button','nbv-jump',label);b.type='button';b.addEventListener('click',()=>jump(key));if(hint)el(s,'p','nbv-caption',hint);return s;}
-    const next=section('next','Какво да проверя следващо?','Това са стъпки за преглед, не автоматично установен прогрес в играта.');
+    const next=section('notes','Насоки','Това са стъпки за преглед, не автоматично установен прогрес в играта.');
+    el(next,'h4','','Какво да проверя следващо?');
     const steps=reviewSteps(data);
     if(!steps.length)el(next,'p','nbv-muted','Няма достатъчно записани данни за насоки.');
     else{
@@ -325,7 +364,9 @@
         card.addEventListener('click',()=>choose(i));
       }
     }
-    const n=section('notes','Насоки','Сравнения и бележки по запазения комплект; не са гаранция за оптимален билд.');if(notes.length){const list=el(n,'ul','nbv-notes');for(const note of notes)el(list,'li','',note);}else el(n,'p','nbv-muted','Няма допълнителни насоки за този комплект.');
+    const n=next;el(n,'h4','','Бележки към комплекта');
+    if(notes.length){const list=el(n,'ul','nbv-notes');for(const note of notes)el(list,'li','',note);}else el(n,'p','nbv-muted','Няма допълнителни насоки за този комплект.');
+    return {treeHost:panels.get('tree')};
   }
-  const api={render,normalizedSkills,skillCards,slotGlyph,slotArea,inventoryPlacements,reviewSteps,statRows,runeText,iconKey,imageType,importIcons,clearIcons,itemDisplay,slotRank};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.NavigatorBuildView=api;
+  const api={render,tabTarget,normalizedSkills,skillCards,slotGlyph,slotArea,inventoryPlacements,reviewSteps,statRows,runeText,iconKey,imageType,importIcons,clearIcons,itemDisplay,slotRank};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.NavigatorBuildView=api;
 })(typeof window!=='undefined'?window:globalThis);

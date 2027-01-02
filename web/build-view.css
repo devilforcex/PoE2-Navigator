@@ -139,3 +139,38 @@
 .nbv .nbv-review-step{display:grid;justify-items:start;gap:5px;padding:10px;border:1px solid #39252d;border-radius:8px;background:var(--nbv-card)}
 .nbv .nbv-review-step span{font-size:.82rem}
 .nbv .nbv-review-note{margin-top:5px;padding:10px;background:#24191e;border-left:2px solid var(--nbv-red);border-radius:5px}
+
+/* One active build section at a time; tabs remain in document order on mobile. */
+.nbv{gap:12px}
+.nbv .nbv-hero{padding:14px 18px;gap:12px}
+.nbv .nbv-emblem{width:44px;height:44px;border-radius:9px}
+.nbv .nbv-emblem svg{width:26px;height:26px}
+.nbv .nbv-intro h2{font-size:clamp(1.2rem,2.4vw,1.65rem);margin:3px 0}
+.nbv .nbv-intro p{font-size:.82rem;line-height:1.35}
+.nbv .nbv-counts{gap:10px}
+.nbv .nbv-counts div{min-width:60px}
+.nbv .nbv-counts strong{font-size:1.1rem}
+.nbv .nbv-counts span{font-size:.72rem}
+.nbv .nbv-nav{gap:4px;padding:5px;background:#171217;border:1px solid var(--nbv-line);border-radius:11px}
+.nbv button.nbv-tab{flex:1 1 auto;margin:0;padding:9px 13px;border:1px solid transparent;
+  border-radius:7px;background:transparent;color:var(--nbv-muted);font:600 .92rem/1.35 system-ui}
+.nbv button.nbv-tab:hover{background:#2b1b23;color:#fff}
+.nbv button.nbv-tab[aria-selected=true]{background:#3a202a;border-color:#a9505d;color:#fff}
+.nbv .nbv-panels,.nbv .nbv-tab-panel{min-width:0}
+.nbv .nbv-tab-panel[hidden]{display:none}
+.nbv .nbv-tab-panel .npv{margin:0;padding:0;border:0;background:transparent}
+.nbv .nbv-tools{border:1px solid var(--nbv-line);border-radius:9px;padding:9px 12px;background:var(--nbv-card)}
+.nbv .nbv-tools>summary{cursor:pointer;color:var(--nbv-muted);font-size:.85rem}
+.nbv .nbv-tools[open]>summary{margin-bottom:10px}
+.nbv .nbv-tools .nbv-icon-tools{margin-top:8px}
+.nbvar{padding:10px 14px;margin-bottom:12px}
+.nbvar .nbvar-advanced{margin-top:8px}
+.nbvar .nbvar-advanced summary{cursor:pointer;color:#c6b5ba;font-size:.85rem}
+.nbvar .nbvar-stages{margin:7px 0}
+.nbvar .nbvar-stages button{padding:6px 10px}
+.nbv .nbv-tab-panel h4:not(:first-child){margin-top:14px}
+@media(max-width:600px){
+  .nbv .nbv-hero{padding:12px}
+  .nbv .nbv-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .nbv button.nbv-tab{padding:8px 4px;font-size:.8rem;overflow-wrap:anywhere}
+}

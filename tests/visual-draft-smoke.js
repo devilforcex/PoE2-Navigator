@@ -15,13 +15,27 @@
     gems:[{name:'Lightning Arrow',level:12,quality:20},{name:'Innervate',level:8}]}],
     passive:{version:'1_0',nodes:[1,2],specialised:false},notes:['Review the recorded set.']};
   function render(panel,selection){
-    window.NavigatorBuildView.render(panel,data);
-    window.NavigatorPassiveView.render(panel,data.passive);
+    const view=window.NavigatorBuildView.render(panel,data);
+    window.NavigatorPassiveView.render(view.treeHost,data.passive);
     variants.render(panel,xml,choices,selection,next=>render(panel,variants.select(choices,next)));
   }
   try{
     const wide=document.getElementById('wide'),narrow=document.getElementById('narrow');
     render(wide,variants.select(choices,null));render(narrow,variants.select(choices,null));
+    const tab=key=>[...wide.querySelectorAll('[role=tab]')].find(b=>b.textContent===key);
+    const selected=()=>wide.querySelector('[role=tab][aria-selected=true]');
+    const visiblePanels=()=>[...wide.querySelectorAll('[role=tabpanel]')].filter(p=>!p.hidden);
+    check(selected()===tab('Инвентар')&&visiblePanels().length===1,'inventory is the default section');
+    tab('Умения').click();
+    check(selected()===tab('Умения')&&!!visiblePanels()[0].querySelector('.nbv-skill-card'),'skills tab shows skills only');
+    tab('Умения').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));
+    check(selected()===tab('Пасивно дърво')&&document.activeElement===selected()&&!!visiblePanels()[0].querySelector('.npv'),'keyboard opens tree');
+    tab('Показатели').click();
+    check(selected()===tab('Показатели')&&visiblePanels().length===1,'stats tab selected');
+    tab('Насоки').click();
+    [...visiblePanels()[0].querySelectorAll('button')].find(b=>b.textContent==='Пасивно дърво').click();
+    check(selected()===tab('Пасивно дърво'),'review shortcut opens the tree tab');
+    tab('Инвентар').click();
     const grid=wide.querySelector('.nbv-gear-grid');
     check(grid.dataset.layout==='inventory','inventory defaults on');
     check(wide.querySelectorAll('.nbv-gear-card').length===10,'all items remain reachable');
@@ -36,6 +50,7 @@
     const selects=wide.querySelectorAll('.nbvar-controls select');
     selects[0].value='2';selects[1].value='2';selects[2].value='2';selects[0].dispatchEvent(new Event('change'));
     check(wide.querySelector('.nbvar-stages span')?.textContent==='Ръчно съчетание','explicit stage selection works');
+    wide.querySelector('.nbvar-advanced').open=true;
     wide.querySelector('input[aria-label="Име на вариант"]').value='Campaign';
     [...wide.querySelectorAll('button')].find(b=>b.textContent==='Запази вариант').click();
     const stage=[...wide.querySelectorAll('.nbvar-stages button')].find(b=>b.textContent==='Campaign');

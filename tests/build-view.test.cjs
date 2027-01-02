@@ -52,3 +52,28 @@ test('review steps only offer sections supported by the snapshot',()=>{
     ['equipment','skills','tree','notes']);
   assert.deepEqual(view.reviewSteps({notes:[null,'  ']}),[]);
 });
+test('build tabs support wrapped arrows and Home/End without handling other keys',()=>{
+  const keys=['equipment','skills','tree','stats','notes'];
+  assert.equal(view.tabTarget(keys,'equipment','ArrowLeft'),'notes');
+  assert.equal(view.tabTarget(keys,'notes','ArrowRight'),'equipment');
+  assert.equal(view.tabTarget(keys,'skills','ArrowRight'),'tree');
+  assert.equal(view.tabTarget(keys,'tree','Home'),'equipment');
+  assert.equal(view.tabTarget(keys,'tree','End'),'notes');
+  assert.equal(view.tabTarget(keys,'tree','Enter'),null);
+  assert.equal(view.tabTarget(keys,'missing','Home'),null);
+});
+test('build starts with one selected tab and preserves section on rerender',()=>{
+  const panel=doc.createElement('div');
+  const data={gear:[['Helmet','Cap']],passive:{nodes:[]}};
+  view.render(panel,data);
+  let tabs=walk(panel).filter(n=>n.attrs?.role==='tab');
+  let panels=walk(panel).filter(n=>n.attrs?.role==='tabpanel');
+  assert.equal(tabs.length,5);assert.equal(panels.filter(n=>!n.hidden).length,1);
+  assert.equal(tabs[0].attrs['aria-selected'],'true');
+  tabs[1].click();
+  assert.equal(tabs[1].attrs['aria-selected'],'true');
+  assert.equal(panels[0].hidden,true);assert.equal(panels[1].hidden,false);
+  const result=view.render(panel,data);
+  tabs=walk(panel).filter(n=>n.attrs?.role==='tab');
+  assert.equal(tabs[1].attrs['aria-selected'],'true');assert.ok(result.treeHost);
+});
