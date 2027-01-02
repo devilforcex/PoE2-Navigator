@@ -244,9 +244,17 @@ its screen. Windowed/borderless mode is recommended. Native Windows focus,
 click-through and DPI behavior still need real-game verification under QA-03.
 
 The Hero view presents the imported PoB2 snapshot as grouped skills,
-equipment slots, saved stats and notes. Generic symbols are shown by default.
-You may select your own permitted PNG, JPEG or WebP icons named after the
-exact gem or item. They stay in the current tab and are never uploaded.
+equipment cards, saved stats and notes. Select a card to inspect its properties
+and runes without expanding the grid. A base-type image is labelled separately
+from a unique item's image.
+
+Choose **Покажи игровите изображения** to load matching skill, support and item
+images from the Poe2DB image CDN. The browser remembers this choice locally.
+The CDN sees requested image paths and the visitor's IP address, not the
+profile or account name. Images may be unavailable; a symbol is shown then.
+See [art sources](ART_SOURCES.md). You may also select your own permitted PNG,
+JPEG or WebP icons named after the exact gem or item. Local files stay in the
+current tab and are never uploaded.
 
 When the XML contains multiple skill sets, item sets or tree specs, the
 variant controls preview explicit combinations. Named combinations last only
