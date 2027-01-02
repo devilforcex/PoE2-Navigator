@@ -2,7 +2,7 @@
 
 ## Resume here
 
-**Current priority: QA-02.** Validate the new black/red HUD and interactive F10 panel in a real windowed/borderless game session. The website handoff is opt-in and file-based in reverse. The earlier NAV-01/02 and release gates still require live checks; no automatic account sync or paid features are planned.
+**Current priority: QA-02.** Validate the new black/red HUD and interactive F10 panel in a real windowed/borderless game session. Cloud profile sync is opt-in; real Steam login and cross-device acceptance remain SYNC-02. The earlier NAV-01/02 and release gates still require live checks; No paid features are planned.
 
 Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMORY.md](PROJECT_MEMORY.md) and usage in [README.md](README.md). The main branch is the installation source. Integration does not imply live acceptance.
 
@@ -17,6 +17,7 @@ Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMO
 
 | ID | Priority | Work | Evidence still needed |
 | --- | --- | --- | --- |
+| SYNC-02 | P0 | Verify Steam login and Windows pairing on the production site. | Check explicit upload, download, conflict rejection and device revocation with the owner's account; do not upload without consent. |
 | QA-02 | P0 | Verify black/red HUD and F10 interactive panel in a real game session. | Check windowed/borderless focus, F10 conflict/close, click-through HUD, text fit at 100% and 150%, and F6 after returning focus. |
 | ACT-01 | P1 | Cross-check Act 2 area names and eight event prompts against [PoE2DB](https://poe2db.tw/Act_2). | Verify all 21 code mappings and encounter variants in English in game. Keep The Forgotten Prisoner and Back in the Bottle neutral pending actual objectives. |
 | DATA-01 | P1 | Validate the character response viewer with an authorized real export. | Nullable field implementation and synthetic checks passed (DATA-01a). Confirm real optional fields and socket formats without saving account data. |
@@ -62,6 +63,7 @@ Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMO
 
 | ID | Verified scope | Evidence |
 | --- | --- | --- |
+| SYNC-01 | Opt-in Steam-linked cloud profiles and Windows pairing | Isolated SQL tests cover ownership, single-use codes, revocation and version conflicts; local Python/Node tests passed. Real account acceptance remains SYNC-02. |
 | HUD-02 | Black/red passive HUD and manual F10 interactive panel | Offscreen Qt tests cover selection, manual completion, undo, toggle, layout and theme rendering. Real game acceptance remains QA-02. |
 | WEB-06 | Matching black/red website and opt-in profile handoff | Local Python/Node tests cover bounded UTF-8 fragments, rejection and file return path. Website deployment requires merge; no account sync. |
 | JRN-01a | Keep active-only navigation consistent when reopening a completed quest | Controller and database reopen tests cover partial selection, cancellation, save and undo in BG and EN. 87 tests per scale. |

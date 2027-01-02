@@ -132,6 +132,7 @@ class AddonPanel(QWidget):
         self.add_action(hero_layout, t("Нов профил…", "New profile…"), controller.new_profile)
         self.add_action(hero_layout, t("Импорт на профил…", "Import profile…"), controller.import_profile)
         self.add_action(hero_layout, t("Експорт на профил…", "Export profile…"), controller.export_profile)
+        self.add_action(hero_layout, t("Облачни профили…", "Cloud profiles…"), controller.cloud_profiles)
         hero_layout.addStretch()
         self.tabs.addTab(hero, t("Герой", "Character"))
         site = QWidget()

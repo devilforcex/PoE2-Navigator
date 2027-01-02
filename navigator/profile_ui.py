@@ -355,6 +355,13 @@ class ProfileActions:
                         stats["Level"] = int(build.level)
                 CompareDialog(self.t, stats).exec()
 
+    def cloud_profiles(self):
+        if self.busy or self.reviewing or self.import_busy:
+            return
+        from .cloud_ui import CloudDialog
+        with self.modal():
+            CloudDialog(self).exec()
+
     def profile_menu(self, menu):
         from .site_link import open_site
         def action(parent, title, fn):
@@ -384,6 +391,7 @@ class ProfileActions:
         action(menu, self.t("Импорт на профил…", "Import profile…"), self.import_profile).setEnabled(can_import)
         action(menu, self.t("Преглед на задачи от JSON…", "Review quests from JSON…"),
                lambda: self.import_profile(journal_only=True)).setEnabled(can_import)
+        action(menu, self.t("Облачни профили…", "Cloud profiles…"), self.cloud_profiles).setEnabled(can_import)
         action(menu, self.t("Експорт на профил…", "Export profile…"), self.export_profile)
         action(menu, self.t("Отвори сайта…", "Open website…"), lambda: open_site(self))
         action(menu, self.t("Профил към сайта…", "Send profile to website…"), lambda: open_site(self, with_profile=True)).setEnabled(can_import)

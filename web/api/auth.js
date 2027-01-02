@@ -1,9 +1,7 @@
-const {randomBytes, createHmac, timingSafeEqual} = require('node:crypto');
-const {readFileSync} = require('node:fs');
-const origin = 'https://drusabot.pro';
+const {randomBytes} = require('node:crypto');
+const {origin,session,sign,readSteamSession} = require('../server/session.cjs');
 const endpoint = 'https://steamcommunity.com/openid/login';
 const ns = 'http://specs.openid.net/auth/2.0';
-const session = '__Host-navigator';
 const state = '__Host-steam-state';
 const cookie = (key, value, seconds) =>
   key + '=' + value + '; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=' + seconds;
@@ -34,17 +32,7 @@ module.exports = async function auth(req,res) {
   }
   if (req.method !== 'GET') return finish(405,{error:'method'});
   try {
-    const key = readFileSync(require('node:path').join(__dirname, '..', 'session.key'));
-    if (key.length !== 32) throw Error();
-    const sign = data => createHmac('sha256',key).update(data).digest('base64url');
-    if (action === 'session') {
-      const match = /^(7656119\d{10})\.(\d{13})\.([\w-]{43})$/.exec(cookies[session] || '');
-      if (match && Number(match[2]) > Date.now() &&
-          timingSafeEqual(Buffer.from(match[3]),Buffer.from(sign(match[1]+'.'+match[2])))) {
-        return finish(200,{steamId:match[1]});
-      }
-      return finish(200,{steamId:null});
-    }
+    if (action === 'session') return finish(200,{steamId:readSteamSession(req.headers.cookie)});
     if (action === 'steam') {
       const token = randomBytes(32).toString('hex');
       res.setHeader('Set-Cookie',cookie(state,token,600));
