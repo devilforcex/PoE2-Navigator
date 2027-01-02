@@ -76,7 +76,8 @@ function passiveTree(spec){
  const ids=raw.trim()?raw.split(",").map(x=>x.trim()):[];
  const nodes=new Set(ids.map(Number));
  if(nodes.size!==ids.length||ids.some(x=>!/^\d{1,10}$/.test(x)))return null;
- return {nodes,version:spec.getAttribute("treeVersion"),specialised:[...spec.children].some(el=>el.tagName.startsWith("WeaponSet"))};
+ return {nodes,version:spec.getAttribute("treeVersion"),specialised:[...spec.children].some(el=>el.tagName.startsWith("WeaponSet")),
+   weaponSets:window.NavigatorPassiveView.readWeaponSets(spec)};
 }
 function routeOptions(tree){
  if(!tree||tree.specialised||!["0_4","0_5","1_0"].includes(tree.version))return [];
@@ -134,7 +135,10 @@ function parseBuild(xml,requested=null){
   if(!gems.length)continue;
   links.push(gems.map(g=>get(g,"nameSpec").trim()));
   if(links.length>20)break;
-  skillGroups.push({gems:gems.map(g=>({name:get(g,"nameSpec").trim(),level:/^[1-9]\d?$/.test(get(g,"level"))?Number(get(g,"level")):null}))});
+  const weaponSets=[1,2].filter(n=>["true","1"].includes(get(skill,"weaponSet"+n).toLowerCase()));
+  skillGroups.push({label:get(skill,"label").trim().slice(0,100),slot:get(skill,"slot").trim().slice(0,100),weaponSets,
+   gems:gems.map(g=>({name:get(g,"nameSpec").trim(),level:/^[1-9]\d?$/.test(get(g,"level"))?Number(get(g,"level")):null,
+     quality:/^\d{1,2}$/.test(get(g,"quality"))?Number(get(g,"quality")):null}))});
   groups.push(gems.map(g=>get(g,"nameSpec").trim()+(/^[1-9]\d?$/.test(get(g,"level"))?" · "+get(g,"level"):"")).join(" + "));
  }
  if(links.length>20)notes.push("Показани са само първите 20 групи. Провери пълния комплект в PoB2.");
@@ -176,7 +180,7 @@ function parseBuild(xml,requested=null){
    notes.push("Свободен сокет · "+available.join(", ")+". Провери "+weak.map(pair=>options[pair[0]]).join(" / ")+" за най-ниската устойчивост. Потвърди бонуса и изискванията в играта.");
   }
  }
- return {title:[get(meta,"className"),get(meta,"ascendClassName"),get(meta,"level")].filter(Boolean).join(" · "),nodes:passive?.nodes.size??"—",groups,skillGroups,gear,notes,stats,choices,selection,passive:passive?{version:passive.version,nodes:[...passive.nodes],specialised:passive.specialised}:null};
+ return {title:[get(meta,"className"),get(meta,"ascendClassName"),get(meta,"level")].filter(Boolean).join(" · "),nodes:passive?.nodes.size??"—",groups,skillGroups,gear,notes,stats,choices,selection,passive:passive?{version:passive.version,nodes:[...passive.nodes],specialised:passive.specialised,weaponSets:passive.weaponSets}:null};
 }
 function buildView(data){
  const panel=$("build");

@@ -43,3 +43,19 @@ test('remote load is opt-in, pinned, bounded and sends no profile',async()=>{
   assert.deepEqual(options,{credentials:'omit',referrerPolicy:'no-referrer',cache:'default'});
   assert.equal(signal.aborted,false);
 });
+test('weapon-set records stay separate and reject ambiguous or invalid IDs',()=>{
+  const child=(tagName,nodes)=>({tagName,getAttribute:key=>key==='nodes'?nodes:null});
+  const spec={children:[child('WeaponSet1','1, 2'),child('WeaponSet2','3,4'),child('Other','5')]};
+  assert.deepEqual(view.readWeaponSets(spec),[{id:1,nodes:[1,2]},{id:2,nodes:[3,4]}]);
+  assert.deepEqual(view.readWeaponSets({children:[child('WeaponSet1','1,1'),child('WeaponSet2','bad')]}),[]);
+  assert.deepEqual(view.readWeaponSets({children:[child('WeaponSet1','1'),child('WeaponSet1','2')]}),[]);
+  assert.deepEqual(view.readWeaponSets({children:[child('WeaponSet1',''),child('WeaponSet2',null)]}),[{id:1,nodes:[]}]);
+});
+test('passive search matches names, IDs and recorded stats without changing allocations',()=>{
+  const node={id:123,name:'First',stats:['10% increased Fire Damage']};
+  assert.equal(view.matchesNode(node,' fire '),true);
+  assert.equal(view.matchesNode(node,'123'),true);
+  assert.equal(view.matchesNode(node,'cold'),false);
+  assert.equal(view.matchesNode(node,''),true);
+  assert.deepEqual(node,{id:123,name:'First',stats:['10% increased Fire Damage']});
+});

@@ -292,3 +292,21 @@ or `CHROMIUM_PATH` for an existing Chromium executable. The matrix covers
 390×844, 768×1024, 1280×720, 1366×768, 1920×1080, 1920×1200,
 2560×1440, 2560×1600, 3440×1440 and 3840×2160, plus 150% CSS zoom.
 These are synthetic viewport checks, not physical monitor or in-game tests.
+
+## Visual build review
+
+The stage bar switches explicitly selected PoB skill, item and tree sets
+together. Named combinations last for the current tab only. The inventory
+view places unique known slots on a responsive schematic; switch to the list
+or inspect unrecognized/duplicate slots separately. No priority is inferred.
+
+Skill cards show only recorded metadata. The passive viewer can search the
+allocated list and, when explicit bounded WeaponSet records are present, show
+each record separately without merging it into the main tree. The review
+section links to available data; it does not mark quests complete or calculate
+new stats. The Windows pull-request workflow runs a synthetic browser check.
+
+For a synthetic check of this draft, serve the repository locally with
+`python -m http.server 8765 --bind 127.0.0.1` and open
+`http://127.0.0.1:8765/tests/visual-draft-smoke.html` in a browser. The page
+reports its checks without loading a profile or requesting external assets.

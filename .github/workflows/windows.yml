@@ -46,3 +46,24 @@ jobs:
           } finally { Pop-Location }
           node --test tests/site_handoff.test.cjs tests/steam.test.cjs tests/profile_sync.test.cjs tests/build-view.test.cjs tests/build-variants.test.cjs tests/passive_view.test.cjs tests/art-catalog.test.cjs tests/art-consent.test.cjs tests/gear-layout.test.cjs tests/item-detail.test.cjs
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Check visual build in headless Chrome
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $chrome = "${env:ProgramFiles}\Google\Chrome\Application\chrome.exe"
+          if (!(Test-Path -LiteralPath $chrome)) { throw 'Chrome is required for visual smoke tests' }
+          $page = ([System.Uri](Resolve-Path 'tests/visual-draft-smoke.html').Path).AbsoluteUri
+          $temp = Join-Path $PWD '.runtime\browser-smoke'
+          New-Item -ItemType Directory -Force $temp | Out-Null
+          foreach ($width in @(390, 768, 1366, 1920)) {
+            $profile = Join-Path $temp "profile-$width"
+            $output = Join-Path $temp "dom-$width.txt"
+            $errors = Join-Path $temp "errors-$width.txt"
+            $arguments = @('--headless', '--disable-gpu', '--disable-background-networking', '--no-first-run',
+              "--user-data-dir=`"$profile`"", "--window-size=$width,900", '--virtual-time-budget=3000', '--dump-dom', $page)
+            $process = Start-Process -FilePath $chrome -ArgumentList $arguments -Wait -PassThru -RedirectStandardOutput $output -RedirectStandardError $errors
+            if ($process.ExitCode -ne 0) { throw "Chrome failed at width $width" }
+            $dom = Get-Content -Raw -LiteralPath $output
+            if ($dom -notmatch 'data-status="pass"') { throw "Visual smoke failed at width $width" }
+            Write-Output "Visual smoke passed at width $width"
+          }
