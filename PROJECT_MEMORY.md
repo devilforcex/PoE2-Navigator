@@ -467,3 +467,14 @@ tabs; review shortcuts open the matching section. The selected section is
 preserved when switching a build stage. Image settings and variant management
 are collapsed. Node tests cover selection and keyboard targets; the Windows
 workflow runs the synthetic Chrome smoke at four viewport widths.
+
+## WEB-17 / TREE-05: navigation buttons and tree icons
+
+The site navigation now uses distinct buttons. Skill groups have a
+keyboard-accessible selector beside their details, or above them on narrow
+screens. The tree draws original schematic symbols from recorded node text
+when artwork is off or unavailable. Optional matching artwork uses only
+validated skill-icon paths in the verified tree export and the existing
+Poe2DB image opt-in. No game files or account data are read. Only a bounded
+number of visible images is requested at a time; missing images fall back.
+Sample public CDN HEAD responses were WebP; the browser smoke is run in CI.

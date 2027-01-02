@@ -3,6 +3,13 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const art=require('../web/art-catalog.js');
+test('passive icon paths resolve only to the approved image CDN',()=>{
+  assert.equal(art.passivePath('Art/2DArt/SkillIcons/passives/BowDamage.png'),'Art/2DArt/SkillIcons/passives/BowDamage.webp');
+  assert.equal(art.passiveUrl('Art/2DArt/SkillIcons/Support/UpheavalSupport.png'),
+    'https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/Support/UpheavalSupport.webp');
+  for(const p of ['https://evil.test/icon.png','Art/2DArt/SkillIcons/../secret.png',
+    'Art/2DArt/SkillIcons/a.svg','Art/2DArt/SkillIcons/a.png?x=1'])assert.equal(art.passiveUrl(p),null);
+});
 const catalog=JSON.parse(fs.readFileSync(path.join(__dirname,'../web/art-catalog.json'),'utf8'));
 test('catalog resolves exact gems and distinguishes unique from base artwork',()=>{
   assert.equal(art.validCatalog(catalog),true);

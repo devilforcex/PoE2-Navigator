@@ -59,3 +59,13 @@ test('passive search matches names, IDs and recorded stats without changing allo
   assert.equal(view.matchesNode(node,''),true);
   assert.deepEqual(node,{id:123,name:'First',stats:['10% increased Fire Damage']});
 });
+test('passive symbols are derived from recorded text, with a neutral fallback',()=>{
+  assert.equal(view.nodeSymbol({name:'Projectile Damage',stats:[] }),'bow');
+  assert.equal(view.nodeSymbol({name:'Storm',stats:['10% increased Lightning Damage']}),'lightning');
+  assert.equal(view.nodeSymbol({name:'Unknown',stats:[]}),'generic');
+  const f=fixture();f.nodes['1'].icon='Art/2DArt/SkillIcons/passives/BowDamage.png';
+  f.nodes['2'].icon='https://example.com/unsafe.png';
+  const graph=view.parseExport(f);
+  assert.equal(graph.nodes.get(1).icon,'Art/2DArt/SkillIcons/passives/BowDamage.webp');
+  assert.equal(graph.nodes.get(2).icon,null);
+});

@@ -99,6 +99,21 @@
   .nbv .nbv-item-art .nbv-gear-art,.nbv .nbv-item-art .nbv-art-image,.nbv .nbv-item-art .nbv-local-icon{width:54px;height:54px}
   .nbv .nbv-item-body{padding:14px;gap:12px}
 }
+.nbv .nbv-skill-browser{display:grid;grid-template-columns:minmax(160px,250px) minmax(0,1fr);gap:12px;margin-top:12px;align-items:start}
+.nbv .nbv-skill-nav{display:grid;gap:5px;max-height:min(65vh,600px);overflow:auto;padding:3px}
+.nbv button.nbv-skill-tab{display:flex;align-items:center;gap:9px;text-align:left;margin:0;padding:7px 9px;
+  min-width:0;border:1px solid #493039;border-radius:8px;background:#211820;color:var(--nbv-white)}
+.nbv button.nbv-skill-tab[aria-selected=true]{border-color:var(--nbv-red);background:#3a202a}
+.nbv .nbv-skill-tab .nbv-gem-art{width:34px;height:34px;flex:none}
+.nbv .nbv-skill-tab strong{font-size:.87rem;overflow-wrap:anywhere}
+.nbv .nbv-skill-tab span:not(.nbv-icon){font-size:.72rem}
+.nbv .nbv-skill-panels,.nbv .nbv-skill-card{min-width:0}
+.nbv .nbv-skill-card[hidden]{display:none}
+@media(max-width:720px){
+  .nbv .nbv-skill-browser{grid-template-columns:1fr}
+  .nbv .nbv-skill-nav{display:flex;max-height:none;overflow-x:auto;gap:6px}
+  .nbv button.nbv-skill-tab{flex:0 0 auto;max-width:210px}
+}
 
 /* A stage is an explicit combination of PoB sets, never an inferred level. */
 .nbvar .nbvar-stages{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}

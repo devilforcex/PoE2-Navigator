@@ -8,6 +8,11 @@ The checked-in catalog contains paths only. To regenerate it, explicitly run `py
 
 ## Hosted reference catalog
 
+Passive icons use the skill-icon paths from the verified, pinned GGG tree
+export. The viewer converts valid PNG paths to the matching WebP CDN URL only
+when artwork is opted in. It does not bundle game artwork; unavailable icons
+are replaced by original schematic symbols.
+
 The PoE2 Navigator Supabase project contains a server-only
 `navigator_game_catalog` table with three rows (bases, uniques and gems)
 from the same pinned RePoE revision. The rows contain structured reference
