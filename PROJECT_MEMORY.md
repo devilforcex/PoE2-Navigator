@@ -402,3 +402,16 @@ Windows CI [run 53232296116](https://github.com/devilforcex/PoE2-Navigator/actio
 ## Equipment layout regression
 
 The owner reported narrow, vertically compressed equipment cards when expanding an item. Replaced the incomplete named-area grid with bounded responsive tracks; expanded details span the row. The new CSS contract tests failed on the old layout and passed after the change. All 19 Node tests and the web build passed. Browser access to the local preview was unavailable, so live visual acceptance remains unverified.
+
+## WEB-11: visual item and skill references
+
+Added an opt-in artwork catalog based on the pinned RePoE PoE2 snapshot in
+ART_SOURCES.md. It contains paths, not game artwork. A unique match is distinct
+from a base-type fallback. Equipment cards use a separate inspector; raw PoB
+text remains available on request. The browser sends no profile or referrer to
+the image CDN. Visitors must enable the external images explicitly.
+
+All 22 Node tests and the web build passed. Regenerating the catalog from the
+pinned snapshot reproduced its contents. Six representative CDN image URLs
+returned WebP responses. Live browser rendering and CDN availability for the
+owner's full build remain WEB-11a; missing or ambiguous matches fall back.

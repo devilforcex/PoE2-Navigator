@@ -11,15 +11,31 @@
 .nbv .nbv-icon-tools{padding:12px;border:1px solid var(--nbv-line);border-radius:8px;background:var(--nbv-card)}
 .nbv .nbv-icon-tools summary{cursor:pointer;color:var(--nbv-muted);font-size:.9rem}
 .nbv .nbv-icon-tools p,.nbv .nbv-icon-tools input,.nbv .nbv-icon-tools button{margin-top:8px}
-/* Use uniform, bounded tracks. Named areas for absent slots create implicit
-   tracks in CSS Grid and can squeeze adjacent cards when a detail opens. */
-.nbv .nbv-gear-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,16rem),1fr));align-items:start}
-.nbv .nbv-gear-grid .nbv-item{min-width:0}
-.nbv .nbv-gear-grid .nbv-item[open]{grid-column:1 / -1}
-.nbv .nbv-item-summary .nbv-expand{flex:none;white-space:nowrap}
-.nbv .nbv-item[open] .nbv-item-summary::after{content:"−";margin-left:auto;color:var(--nbv-red)}
-.nbv .nbv-item-body{min-width:0}
-.nbv .nbv-item-text{max-width:80ch;overflow-wrap:anywhere}
+/* Item selection never changes the grid tracks. Images are decorative;
+   slot and item names remain available when a CDN image is missing. */
+.nbv .nbv-art-tools{display:grid;justify-items:start;gap:8px;padding:14px;border:1px solid var(--nbv-line);border-radius:10px;background:var(--nbv-card)}
+.nbv .nbv-art-tools p{font-size:.86rem}
+.nbv .nbv-art-toggle,.nbv .nbv-item-close{margin:0;padding:8px 12px;border:1px solid #69404a;border-radius:8px;background:#301c25;color:var(--nbv-white)}
+.nbv .nbv-art-toggle[aria-pressed=true]{border-color:var(--nbv-red)}
+.nbv .nbv-gear-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,155px),1fr));gap:10px;align-items:stretch;margin-top:16px}
+.nbv .nbv-gear-card{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;min-width:0;margin:0;padding:11px;background:var(--nbv-card);border:1px solid #493039;border-radius:10px;text-align:center;overflow-wrap:anywhere}
+.nbv .nbv-gear-card:hover,.nbv .nbv-gear-card[aria-expanded=true]{border-color:var(--nbv-red);background:#281820}
+.nbv .nbv-gear-card strong{font:650 .92rem/1.35 system-ui}
+.nbv .nbv-gear-card .nbv-slot-label{font-size:.75rem;color:var(--nbv-muted)}
+.nbv .nbv-art-tag{font-size:.7rem;color:var(--nbv-red)}
+.nbv .nbv-art-tag:empty{display:none}
+.nbv .nbv-gem-art{width:42px;height:42px;border-radius:7px;background:#301e29}
+.nbv .nbv-gear-art{display:grid;width:100%;height:100px;border-radius:8px;background:radial-gradient(ellipse at center,#40242e,#20171d 72%)}
+.nbv .nbv-gear-art .nbv-glyph{width:38px;height:38px}
+.nbv .nbv-art-image,.nbv .nbv-local-icon{display:block;max-width:100%;max-height:100%;object-fit:contain}
+.nbv .nbv-gem-art .nbv-art-image,.nbv .nbv-gem-art .nbv-local-icon{width:38px;height:38px}
+.nbv .nbv-gear-art .nbv-art-image,.nbv .nbv-gear-art .nbv-local-icon{width:100%;height:96px}
+.nbv .nbv-item-inspector{display:grid;gap:10px;margin-top:14px;padding:16px;border:1px solid #68404a;border-radius:10px;background:var(--nbv-card);min-width:0}
+.nbv .nbv-item-inspector[hidden]{display:none}
+.nbv .nbv-item-inspector .nbv-item-text{white-space:pre-wrap;overflow-wrap:anywhere;max-width:80ch;font-size:.88rem;color:#eadde1}
+.nbv .nbv-item-inspector .nbv-rune-text{font-size:.82rem;border-top:1px solid #493039;padding-top:8px}
+.nbv .nbv-item-inspector .nbv-raw-item summary{cursor:pointer;color:var(--nbv-muted);font-size:.85rem}
+.nbv .nbv-item-close{justify-self:start}
 .nbvar{background:#171217;border:1px solid #5b303a;border-radius:12px;padding:18px;margin-bottom:16px}
 .nbvar h3{margin:0;color:#ff737d;font:650 1.15rem/1.35 system-ui}.nbvar p{margin:7px 0;color:#c6b5ba;font-size:.9rem}
 .nbvar .nbvar-controls{display:flex;align-items:end;gap:8px;flex-wrap:wrap;margin-top:10px}

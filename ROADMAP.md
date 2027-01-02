@@ -15,6 +15,8 @@ Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMO
 
 ## Current
 
+| WEB-11a | P1 | Verify optional image loading and item inspection in a real browser. | Check the user's imported build, CDN availability, narrow layouts and disabling images. No account data is needed. |
+
 | ID | Priority | Work | Evidence still needed |
 | --- | --- | --- | --- |
 | QA-03 | P0 | Verify the HUD control bar on Windows in windowed/borderless mode. | Check focus, click-through, collapse, Journal/Character/Next/Boss/HUD, F6/F9, placement and DPI at 100% and 150%. Do not automate game input. |
@@ -63,6 +65,8 @@ Use this file as the task register. Keep detailed test evidence in [PROJECT_MEMO
 | PERF-01 | P2 | Compare preparation, OCR, capture and UI latency on identical fixtures before and after performance changes. Measure median, p95, misses and wrong bearings. Check responsiveness during slow OCR and log rotation. |
 
 ## Done
+
+| WEB-11 | Optional skill and equipment artwork, stable item cards and a separate inspector | 22 Node tests and the web build passed; pinned catalog regeneration matched. Browser acceptance remains WEB-11a. |
 
 | WEB-10 | Stable equipment cards when expanded | Responsive bounded columns and full-row details; 19 Node tests and the web build passed. |
 
